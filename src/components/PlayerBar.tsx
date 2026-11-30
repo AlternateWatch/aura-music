@@ -189,6 +189,11 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
       ? "border-black/5 bg-white/60"
       : "border-white/10 bg-black/40";
 
+  const mobileGlassClasses =
+    activeTheme === "light"
+      ? "bg-white/60 backdrop-blur-xl border-black/10"
+      : "bg-black/40 backdrop-blur-xl border-white/10";
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -214,7 +219,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
           ========================================================= */}
       {currentMobileStyle === 'classic' ? (
         /* 1. DOCK CLÁSICO: Barra ancha inferior acoplada con barra de tiempo completa */
-        <div className="flex md:hidden flex-col w-full h-auto pt-2.5 pb-[calc(0.7rem+env(safe-area-inset-bottom))] px-4 gap-2.5 bg-[#101012]/95 backdrop-blur-2xl border-t border-white/10 box-border select-none">
+        <div className={`flex md:hidden flex-col w-full h-auto pt-2.5 pb-[calc(0.7rem+env(safe-area-inset-bottom))] px-4 gap-2.5 border-t box-border select-none ${mobileGlassClasses}`}>
           <div className="flex items-center justify-between w-full min-w-0 gap-3">
             <div
               onClick={onOpenFullPlayer}
@@ -321,7 +326,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
       ) : currentMobileStyle === 'minimal' ? (
         /* 2. MINIMAL GLASS: Ultracompacta con carátula circular y controles esenciales */
         <div className="flex md:hidden w-full px-3 pt-1 pb-[calc(0.6rem+env(safe-area-inset-bottom))] box-border">
-          <div className="relative flex items-center justify-between w-full h-[52px] px-2.5 rounded-full bg-[#121214]/90 backdrop-blur-2xl border border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.65)] overflow-hidden select-none">
+          <div className={`relative flex items-center justify-between w-full h-[52px] px-2.5 rounded-full border shadow-[0_8px_28px_rgba(0,0,0,0.45)] overflow-hidden select-none ${mobileGlassClasses}`}>
             {/* Barra capilar inferior pegada a la base */}
             <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10 overflow-hidden pointer-events-none">
               <div
@@ -377,7 +382,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
       ) : currentMobileStyle === 'card' ? (
         /* 3. TARJETA MODERNA: Tarjeta flotante con botón rápido de Favoritos y carátula expandida */
         <div className="flex md:hidden w-full px-3 pt-1 pb-[calc(0.6rem+env(safe-area-inset-bottom))] box-border">
-          <div className="relative flex flex-col w-full p-2.5 rounded-2xl bg-gradient-to-b from-[#18181b]/95 to-[#101012]/95 backdrop-blur-2xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.7)] overflow-hidden select-none gap-2">
+          <div className={`relative flex flex-col w-full p-2.5 rounded-2xl border shadow-[0_12px_36px_rgba(0,0,0,0.45)] overflow-hidden select-none gap-2 ${mobileGlassClasses}`}>
             <div className="flex items-center justify-between w-full min-w-0 gap-2.5">
               <div
                 onClick={onOpenFullPlayer}
@@ -461,7 +466,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
               WebkitTapHighlightColor: "transparent",
               WebkitTouchCallout: "none",
             }}
-            className="relative flex items-center justify-between w-full h-[62px] px-3 rounded-2xl bg-[#141416]/95 backdrop-blur-2xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.7)] overflow-hidden select-none"
+            className={`relative flex items-center justify-between w-full h-[62px] px-3 rounded-2xl border shadow-[0_12px_36px_rgba(0,0,0,0.45)] overflow-hidden select-none ${mobileGlassClasses}`}
           >
             {/* Hairline Progress Bar along the top edge */}
             <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-white/10 overflow-hidden pointer-events-none">
