@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
+import { API_BASE } from "../utils/api";
 declare global { interface Window { turnstile: any; } }
 
 export function AuthForm({ onSuccess, onCancel }: { onSuccess: any; onCancel: any }) {
@@ -8,6 +9,7 @@ export function AuthForm({ onSuccess, onCancel }: { onSuccess: any; onCancel: an
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileRef = useRef<HTMLDivElement>(null);
   const isNativeApp = Capacitor.isNativePlatform();
@@ -37,34 +39,43 @@ export function AuthForm({ onSuccess, onCancel }: { onSuccess: any; onCancel: an
 }, [isNativeApp]);
   const handleSubmit = async (e: any) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!isNativeApp && !turnstileToken) {
-  setError("Captcha required");
-  return;
-}
+      setError("Captcha required");
+      return;
+    }
 
-const API_BASE = "https://aura.basildo.me";
-
-const endpoint = isLogin
-  ? `${API_BASE}/api/auth/login`
-  : `${API_BASE}/api/auth/register`;
-    const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, username, turnstileToken }) });
-    const d = await res.json();
-    if (res.ok) { 
+    setError("");
+    setIsSubmitting(true);
+    try {
+      const endpoint = isLogin
+        ? `${API_BASE}/api/auth/login`
+        : `${API_BASE}/api/auth/register`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, username, turnstileToken })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
         if (isLogin) {
-            // FIXED: Passing profile_pic_path from the server response to the app state
-            onSuccess(d.token, { 
-                username: d.username, 
-                userId: d.userId, 
-                custom_bg_path: d.custom_bg_path,
-                profile_pic_path: d.profile_pic_path // <--- ADDED
-            }, d.role); 
+          onSuccess(d.token, {
+            username: d.username,
+            userId: d.userId,
+            custom_bg_path: d.custom_bg_path,
+            profile_pic_path: d.profile_pic_path
+          }, d.role);
         } else {
-            setIsLogin(true); 
+          setIsLogin(true);
         }
-    } 
-    else {
-    setError(`Error ${res.status}: ${d.error || "Sin respuesta del servidor"}`);
-}
+      } else {
+        setError(`Error ${res.status}: ${d.error || "Sin respuesta del servidor"}`);
+      }
+    } catch {
+      setError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -77,7 +88,7 @@ const endpoint = isLogin
   <div ref={turnstileRef} className="flex justify-center" />
 )}
       {error && <p className="text-red-500 text-[10px] uppercase font-bold">{error}</p>}
-      <button type="submit" className="bg-white text-black py-3 rounded-xl font-bold uppercase hover:scale-105 transition-all">{isLogin ? "Continue" : "Register"}</button>
+      <button type="submit" disabled={isSubmitting} className="bg-white text-black py-3 rounded-xl font-bold uppercase hover:scale-105 transition-all disabled:opacity-50">{isSubmitting ? "Connecting..." : (isLogin ? "Continue" : "Register")}</button>
       <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-[10px] opacity-40 uppercase font-bold hover:text-white transition-all">{isLogin ? "Need an account? Join" : "Back to login"}</button>
       <button type="button" onClick={onCancel} className="text-[10px] opacity-20 uppercase font-bold mt-2">Cancel</button>
     </form>

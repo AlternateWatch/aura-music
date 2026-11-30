@@ -102,6 +102,18 @@ app.use(express.urlencoded({ limit: '200mb', extended: true }));
 
 const PORT = process.env.PORT || 4000;
 const JWT_SECRET = process.env.JWT_SECRET || 'aura_ultimate_stable_secret_key_2026_production';
+const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || '180d') as jwt.SignOptions['expiresIn'];
+
+const signUserToken = (user: { id: number; username: string; role: string }) =>
+    jwt.sign(
+        {
+            userId: user.id,
+            username: user.username,
+            role: user.role
+        },
+        JWT_SECRET,
+        { expiresIn: JWT_EXPIRES_IN }
+    );
 
 // STORAGE
 const resolveUploadDir = (): string => {
@@ -582,7 +594,13 @@ const authenticateToken = (req: any, res: Response, next: NextFunction) => {
     const token = bearerToken;
     if (!token) return res.status(401).json({ error: "No token." });
     jwt.verify(token, JWT_SECRET, (err: any, user: any) => {
-        if (err) return res.status(403).json({ error: "Invalid session." });
+        if (err) {
+            const isExpired = err?.name === 'TokenExpiredError';
+            return res.status(401).json({
+                error: isExpired ? "Session expired." : "Invalid session.",
+                code: isExpired ? "TOKEN_EXPIRED" : "TOKEN_INVALID"
+            });
+        }
         req.user = user;
         next();
     });
@@ -638,7 +656,31 @@ const isCapacitorApp = (req: Request) => {
 
 
 
-app.post('/api/auth/register', async (req: Request, res: Response) => {
+const authRateBuckets = new Map<string, { count: number; resetAt: number }>();
+const AUTH_RATE_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_RATE_MAX_ATTEMPTS = 25;
+
+const authRateLimiter = (req: Request, res: Response, next: NextFunction) => {
+    const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip || 'unknown').split(',')[0].trim();
+    const now = Date.now();
+    const entry = authRateBuckets.get(ip);
+    if (!entry || entry.resetAt <= now) {
+        authRateBuckets.set(ip, { count: 1, resetAt: now + AUTH_RATE_WINDOW_MS });
+        if (authRateBuckets.size > 5000) {
+            for (const [k, v] of authRateBuckets) {
+                if (v.resetAt <= now) authRateBuckets.delete(k);
+            }
+        }
+        return next();
+    }
+    if (entry.count >= AUTH_RATE_MAX_ATTEMPTS) {
+        return res.status(429).json({ error: "Demasiados intentos. Espera unos minutos antes de volver a intentarlo." });
+    }
+    entry.count++;
+    return next();
+};
+
+app.post('/api/auth/register', authRateLimiter, async (req: Request, res: Response) => {
 
     const { username, email, password, turnstileToken } = req.body;
 
@@ -714,7 +756,7 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
 
 
 
-app.post('/api/auth/login', async (req: Request, res: Response) => {
+app.post('/api/auth/login', authRateLimiter, async (req: Request, res: Response) => {
 
     const { email, password, turnstileToken } = req.body;
 
@@ -778,23 +820,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 
         if (user && await bcrypt.compare(password, user.password_hash)) {
 
-            const token = jwt.sign(
-
-                {
-
-                    userId: user.id,
-
-                    username: user.username,
-
-                    role: user.role
-
-                },
-
-                JWT_SECRET,
-
-                { expiresIn: '7d' }
-
-            );
+            const token = signUserToken(user);
 
 
 
@@ -828,6 +854,35 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 
     }
 
+});
+
+app.post('/api/auth/refresh', authenticateToken, async (req: any, res: Response) => {
+    try {
+        const userId = req.user?.userId;
+        if (!userId || userId === 0) {
+            return res.status(401).json({ error: "Invalid session.", code: "TOKEN_INVALID" });
+        }
+        const [rows]: any = await pool.execute(
+            'SELECT id, username, role, profile_pic_path, custom_bg_path FROM users WHERE id = ? LIMIT 1',
+            [userId]
+        );
+        const user = rows?.[0];
+        if (!user) {
+            return res.status(401).json({ error: "User not found.", code: "TOKEN_INVALID" });
+        }
+        const token = signUserToken(user);
+        return res.json({
+            token,
+            username: user.username,
+            role: user.role,
+            userId: user.id,
+            profile_pic_path: user.profile_pic_path,
+            custom_bg_path: user.custom_bg_path
+        });
+    } catch (error) {
+        console.error("Error refreshing auth token:", error);
+        return res.status(500).json({ error: "Server error" });
+    }
 });
 
 
@@ -1201,13 +1256,23 @@ app.get('/api/tracks', async (req: any, res: Response) => {
     const artist = req.query.artist ? String(req.query.artist).trim() : null;
 
     try { 
-        let query = `
-            SELECT t.*, 
-            (SELECT COUNT(*) FROM user_likes WHERE track_id = t.id AND user_id = ?) as is_liked 
-            FROM tracks t 
+        let query = userId !== null
+            ? `
+            SELECT t.id, t.title, t.artist, t.album, t.file_path, t.cover_path, t.animated_cover_path,
+                   t.added_by, t.status, t.format, t.tabs_url, t.video_url, t.track_number, t.duration, t.genre, t.created_at,
+                   IF(ul.track_id IS NOT NULL, 1, 0) as is_liked
+            FROM tracks t
+            LEFT JOIN user_likes ul ON ul.track_id = t.id AND ul.user_id = ?
             WHERE t.status = ?
-        `;
-        const params: any[] = [userId, s];
+            `
+            : `
+            SELECT t.id, t.title, t.artist, t.album, t.file_path, t.cover_path, t.animated_cover_path,
+                   t.added_by, t.status, t.format, t.tabs_url, t.video_url, t.track_number, t.duration, t.genre, t.created_at,
+                   0 as is_liked
+            FROM tracks t
+            WHERE t.status = ?
+            `;
+        const params: any[] = userId !== null ? [userId, s] : [s];
 
         if (q) {
             query += ` AND (t.title LIKE ? OR t.artist LIKE ? OR t.album LIKE ?)`;
@@ -5650,6 +5715,9 @@ app.post('/api/admin/cache-top-tracks', authenticateToken, async (req: any, res:
 
 // Endpoint para forzar el escaneo y rellenado de metadatos (duration, genre) de todas las canciones
 app.post('/api/admin/backfill-metadata', authenticateToken, async (req: any, res: Response) => {
+    if (req.user.role !== 'admin' && req.user.role !== 'moderator') {
+        return res.status(403).json({ error: "Forbidden" });
+    }
     backfillTrackMetadata().catch(() => {});
     res.json({ success: true, message: 'Escaneo de metadatos (duration y genre) iniciado en segundo plano.' });
 });
@@ -5758,7 +5826,7 @@ app.post('/api/ai/dj', async (req: any, res: Response) => {
 
     try {
         const [rows]: any = await pool.execute(
-            'SELECT * FROM tracks WHERE status = "approved"'
+            'SELECT id, title, artist, album, file_path, cover_path, animated_cover_path, format, tabs_url, video_url, track_number, duration, genre FROM tracks WHERE status = "approved"'
         );
 
         if (!rows || rows.length === 0) {

@@ -96,11 +96,13 @@ export const ShareSongOverlay: React.FC = () => {
       }
 
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(blob);
+      a.href = blobUrl;
       a.download = `aura-story-${song.id}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
       showShareToast('Tarjeta Story descargada', 'Súbela directamente a tus Instagram Stories');
       closeShareSongModal();
     } catch (err) {

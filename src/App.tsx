@@ -5,6 +5,16 @@ import { PlayerBar } from "./components/PlayerBar";
 import { MusicCard } from "./components/MusicCard";
 import { AlbumDetailView } from "./components/AlbumDetailView";
 import { DEFAULT_COVER, getResponsiveCoverSrcSet, getThumbnailUrl, resolveApiUrl } from "./utils/api";
+import {
+  clearAuthStorage,
+  decodeJwtPayload,
+  installAuthFetchInterceptor,
+  isTokenExpired,
+  onSessionExpired,
+  onTokenRefreshed,
+  refreshSessionIfNeeded,
+  resetLogoutGuard,
+} from "./utils/authSession";
 import { Visualizer } from "./components/Visualizer";
 import { type Song, type Playlist } from "./constants";
 import { THEMES, type MobilePlayerStyle } from "./constants/themes";
@@ -28,6 +38,7 @@ Copy,
   Moon,
   MoreHorizontal,
   SlidersHorizontal,
+  Check,
   CheckCircle2,
   Loader2,
   Shuffle,
@@ -263,27 +274,86 @@ export default function App() {
   } = useAppUpdate();
 
   // --- CORE STATE ---
-  const [token, setToken] = useState<string | null>(localStorage.getItem('aura_token'));
-  const [user, setUser] = useState<any>(localStorage.getItem('aura_user') ? JSON.parse(localStorage.getItem('aura_user')!) : null);
-  const [userRole, setUserRole] = useState("user");
+  const [token, setToken] = useState<string | null>(() => {
+    try {
+      const saved = localStorage.getItem('aura_token');
+      if (saved && isTokenExpired(saved)) {
+        clearAuthStorage();
+        return null;
+      }
+      return saved;
+    } catch {
+      return null;
+    }
+  });
+  const [user, setUser] = useState<any>(() => {
+    try {
+      const savedToken = localStorage.getItem('aura_token');
+      if (!savedToken || isTokenExpired(savedToken)) return null;
+      const raw = localStorage.getItem('aura_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [userRole, setUserRole] = useState(() => {
+    try {
+      const savedToken = localStorage.getItem('aura_token');
+      if (!savedToken || isTokenExpired(savedToken)) return "user";
+      return decodeJwtPayload(savedToken)?.role || "user";
+    } catch {
+      return "user";
+    }
+  });
 
   useEffect(() => {
-    const tokenValue = localStorage.getItem('aura_token');
-    if (tokenValue) {
-      try {
-        const base64Url = tokenValue.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
-          '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
-        ).join(''));
-        const decoded = JSON.parse(jsonPayload);
-        if (decoded.role) {
-          setUserRole(decoded.role);
-        }
-      } catch (e) {
-        console.error("Error decoding token for role:", e);
+    installAuthFetchInterceptor();
+
+    const unsubExpired = onSessionExpired((reason) => {
+      setToken(null);
+      setUser(null);
+      setUserRole("user");
+      setIsAuthModalOpen(true);
+      showSessionNotice(reason);
+    });
+
+    const unsubRefreshed = onTokenRefreshed((newToken, updatedUser) => {
+      setToken(newToken);
+      if (updatedUser) {
+        setUser((prev: any) => (prev ? { ...prev, ...updatedUser } : updatedUser));
+        if (updatedUser.role) setUserRole(updatedUser.role);
+      }
+    });
+
+    const currentToken = localStorage.getItem('aura_token');
+    if (currentToken) {
+      if (isTokenExpired(currentToken)) {
+        clearAuthStorage();
+        setToken(null);
+        setUser(null);
+        setUserRole("user");
+        setIsAuthModalOpen(true);
+        showSessionNotice("Tu sesión ha caducado. Inicia sesión de nuevo.");
+      } else {
+        const decoded = decodeJwtPayload(currentToken);
+        if (decoded?.role) setUserRole(decoded.role);
+        void refreshSessionIfNeeded(currentToken);
       }
     }
+
+    const handleVisibilityRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        const active = localStorage.getItem('aura_token');
+        if (active) void refreshSessionIfNeeded(active);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityRefresh);
+
+    return () => {
+      unsubExpired();
+      unsubRefreshed();
+      document.removeEventListener('visibilitychange', handleVisibilityRefresh);
+    };
   }, []);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [discordLinkCode, setDiscordLinkCode] = useState<string | null>(() => {
@@ -1117,11 +1187,15 @@ useEffect(() => {
   };
   
   const handleLoginSuccess = (t: string, u: any, r: string) => {
+    resetLogoutGuard();
     localStorage.setItem('aura_token', t); localStorage.setItem('aura_user', JSON.stringify(u));
     setUserRole(r);
     window.location.reload();
   };
-  const handleLogout = () => { localStorage.clear(); window.location.reload(); };
+  const handleLogout = () => {
+    clearAuthStorage();
+    window.location.reload();
+  };
 
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -4587,7 +4661,7 @@ transition={{
                           {p.name}
                         </span>
                         {Boolean(p.is_collaborative) && (
-                          <Users size={11} className="text-indigo-400 shrink-0" title={p.owner_name ? `Colaborativa · de ${p.owner_name}` : "Colaborativa"} />
+                          <span title={p.owner_name ? `Colaborativa · de ${p.owner_name}` : "Colaborativa"} className="inline-flex shrink-0"><Users size={11} className="text-indigo-400" /></span>
                         )}
                         {offlinePlaylistIds.has(p.id.toString()) && (
                           <span title="Disponible sin conexión"><Download size={11} className="text-emerald-400 shrink-0 ml-auto" /></span>
@@ -4994,7 +5068,7 @@ transition={{
                                   )}
                                   <span className={`truncate transition-all ${activePlaylistId === p.id.toString() ? "text-brand-primary font-bold" : "text-white/50 hover:text-white"}`}>{p.name}</span>
                                   {Boolean(p.is_collaborative) && (
-                                    <Users size={11} className="text-indigo-400 shrink-0" title={p.owner_name ? `Colaborativa · de ${p.owner_name}` : "Colaborativa"} />
+                                    <span title={p.owner_name ? `Colaborativa · de ${p.owner_name}` : "Colaborativa"} className="inline-flex shrink-0"><Users size={11} className="text-indigo-400" /></span>
                                   )}
                                   {offlinePlaylistIds.has(p.id.toString()) && (
                                     <span title="Disponible sin conexión"><Download size={11} className="text-emerald-400 shrink-0" /></span>

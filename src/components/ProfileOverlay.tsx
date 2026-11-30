@@ -64,7 +64,8 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
       });
       if (res.ok) {
         const data = await res.json();
-        const currentUser = JSON.parse(localStorage.getItem('aura_user') || '{}');
+        let currentUser: Record<string, any> = {};
+        try { currentUser = JSON.parse(localStorage.getItem('aura_user') || '{}') || {}; } catch {}
         localStorage.setItem('aura_user', JSON.stringify({ ...currentUser, profile_pic_path: data.profile_pic_path }));
         fetchProfile(); 
       }
