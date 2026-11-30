@@ -1,9 +1,14 @@
 {
   "platform": "android",
-  "latestVersion": "1.0.15",
-  "versionCode": 16,
-  "releaseNotes": "• Compartir canciones en Redes y Stories: Nuevo menú para compartir temas en WhatsApp (con carátula OpenGraph), Instagram Stories (tarjeta 9:16 estilo Tidal con marca de agua aura.basildo.me), Instagram Direct, Telegram, X y copia rápida en PC/Web.\n• Cola colaborativa con votación y reacciones en vivo: Vota canciones en sesiones grupales (▲ reordenación automática en tiempo real), propón temas desde el buscador integrado y lanza reacciones flotantes.\n• Calidad de Streaming y Ahorro de Datos Móviles: Elige entre Original (FLAC), Alta (320 kbps), Ahorro de Datos (128 kbps) o Automático Inteligente según tu conexión Wi-Fi/Datos.\n• Trasfondo («Lore») e historia con IA + Auto-Buscador Admin: Descubre o autocompleta con Gemini IA la historia y entrevistas de cualquier canción, y rellena masivamente enlaces de tablaturas (Songsterr) y vídeos oficiales (YouTube).\n• Vista de Canciones desagrupada: Visualiza todas las pistas individualmente sin agrupar en tarjetas de álbum.",
+  "latestVersion": "1.0.16",
+  "versionCode": 17,
+  "releaseNotes": "• Sesiones persistentes (180 días + renovación silenciosa): Los tokens ahora duran 6 meses y se renuevan automáticamente en segundo plano mientras usas la app; si caducan, cierra sesión de forma limpia sin borrar tus ajustes.\n• Transición a biblioteca offline sin cortes: Si pierdes la conexión a mitad de una canción (túneles, cambios Wi-Fi/4G), la canción actual termina normalmente desde el buffer antes de pasar a tu biblioteca offline.\n• Persistencia del fondo personalizado: Tu custom wallpaper y tema activo se recuerdan al cerrar sesión y al volver a entrar.\n• Full Player móvil perfeccionado: Cabecera simétrica y ajuste limpio en hasta 2 líneas para nombres de álbum largos.\n• Estabilidad, rendimiento y seguridad: Corrección de React Error #185 en Safari iOS, consultas SQL más ligeras al cargar la biblioteca, rate limiting en login y 0 errores de TypeScript.",
   "history": [
+    {
+      "version": "1.0.16",
+      "versionCode": 17,
+      "notes": "• Sesiones persistentes (180 días + renovación silenciosa): Los tokens ahora duran 6 meses y se renuevan automáticamente en segundo plano mientras usas la app; si caducan, cierra sesión de forma limpia sin borrar tus ajustes.\n• Transición a biblioteca offline sin cortes: Si pierdes la conexión a mitad de una canción (túneles, cambios Wi-Fi/4G), la canción actual termina normalmente desde el buffer antes de pasar a tu biblioteca offline.\n• Persistencia del fondo personalizado: Tu custom wallpaper y tema activo se recuerdan al cerrar sesión y al volver a entrar.\n• Full Player móvil perfeccionado: Cabecera simétrica y ajuste limpio en hasta 2 líneas para nombres de álbum largos.\n• Estabilidad, rendimiento y seguridad: Corrección de React Error #185 en Safari iOS, consultas SQL más ligeras al cargar la biblioteca, rate limiting en login y 0 errores de TypeScript."
+    },
     {
       "version": "1.0.15",
       "versionCode": 16,
@@ -85,7 +90,7 @@
       "notes": "• Lanzamiento inicial de Aura Music para Android."
     }
   ],
-  "downloadUrl": "https://aura.basildo.me/download/aura-latest.apk?v=1.0.15&build=16",
+  "downloadUrl": "https://aura.basildo.me/download/aura-latest.apk?v=1.0.16&build=17",
   "mandatory": false,
-  "publishedAt": "2026-11-16T21:06:00.000Z"
+  "publishedAt": "2026-11-30T18:09:00.000Z"
 }
