@@ -1479,24 +1479,47 @@ useEffect(() => {
     }
   };
 
-  const applyOfflineFallback = async () => {
+  const pendingOfflineFallbackRef = useRef(false);
+  const isPlayingStateRef = useRef(isPlaying);
+  const currentSongStateRef = useRef(currentSong);
+  isPlayingStateRef.current = isPlaying;
+  currentSongStateRef.current = currentSong;
+
+  const applyOfflineFallback = async (options?: { preserveCurrentSong?: boolean; startPlayback?: boolean }) => {
+    const preserveCurrent = options?.preserveCurrentSong ?? (isPlayingStateRef.current && Boolean(currentSongStateRef.current));
+    let targetTracks: Song[] = [];
+
     // Si estamos en una playlist específica y está guardada offline, cargamos sus canciones
     if (activePlaylistId !== 'all' && activePlaylistId !== 'liked' && activePlaylistId !== 'offline') {
       const playlistTracks = await getOfflinePlaylistTracks(activePlaylistId);
       if (playlistTracks.length > 0) {
-        setSongs(playlistTracks);
-        if (!currentSong || !playlistTracks.some(s => String(s.id) === String(currentSong.id))) {
-          setCurrentSong(playlistTracks[0]);
-          setHeroImageError(false);
-        }
-        return;
+        targetTracks = playlistTracks;
       }
     }
 
-    const offlineTracks = await getAllOfflineSongs();
-    setSongs(offlineTracks);
-    if (offlineTracks.length > 0 && (!currentSong || !offlineTracks.some(s => String(s.id) === String(currentSong.id)))) {
-      setCurrentSong(offlineTracks[0]);
+    if (targetTracks.length === 0) {
+      targetTracks = await getAllOfflineSongs();
+    }
+
+    setSongs(targetTracks);
+
+    if (options?.startPlayback) {
+      setActiveQueue(targetTracks);
+      if (targetTracks.length > 0) {
+        const curId = currentSongStateRef.current ? String(currentSongStateRef.current.id) : null;
+        const curIdx = curId ? targetTracks.findIndex(s => String(s.id) === curId) : -1;
+        const nextOffline = curIdx >= 0
+          ? targetTracks[(curIdx + 1) % targetTracks.length]
+          : targetTracks[0];
+        handlePlaySong(nextOffline, false, 0, true);
+      } else {
+        setIsPlaying(false);
+      }
+      return;
+    }
+
+    if (!preserveCurrent && targetTracks.length > 0 && (!currentSongStateRef.current || !targetTracks.some(s => String(s.id) === String(currentSongStateRef.current?.id)))) {
+      setCurrentSong(targetTracks[0]);
       setHeroImageError(false);
     }
   };
@@ -1718,10 +1741,18 @@ useEffect(() => {
 
   useEffect(() => {
     const handleOnline = () => {
+      pendingOfflineFallbackRef.current = false;
       loadContent();
       loadPlaylists();
     };
     const handleOffline = () => {
+      // Si hay una canción sonando, no cortarla: dejar que termine desde el buffer
+      // y cambiar automáticamente a la biblioteca offline al finalizar.
+      if (isPlayingStateRef.current && currentSongStateRef.current) {
+        pendingOfflineFallbackRef.current = true;
+        return;
+      }
+      pendingOfflineFallbackRef.current = false;
       loadContent();
     };
     window.addEventListener('online', handleOnline);
@@ -2318,6 +2349,16 @@ audioObj.seek(0);
     }
 
     const nextSong = pool[(currentIndex + 1) % pool.length];
+    if (
+      pendingOfflineFallbackRef.current &&
+      typeof navigator !== 'undefined' &&
+      navigator.onLine === false &&
+      !offlineIds.has(String(nextSong.id))
+    ) {
+      pendingOfflineFallbackRef.current = false;
+      await applyOfflineFallback({ startPlayback: true });
+      return;
+    }
     handlePlaySong(nextSong, false, 0, true);
   };
 
@@ -2475,6 +2516,15 @@ audioObj.seek(0);
   const handlePreviousRef = useRef<() => void>(() => {});
   handlePreviousRef.current = handlePrevious;
   const handleSongEnded = () => {
+    if (
+      pendingOfflineFallbackRef.current &&
+      typeof navigator !== 'undefined' &&
+      navigator.onLine === false
+    ) {
+      pendingOfflineFallbackRef.current = false;
+      void applyOfflineFallback({ startPlayback: true });
+      return;
+    }
     if (!socketObj.currentSession || socketObj.isLeader()) return handleNext();
     const endedId = socketObj.getTrackId();
     setTimeout(() => {
