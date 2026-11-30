@@ -479,8 +479,30 @@ export default function App() {
   const [activeQueue, setActiveQueue] = useState<Song[]>([]);
   const [manualQueueIds, setManualQueueIds] = useState<string[]>([]);
   const [radioQueueIds, setRadioQueueIds] = useState<Set<string>>(new Set());
-  const [activeTheme, setActiveTheme] = useState(localStorage.getItem('aura_theme') || 'dark');
-  const [customBg, setCustomBg] = useState(user?.custom_bg_path || null);
+  const [activeTheme, setActiveTheme] = useState(() => {
+    try {
+      const savedTheme = localStorage.getItem('aura_theme');
+      if (savedTheme) return savedTheme;
+      if (user?.custom_bg_path || localStorage.getItem('aura_custom_bg')) return 'custom';
+    } catch {}
+    return 'dark';
+  });
+  const [customBg, setCustomBg] = useState<string | null>(() => {
+    try {
+      return user?.custom_bg_path || localStorage.getItem('aura_custom_bg') || null;
+    } catch {
+      return user?.custom_bg_path || null;
+    }
+  });
+
+  useEffect(() => {
+    if (user?.custom_bg_path) {
+      setCustomBg(user.custom_bg_path);
+      try {
+        localStorage.setItem('aura_custom_bg', user.custom_bg_path);
+      } catch {}
+    }
+  }, [user?.custom_bg_path]);
   const [isSocialOpen, setIsSocialOpen] = useState(false);
   const [isSocialHubOpen, setIsSocialHubOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -1189,6 +1211,12 @@ useEffect(() => {
   const handleLoginSuccess = (t: string, u: any, r: string) => {
     resetLogoutGuard();
     localStorage.setItem('aura_token', t); localStorage.setItem('aura_user', JSON.stringify(u));
+    if (u?.custom_bg_path) {
+      localStorage.setItem('aura_custom_bg', u.custom_bg_path);
+      if (!localStorage.getItem('aura_theme')) {
+        localStorage.setItem('aura_theme', 'custom');
+      }
+    }
     setUserRole(r);
     window.location.reload();
   };
@@ -6513,9 +6541,27 @@ getCurrentTime={audioObj.getCurrentTime}
               customBg={customBg}
               onBackgroundUpload={(url: string) => {
                 setCustomBg(url);
+                try {
+                  localStorage.setItem('aura_custom_bg', url);
+                  const raw = localStorage.getItem('aura_user');
+                  if (raw) {
+                    const parsed = JSON.parse(raw);
+                    localStorage.setItem('aura_user', JSON.stringify({ ...parsed, custom_bg_path: url }));
+                  }
+                } catch {}
+                setUser((prev: any) => (prev ? { ...prev, custom_bg_path: url } : prev));
               }}
               onRemoveBackground={() => {
                 setCustomBg(null);
+                try {
+                  localStorage.removeItem('aura_custom_bg');
+                  const raw = localStorage.getItem('aura_user');
+                  if (raw) {
+                    const parsed = JSON.parse(raw);
+                    localStorage.setItem('aura_user', JSON.stringify({ ...parsed, custom_bg_path: null }));
+                  }
+                } catch {}
+                setUser((prev: any) => (prev ? { ...prev, custom_bg_path: null } : prev));
                 if (activeTheme === 'custom') {
                   setActiveTheme('dark');
                   localStorage.setItem('aura_theme', 'dark');
