@@ -3,8 +3,10 @@ package com.aura.music;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +18,7 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import java.io.InputStream;
@@ -166,10 +169,44 @@ public class AuraMediaService extends MediaSessionService {
         /*
          * El servicio entra en foreground inmediatamente.
          */
-        startForeground(
-                NOTIFICATION_ID,
-                buildNotification()
-        );
+        promoteToForeground(buildNotification());
+        AuraMediaPlugin.flushPendingState(this);
+    }
+
+    private void promoteToForeground(Notification notification) {
+        try {
+            int serviceType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                    : 0;
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType);
+        } catch (Exception e) {
+            Log.w("AuraMediaService", "Fallback startForeground: " + e.getMessage());
+            try {
+                startForeground(NOTIFICATION_ID, notification);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    @Override
+    public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
+        super.onStartCommand(intent, flags, startId);
+        if (mediaSession != null) {
+            promoteToForeground(buildNotification());
+        }
+        return START_STICKY;
+    }
+
+    @Override
+    public void onUpdateNotification(MediaSession session, boolean startInForegroundRequired) {
+        Notification notification = buildNotification();
+        if (startInForegroundRequired || (player != null && player.isPlayingNow())) {
+            promoteToForeground(notification);
+        } else {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.notify(NOTIFICATION_ID, notification);
+            }
+        }
     }
 
     public static AuraMediaService getInstance() {
@@ -433,6 +470,12 @@ public class AuraMediaService extends MediaSessionService {
             builder.setLargeIcon(currentArtworkBitmap);
         }
 
+        boolean isPlayingNow = player != null && player.isPlayingNow();
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+        PendingIntent contentIntent = PendingIntent.getActivity(this, 0, openIntent, piFlags);
+
         builder
                 .setSmallIcon(
                         android.R.drawable.ic_media_play
@@ -443,6 +486,9 @@ public class AuraMediaService extends MediaSessionService {
                 .setContentText(
                         subtitle
                 )
+                .setContentIntent(
+                        contentIntent
+                )
                 .setCategory(
                         NotificationCompat.CATEGORY_TRANSPORT
                 )
@@ -450,7 +496,7 @@ public class AuraMediaService extends MediaSessionService {
                         NotificationCompat.VISIBILITY_PUBLIC
                 )
                 .setOngoing(
-                        true
+                        isPlayingNow
                 )
                 .setOnlyAlertOnce(
                         true
@@ -592,8 +638,19 @@ public class AuraMediaService extends MediaSessionService {
                             bmp = BitmapFactory.decodeStream(is);
                             is.close();
                             if (bmp != null) {
+                                int maxDim = 512;
+                                int w = bmp.getWidth();
+                                int h = bmp.getHeight();
+                                if (w > maxDim || h > maxDim) {
+                                    float scale = Math.min((float) maxDim / w, (float) maxDim / h);
+                                    Bitmap scaled = Bitmap.createScaledBitmap(bmp, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
+                                    if (scaled != bmp) {
+                                        bmp.recycle();
+                                        bmp = scaled;
+                                    }
+                                }
                                 ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                                bmp.compress(Bitmap.CompressFormat.JPEG, 90, baos);
+                                bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
                                 artworkBytes = baos.toByteArray();
                             }
                         }
@@ -641,7 +698,11 @@ public class AuraMediaService extends MediaSessionService {
                 try { wifiLock.acquire(); } catch (Exception ignored) {}
             }
 
-            updateNotificationImmediately();
+            if (playing) {
+                promoteToForeground(buildNotification());
+            } else {
+                updateNotificationImmediately();
+            }
         });
     }
 

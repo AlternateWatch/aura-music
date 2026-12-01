@@ -665,46 +665,95 @@ export function useAudioEngine(
     }
   }, [currentSong?.id, currentSong?.duration, setDuration, clearStandbyPlayer]);
 
-  // Auto-recuperación ante cortes esporádicos de red
+  // Auto-recuperación ante cortes esporádicos de red o streams HTTP muertos tras pausas largas
   const retryCountRef = useRef(0);
   const lastRetryTimeRef = useRef(0);
+  const isRecoveringStallRef = useRef(false);
+  const resolvedAudioUrlRef = useRef<string | undefined>(resolvedAudioUrl);
+  resolvedAudioUrlRef.current = resolvedAudioUrl;
 
-  const handlePlaybackError = useCallback((el: HTMLAudioElement) => {
-    const song = currentSong;
-    const url = resolvedAudioUrl;
-    if (!song || !url || !isPlaying) return;
+  const buildFreshStreamUrl = useCallback((rawUrl: string): string => {
+    if (!rawUrl || rawUrl.startsWith("blob:") || rawUrl.startsWith("data:")) {
+      return rawUrl;
+    }
+    try {
+      const parsed = new URL(rawUrl, window.location.href);
+      parsed.searchParams.set("_r", String(Date.now()));
+      return parsed.toString();
+    } catch {
+      const sep = rawUrl.includes("?") ? "&" : "?";
+      return `${rawUrl}${sep}_r=${Date.now()}`;
+    }
+  }, []);
+
+  const recoverStalledStream = useCallback((el: HTMLAudioElement, reason: string) => {
+    const url = resolvedAudioUrlRef.current;
+    if (!url || !isPlayingRef.current || isChangingTrackRef.current || isRecoveringStallRef.current) {
+      return;
+    }
 
     const now = Date.now();
-    if (now - lastRetryTimeRef.current > 15000) {
+    if (now - lastRetryTimeRef.current > 30000) {
       retryCountRef.current = 0;
     }
-    lastRetryTimeRef.current = now;
-
-    if (retryCountRef.current < 3) {
-      retryCountRef.current += 1;
-      const saveTime = Math.max(0, el.currentTime - 0.2);
-      console.warn(`[AudioEngine] Auto-recuperando audio tras corte (intento ${retryCountRef.current}/3) en ${saveTime.toFixed(1)}s`);
-
-      setTimeout(() => {
-        if (audioRef.current === el && isPlaying) {
-          el.pause();
-          el.src = url;
-          applyPlaybackRate(el);
-          el.load();
-          const onRecoverCanPlay = () => {
-            el.removeEventListener("canplay", onRecoverCanPlay);
-            try { el.currentTime = saveTime; } catch {}
-            applyPlaybackRate(el);
-            if (graphRef.current && graphRef.current.ctx.state !== "running") {
-              void graphRef.current.resume().catch(() => {});
-            }
-            void el.play().catch(() => {});
-          };
-          el.addEventListener("canplay", onRecoverCanPlay, { once: true });
-        }
-      }, 400);
+    if (retryCountRef.current >= 4) {
+      return;
     }
-  }, [currentSong, resolvedAudioUrl, isPlaying, applyPlaybackRate]);
+
+    retryCountRef.current += 1;
+    lastRetryTimeRef.current = now;
+    isRecoveringStallRef.current = true;
+
+    const saveTime = Math.max(0, (Number.isFinite(el.currentTime) && el.currentTime > 0 ? el.currentTime : currentTimeRef.current) - 0.15);
+    const freshUrl = buildFreshStreamUrl(url);
+    console.warn(`[AudioEngine] Recuperando stream (${reason}, intento ${retryCountRef.current}/4) en ${saveTime.toFixed(1)}s`);
+
+    setTimeout(() => {
+      if (audioRef.current !== el || !isPlayingRef.current) {
+        isRecoveringStallRef.current = false;
+        return;
+      }
+
+      isChangingTrackRef.current = true;
+      try { el.pause(); } catch {}
+      el.src = freshUrl;
+      applyPlaybackRate(el);
+      try { el.load(); } catch {}
+      isChangingTrackRef.current = false;
+
+      let restored = false;
+      const finishRestore = () => {
+        if (restored) return;
+        restored = true;
+        el.removeEventListener("loadedmetadata", finishRestore);
+        el.removeEventListener("canplay", finishRestore);
+        isRecoveringStallRef.current = false;
+        if (audioRef.current !== el || !isPlayingRef.current) return;
+        try {
+          if (saveTime > 0.1 && (!Number.isFinite(el.duration) || saveTime < el.duration - 0.5)) {
+            el.currentTime = saveTime;
+          }
+        } catch {}
+        applyPlaybackRate(el);
+        if (graphRef.current && graphRef.current.ctx.state !== "running") {
+          void graphRef.current.resume().catch(() => {});
+        }
+        void el.play().catch(() => {});
+      };
+
+      el.addEventListener("loadedmetadata", finishRestore, { once: true });
+      el.addEventListener("canplay", finishRestore, { once: true });
+      setTimeout(() => {
+        if (!restored) {
+          finishRestore();
+        }
+      }, 6000);
+    }, 300);
+  }, [applyPlaybackRate, buildFreshStreamUrl]);
+
+  const handlePlaybackError = useCallback((el: HTMLAudioElement) => {
+    recoverStalledStream(el, "error");
+  }, [recoverStalledStream]);
 
   // Carga y reproducción controlada
   useEffect(() => {
@@ -929,34 +978,69 @@ export function useAudioEngine(
 
 
   // SUPERVISOR DE REPRODUCCIÓN (Watchdog):
-  // Si la app está en modo reproducción (isPlaying === true), pero por cualquier motivo
-  // del navegador/red el elemento de audio se quedó en pausa tras un cambio de pista,
-  // lo detecta automáticamente en menos de 350 ms y reanuda el audio sin que el usuario
-  // tenga que darle a pausa y play manualmente.
+  // 1) Si el audio se queda en pausa inesperadamente con isPlaying === true, lo reanuda.
+  // 2) Si el audio figura como "reproduciendo" (paused === false) pero lleva >= 4.5s
+  //    congelado en el mismo segundo (típico tras una pausa larga cuando el socket HTTP Range
+  //    expiró y se agotó el buffer), reabre el stream en el punto exacto sin cortar ni pedir skip.
   useEffect(() => {
     if (!isPlaying) return;
+
+    let lastObservedTime = audioRef.current?.currentTime ?? currentTimeRef.current;
+    let lastProgressAt = Date.now();
+    let lastObservedSongId = loadedSongIdRef.current;
 
     const watchdog = setInterval(() => {
       const audio = audioRef.current;
       if (!audio) return;
 
-      if (isPlayingRef.current && !isChangingTrackRef.current) {
-        if (audio.paused) {
-          if (graphRef.current && graphRef.current.ctx.state !== "running") {
-            void graphRef.current.resume().catch(() => {});
-          }
-          if (audio.readyState >= 1) {
-            void audio.play().catch(() => {});
-          } else if (audio.src && audio.src !== "" && audio.src !== "about:blank") {
-            try { audio.load(); } catch {}
-            void audio.play().catch(() => {});
-          }
-        }
+      if (!isPlayingRef.current || isChangingTrackRef.current || isRecoveringStallRef.current) {
+        lastProgressAt = Date.now();
+        lastObservedTime = audio.currentTime;
+        lastObservedSongId = loadedSongIdRef.current;
+        return;
       }
-    }, 350);
+
+      // Reiniciar referencia al cambiar de canción
+      if (loadedSongIdRef.current !== lastObservedSongId) {
+        lastObservedSongId = loadedSongIdRef.current;
+        lastObservedTime = audio.currentTime;
+        lastProgressAt = Date.now();
+        return;
+      }
+
+      if (audio.paused) {
+        lastProgressAt = Date.now();
+        if (graphRef.current && graphRef.current.ctx.state !== "running") {
+          void graphRef.current.resume().catch(() => {});
+        }
+        if (audio.readyState >= 1) {
+          void audio.play().catch(() => {});
+        } else if (audio.src && audio.src !== "" && audio.src !== "about:blank") {
+          try { audio.load(); } catch {}
+          void audio.play().catch(() => {});
+        }
+        return;
+      }
+
+      const now = Date.now();
+      const curTime = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      const dur = Number.isFinite(audio.duration) ? audio.duration : durationRef.current;
+      const nearEnd = dur > 0 && curTime >= dur - 0.5;
+
+      if (Math.abs(curTime - lastObservedTime) > 0.05) {
+        lastObservedTime = curTime;
+        lastProgressAt = now;
+        retryCountRef.current = 0;
+      } else if (!audio.ended && !nearEnd && now - lastProgressAt >= 4500) {
+        // El tiempo lleva >= 4.5s completamente congelado con paused === false:
+        // el stream HTTP Range se quedó muerto tras agotarse el buffer.
+        lastProgressAt = now;
+        recoverStalledStream(audio, `stalled_at_${curTime.toFixed(1)}s`);
+      }
+    }, 500);
 
     return () => clearInterval(watchdog);
-  }, [isPlaying]);
+  }, [isPlaying, recoverStalledStream]);
 
   const subscribeToTime = useCallback((listener: () => void) => {
     timeListenersRef.current.add(listener);

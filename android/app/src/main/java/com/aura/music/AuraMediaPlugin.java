@@ -29,6 +29,62 @@ public class AuraMediaPlugin extends Plugin {
 
     private static AuraMediaPlugin instance;
 
+    private static volatile boolean hasPendingTrack = false;
+    private static volatile String pendingTrackId = null;
+    private static volatile String pendingTrackTitle = null;
+    private static volatile String pendingTrackArtist = null;
+    private static volatile String pendingTrackAlbum = null;
+    private static volatile String pendingArtworkUrl = null;
+    private static volatile long pendingDurationMs = 0L;
+
+    private static volatile boolean hasPendingPlaying = false;
+    private static volatile boolean pendingPlaying = false;
+    private static volatile long pendingPositionMs = 0L;
+    private static volatile boolean hasPendingShuffle = false;
+    private static volatile boolean pendingShuffle = false;
+    private static volatile boolean hasPendingRepeat = false;
+    private static volatile int pendingRepeatMode = Player.REPEAT_MODE_OFF;
+
+    private void ensureServiceStarted() {
+        try {
+            Context context = getContext();
+            if (context == null) return;
+            Intent intent = new Intent(context, AuraMediaService.class);
+            ContextCompat.startForegroundService(context, intent);
+        } catch (Exception e) {
+            Log.w("AuraMedia", "No se pudo arrancar AuraMediaService: " + e.getMessage());
+        }
+    }
+
+    public static void flushPendingState(AuraMediaService service) {
+        if (service == null) return;
+        if (hasPendingTrack) {
+            service.setTrack(
+                    pendingTrackId,
+                    pendingTrackTitle,
+                    pendingTrackArtist,
+                    pendingTrackAlbum,
+                    pendingArtworkUrl,
+                    pendingDurationMs
+            );
+        }
+        if (pendingDurationMs > 0L) {
+            service.setDuration(pendingDurationMs);
+        }
+        if (pendingPositionMs > 0L) {
+            service.setPosition(pendingPositionMs);
+        }
+        if (hasPendingShuffle) {
+            service.setShuffleEnabled(pendingShuffle);
+        }
+        if (hasPendingRepeat) {
+            service.setRepeatMode(pendingRepeatMode);
+        }
+        if (hasPendingPlaying) {
+            service.setPlaying(pendingPlaying);
+        }
+    }
+
     @Override
     public void load() {
         super.load();
@@ -87,13 +143,21 @@ public class AuraMediaPlugin extends Plugin {
                         + " ms"
         );
 
+        hasPendingTrack = true;
+        pendingTrackId = id;
+        pendingTrackTitle = title;
+        pendingTrackArtist = artist;
+        pendingTrackAlbum = album;
+        pendingArtworkUrl = artworkUrl;
+        pendingDurationMs = durationMs;
+        pendingPositionMs = 0L;
+
         AuraMediaService service =
                 AuraMediaService.getInstance();
 
         if (service == null) {
-            call.reject(
-                    "AuraMediaService no está iniciado"
-            );
+            ensureServiceStarted();
+            call.resolve();
             return;
         }
 
@@ -118,13 +182,17 @@ public class AuraMediaPlugin extends Plugin {
                 )
         );
 
+        hasPendingPlaying = true;
+        pendingPlaying = playing;
+
         AuraMediaService service =
                 AuraMediaService.getInstance();
 
         if (service == null) {
-            call.reject(
-                    "AuraMediaService no está iniciado"
-            );
+            if (playing) {
+                ensureServiceStarted();
+            }
+            call.resolve();
             return;
         }
 
@@ -145,13 +213,13 @@ public class AuraMediaPlugin extends Plugin {
                         ? Math.round(positionValue)
                         : 0L;
 
+        pendingPositionMs = Math.max(0L, positionMs);
+
         AuraMediaService service =
                 AuraMediaService.getInstance();
 
         if (service == null) {
-            call.reject(
-                    "AuraMediaService no está iniciado"
-            );
+            call.resolve();
             return;
         }
 
@@ -172,20 +240,13 @@ public class AuraMediaPlugin extends Plugin {
                         ? Math.round(durationValue)
                         : 0L;
 
-        Log.d(
-                "AuraMedia",
-                "setDuration recibido: "
-                        + durationMs
-                        + " ms"
-        );
+        pendingDurationMs = Math.max(0L, durationMs);
 
         AuraMediaService service =
                 AuraMediaService.getInstance();
 
         if (service == null) {
-            call.reject(
-                    "AuraMediaService no está iniciado"
-            );
+            call.resolve();
             return;
         }
 
@@ -203,18 +264,14 @@ public class AuraMediaPlugin extends Plugin {
                 )
         );
 
-        Log.d(
-                "AuraMedia",
-                "setShuffle recibido: " + enabled
-        );
+        hasPendingShuffle = true;
+        pendingShuffle = enabled;
 
         AuraMediaService service =
                 AuraMediaService.getInstance();
 
         if (service == null) {
-            call.reject(
-                    "AuraMediaService no está iniciado"
-            );
+            call.resolve();
             return;
         }
 
@@ -232,25 +289,21 @@ public class AuraMediaPlugin extends Plugin {
                 )
         );
 
-        Log.d(
-                "AuraMedia",
-                "setRepeat recibido: " + enabled
-        );
+        int repeatMode =
+                enabled
+                        ? Player.REPEAT_MODE_ONE
+                        : Player.REPEAT_MODE_OFF;
+
+        hasPendingRepeat = true;
+        pendingRepeatMode = repeatMode;
 
         AuraMediaService service =
                 AuraMediaService.getInstance();
 
         if (service == null) {
-            call.reject(
-                    "AuraMediaService no está iniciado"
-            );
+            call.resolve();
             return;
         }
-
-        int repeatMode =
-                enabled
-                        ? Player.REPEAT_MODE_ONE
-                        : Player.REPEAT_MODE_OFF;
 
         service.setRepeatMode(repeatMode);
 
