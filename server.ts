@@ -1828,39 +1828,185 @@ app.delete('/api/bot/users/:discord_id', authenticateBot, async (req: Request, r
     }
 });
 
-// 8. GET /api/stats/wrapped (para la web de Aura)
+// 8. GET /api/stats/wrapped (para la web y app de Aura — desbloqueo anual cada 2 de diciembre)
 app.get('/api/stats/wrapped', authenticateToken, async (req: any, res: Response) => {
     try {
-        const range = String(req.query.range || req.query.period || 'month').toLowerCase();
-        const where =
-            (range === 'year') ? 'YEAR(created_at) = YEAR(NOW())' :
-            (range === 'all') ? '1=1' :
-            'created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const isDecemberWrappedUnlocked = now.getMonth() === 11 && now.getDate() >= 2;
+        const activeWrappedYear = isDecemberWrappedUnlocked ? currentYear : currentYear - 1;
+        const nextUnlockDate = isDecemberWrappedUnlocked
+            ? new Date(currentYear + 1, 11, 2)
+            : new Date(currentYear, 11, 2);
+        const daysUntilUnlock = Math.max(0, Math.ceil((nextUnlockDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+
+        const requestedRange = String(req.query.range || req.query.period || 'wrapped').toLowerCase();
+        const requestedYear = req.query.year ? Number(req.query.year) : activeWrappedYear;
+        const targetYear = Number.isFinite(requestedYear) && requestedYear >= 2020 && requestedYear <= currentYear + 1
+            ? requestedYear
+            : activeWrappedYear;
+
+        let where = 'created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        const whereParams: any[] = [];
+        if (requestedRange === 'wrapped' || requestedRange === 'year') {
+            where = 'YEAR(created_at) = ?';
+            whereParams.push(requestedRange === 'year' ? currentYear : targetYear);
+        } else if (requestedRange === 'all') {
+            where = '1=1';
+        }
 
         const [totalsRows]: any = await pool.execute(
-            `SELECT COALESCE(SUM(ms),0) AS totalMs, COUNT(DISTINCT track_id) AS distinctTracks, COUNT(*) AS pings
+            `SELECT COALESCE(SUM(ms),0) AS totalMs,
+                    COUNT(DISTINCT track_id) AS distinctTracks,
+                    COUNT(DISTINCT artist) AS distinctArtists,
+                    COUNT(*) AS pings
              FROM listen_pings WHERE user_id = ? AND ${where}`,
-            [req.user.userId]
+            [req.user.userId, ...whereParams]
         );
-        const [topTracks]: any = await pool.execute(
+        const [topTracksRaw]: any = await pool.execute(
             `SELECT track_id AS trackId, title, artist, album, SUM(ms) AS totalMs, COUNT(*) AS plays
              FROM listen_pings WHERE user_id = ? AND ${where}
              GROUP BY track_id, title, artist, album ORDER BY totalMs DESC LIMIT 5`,
-            [req.user.userId]
+            [req.user.userId, ...whereParams]
         );
-        const [topArtists]: any = await pool.execute(
+        const [topArtistsRaw]: any = await pool.execute(
             `SELECT artist, SUM(ms) AS totalMs, COUNT(*) AS plays
              FROM listen_pings WHERE user_id = ? AND ${where}
              GROUP BY artist ORDER BY totalMs DESC LIMIT 5`,
-            [req.user.userId]
+            [req.user.userId, ...whereParams]
+        );
+        const [topAlbumsRaw]: any = await pool.execute(
+            `SELECT album, MIN(artist) AS artist, SUM(ms) AS totalMs, COUNT(*) AS plays
+             FROM listen_pings
+             WHERE user_id = ? AND ${where} AND album IS NOT NULL AND TRIM(album) != ''
+             GROUP BY album ORDER BY totalMs DESC LIMIT 5`,
+            [req.user.userId, ...whereParams]
         );
 
+        let topGenre: string | null = null;
+        try {
+            const [genreRows]: any = await pool.execute(
+                `SELECT t.genre, SUM(lp.ms) AS totalMs
+                 FROM listen_pings lp
+                 INNER JOIN tracks t ON t.id = lp.track_id
+                 WHERE lp.user_id = ? AND ${where.replace(/created_at/g, 'lp.created_at')}
+                   AND t.genre IS NOT NULL AND TRIM(t.genre) != ''
+                 GROUP BY t.genre ORDER BY totalMs DESC LIMIT 1`,
+                [req.user.userId, ...whereParams]
+            );
+            if (genreRows?.[0]?.genre) topGenre = String(genreRows[0].genre).trim();
+        } catch {}
+
+        const baseUrl = getRequestBaseUrl(req);
+        const toAbsUrl = (p?: string | null): string | null => {
+            if (!p) return null;
+            const s = String(p).trim();
+            if (!s) return null;
+            return s.startsWith('http://') || s.startsWith('https://') ? s : `${baseUrl}${s.startsWith('/') ? '' : '/'}${s}`;
+        };
+
+        // Enriquecer portadas de topTracks
+        const topTracks = await Promise.all((topTracksRaw || []).map(async (t: any) => {
+            let coverUrl: string | null = null;
+            try {
+                if (t.trackId) {
+                    const [r]: any = await pool.execute('SELECT cover_path FROM tracks WHERE id = ? LIMIT 1', [t.trackId]);
+                    if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+                }
+                if (!coverUrl && t.title && t.artist) {
+                    const [r]: any = await pool.execute(
+                        'SELECT cover_path FROM tracks WHERE LOWER(title) = LOWER(?) AND LOWER(artist) = LOWER(?) AND cover_path IS NOT NULL LIMIT 1',
+                        [t.title, t.artist]
+                    );
+                    if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+                }
+            } catch {}
+            return {
+                trackId: t.trackId ? String(t.trackId) : null,
+                title: t.title,
+                artist: t.artist,
+                album: t.album || null,
+                totalMs: Number(t.totalMs || 0),
+                plays: Number(t.plays || 0),
+                coverUrl
+            };
+        }));
+
+        // Enriquecer fotos de topArtists (artists.image_url -> fallback portada de track)
+        const topArtists = await Promise.all((topArtistsRaw || []).map(async (a: any) => {
+            let imageUrl: string | null = null;
+            try {
+                const [ar]: any = await pool.execute(
+                    "SELECT image_url FROM artists WHERE LOWER(name) = LOWER(?) AND image_url IS NOT NULL AND image_url != '' LIMIT 1",
+                    [a.artist]
+                );
+                if (ar?.[0]?.image_url) {
+                    imageUrl = toAbsUrl(ar[0].image_url);
+                } else {
+                    const [tr]: any = await pool.execute(
+                        "SELECT cover_path FROM tracks WHERE LOWER(artist) = LOWER(?) AND cover_path IS NOT NULL AND cover_path != '' LIMIT 1",
+                        [a.artist]
+                    );
+                    if (tr?.[0]?.cover_path) imageUrl = toAbsUrl(tr[0].cover_path);
+                }
+            } catch {}
+            return {
+                artist: a.artist,
+                totalMs: Number(a.totalMs || 0),
+                plays: Number(a.plays || 0),
+                imageUrl
+            };
+        }));
+
+        // Enriquecer portadas de topAlbums
+        const topAlbums = await Promise.all((topAlbumsRaw || []).map(async (alb: any) => {
+            let coverUrl: string | null = null;
+            try {
+                const [r]: any = await pool.execute(
+                    "SELECT cover_path FROM tracks WHERE LOWER(album) = LOWER(?) AND cover_path IS NOT NULL AND cover_path != '' LIMIT 1",
+                    [alb.album]
+                );
+                if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+            } catch {}
+            return {
+                album: alb.album,
+                artist: alb.artist || '',
+                totalMs: Number(alb.totalMs || 0),
+                plays: Number(alb.plays || 0),
+                coverUrl
+            };
+        }));
+
+        let username = req.user?.username || 'Aura Listener';
+        let userAvatarUrl: string | null = null;
+        try {
+            const [uRows]: any = await pool.execute('SELECT username, profile_pic_path FROM users WHERE id = ? LIMIT 1', [req.user.userId]);
+            if (uRows?.[0]) {
+                username = uRows[0].username || username;
+                userAvatarUrl = toAbsUrl(uRows[0].profile_pic_path);
+            }
+        } catch {}
+
         res.json({
-            range,
+            range: requestedRange,
+            year: requestedRange === 'wrapped' ? targetYear : currentYear,
+            username,
+            userAvatarUrl,
             totalMinutes: Math.round((totalsRows[0]?.totalMs || 0) / 60000),
-            distinctTracks: totalsRows[0]?.distinctTracks || 0,
+            distinctTracks: Number(totalsRows[0]?.distinctTracks || 0),
+            distinctArtists: Number(totalsRows[0]?.distinctArtists || 0),
+            topGenre,
             topTracks,
-            topArtists
+            topArtists,
+            topAlbums,
+            wrappedSeason: {
+                currentYear,
+                activeWrappedYear,
+                isUnlocked: isDecemberWrappedUnlocked,
+                unlockMonth: 12,
+                unlockDay: 2,
+                daysUntilUnlock
+            }
         });
     } catch (err) {
         console.error('stats/wrapped error:', err);

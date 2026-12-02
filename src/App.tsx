@@ -4422,8 +4422,19 @@ useEffect(() => {
                                   <Sparkles size={16} />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <div className="text-xs font-semibold text-white">Aura Wrapped</div>
-                                  <div className="text-[10px] text-white/40">Tus estadísticas de escucha</div>
+                                  <div className="text-xs font-semibold text-white flex items-center gap-1.5">
+                                    <span>Aura Wrapped</span>
+                                    {new Date().getMonth() === 11 && new Date().getDate() >= 2 && (
+                                      <span className="px-1.5 py-0.5 rounded-full bg-brand-primary/20 text-brand-primary text-[9px] font-black uppercase tracking-wider">
+                                        {new Date().getFullYear()}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[10px] text-white/40">
+                                    {new Date().getMonth() === 11 && new Date().getDate() >= 2
+                                      ? `¡Tu Wrapped ${new Date().getFullYear()} ya está listo!`
+                                      : 'Tus estadísticas de escucha'}
+                                  </div>
                                 </div>
                               </button>
                             )}
@@ -4964,12 +4975,19 @@ transition={{
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold">
-                  Aura Wrapped
+                <div className="text-sm font-semibold flex items-center gap-2">
+                  <span>Aura Wrapped</span>
+                  {new Date().getMonth() === 11 && new Date().getDate() >= 2 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-brand-primary/20 text-brand-primary text-[9px] font-black uppercase tracking-wider">
+                      {new Date().getFullYear()}
+                    </span>
+                  )}
                 </div>
 
                 <div className="text-[10px] opacity-40">
-                  Your listening stats
+                  {new Date().getMonth() === 11 && new Date().getDate() >= 2
+                    ? `¡Tu Wrapped ${new Date().getFullYear()} ya está listo!`
+                    : 'Your listening stats'}
                 </div>
               </div>
 
