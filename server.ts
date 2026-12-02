@@ -290,11 +290,20 @@ pool.execute(`
         artist VARCHAR(255) NOT NULL,
         album VARCHAR(255) NULL,
         ms INT NOT NULL,
+        is_play TINYINT(1) NOT NULL DEFAULT 0,
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_user_time (user_id, created_at),
         INDEX idx_track (track_id)
     )
-`).catch(err => console.error('[DB] Error creando tabla listen_pings:', err));
+`).then(async () => {
+    try {
+        await pool.execute('ALTER TABLE listen_pings ADD COLUMN is_play TINYINT(1) NOT NULL DEFAULT 0');
+    } catch (e: any) {
+        if (e?.code !== 'ER_DUP_FIELDNAME') {
+            // ignorar si ya existe
+        }
+    }
+}).catch(err => console.error('[DB] Error creando tabla listen_pings:', err));
 
 // Auto-crear tabla discord_link_codes si no existe
 pool.execute(`
@@ -1864,19 +1873,22 @@ app.get('/api/stats/wrapped', authenticateToken, async (req: any, res: Response)
             [req.user.userId, ...whereParams]
         );
         const [topTracksRaw]: any = await pool.execute(
-            `SELECT track_id AS trackId, title, artist, album, SUM(ms) AS totalMs, COUNT(*) AS plays
+            `SELECT track_id AS trackId, title, artist, album, SUM(ms) AS totalMs,
+                    COALESCE(NULLIF(SUM(is_play), 0), GREATEST(1, ROUND(SUM(ms) / 180000))) AS plays
              FROM listen_pings WHERE user_id = ? AND ${where}
              GROUP BY track_id, title, artist, album ORDER BY totalMs DESC LIMIT 5`,
             [req.user.userId, ...whereParams]
         );
         const [topArtistsRaw]: any = await pool.execute(
-            `SELECT artist, SUM(ms) AS totalMs, COUNT(*) AS plays
+            `SELECT artist, SUM(ms) AS totalMs,
+                    COALESCE(NULLIF(SUM(is_play), 0), GREATEST(1, ROUND(SUM(ms) / 180000))) AS plays
              FROM listen_pings WHERE user_id = ? AND ${where}
              GROUP BY artist ORDER BY totalMs DESC LIMIT 5`,
             [req.user.userId, ...whereParams]
         );
         const [topAlbumsRaw]: any = await pool.execute(
-            `SELECT album, MIN(artist) AS artist, SUM(ms) AS totalMs, COUNT(*) AS plays
+            `SELECT album, MIN(artist) AS artist, SUM(ms) AS totalMs,
+                    COALESCE(NULLIF(SUM(is_play), 0), GREATEST(1, ROUND(SUM(ms) / 180000))) AS plays
              FROM listen_pings
              WHERE user_id = ? AND ${where} AND album IS NOT NULL AND TRIM(album) != ''
              GROUP BY album ORDER BY totalMs DESC LIMIT 5`,
@@ -2016,17 +2028,340 @@ app.get('/api/stats/wrapped', authenticateToken, async (req: any, res: Response)
 
 app.post('/api/stats/ping', authenticateToken, async (req: any, res: Response) => {
     try {
-        const { trackId, title, artist, album, ms } = req.body || {};
-        const cleanMs = Math.max(1000, Math.min(Number(ms) || 0, 60000));
-        if (title && artist) {
+        const { trackId, title, artist, album, ms, isPlay } = req.body || {};
+        const cleanMs = Math.max(0, Math.min(Number(ms) || 0, 60000));
+        const playFlag = isPlay ? 1 : 0;
+        if (title && artist && (cleanMs >= 1000 || playFlag === 1)) {
             await pool.execute(
-                'INSERT INTO listen_pings (user_id, track_id, title, artist, album, ms) VALUES (?, ?, ?, ?, ?, ?)',
-                [req.user.userId, trackId || null, String(title).slice(0, 255), String(artist).slice(0, 255), album ? String(album).slice(0, 255) : null, cleanMs]
-            ).catch(() => {}); // silenciar si la tabla aun no existe
+                'INSERT INTO listen_pings (user_id, track_id, title, artist, album, ms, is_play) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [
+                    req.user.userId,
+                    trackId || null,
+                    String(title).slice(0, 255),
+                    String(artist).slice(0, 255),
+                    album ? String(album).slice(0, 255) : null,
+                    cleanMs,
+                    playFlag
+                ]
+            ).catch(() => {});
         }
         res.sendStatus(204);
     } catch {
         res.sendStatus(204);
+    }
+});
+
+// 9. GET /api/stats/overview (estadísticas completas in-app: métricas, racha, horas y top 10)
+app.get('/api/stats/overview', authenticateToken, async (req: any, res: Response) => {
+    try {
+        const range = String(req.query.range || '30d').toLowerCase();
+        const where =
+            range === '7d' ? 'created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)' :
+            range === 'year' ? 'YEAR(created_at) = YEAR(NOW())' :
+            range === 'all' ? '1=1' :
+            'created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
+
+        const [totalsRows]: any = await pool.execute(
+            `SELECT COALESCE(SUM(ms), 0) AS totalMs,
+                    COALESCE(SUM(is_play), 0) AS exactPlays,
+                    COUNT(DISTINCT track_id) AS distinctTracks,
+                    COUNT(DISTINCT artist) AS distinctArtists,
+                    COUNT(DISTINCT NULLIF(TRIM(album), '')) AS distinctAlbums,
+                    COUNT(DISTINCT DATE(created_at)) AS activeDays
+             FROM listen_pings WHERE user_id = ? AND ${where}`,
+            [req.user.userId]
+        );
+
+        const [hourlyRows]: any = await pool.execute(
+            `SELECT HOUR(created_at) AS hr, COALESCE(SUM(ms), 0) AS totalMs
+             FROM listen_pings WHERE user_id = ? AND ${where}
+             GROUP BY HOUR(created_at)`,
+            [req.user.userId]
+        );
+        const hourlyDistribution = Array.from({ length: 24 }, () => 0);
+        for (const row of hourlyRows || []) {
+            const h = Number(row.hr);
+            if (h >= 0 && h < 24) {
+                hourlyDistribution[h] = Math.round(Number(row.totalMs || 0) / 60000);
+            }
+        }
+
+        // Calcular racha actual y racha máxima (histórica del usuario)
+        const [dayRows]: any = await pool.execute(
+            `SELECT DISTINCT DATE_FORMAT(created_at, '%Y-%m-%d') AS dayKey
+             FROM listen_pings WHERE user_id = ? AND ms > 0
+             ORDER BY dayKey DESC`,
+            [req.user.userId]
+        );
+        const daySet = new Set<string>((dayRows || []).map((r: any) => String(r.dayKey)));
+        let currentStreakDays = 0;
+        let longestStreakDays = 0;
+        if (daySet.size > 0) {
+            const fmtDate = (d: Date) =>
+                `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const cursor = new Date();
+            if (!daySet.has(fmtDate(cursor))) {
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            while (daySet.has(fmtDate(cursor))) {
+                currentStreakDays++;
+                cursor.setDate(cursor.getDate() - 1);
+            }
+
+            const sortedAsc = Array.from(daySet).sort();
+            let run = 0;
+            let prevTime = 0;
+            for (const key of sortedAsc) {
+                const t = new Date(`${key}T12:00:00Z`).getTime();
+                if (prevTime > 0 && Math.round((t - prevTime) / 86400000) === 1) {
+                    run++;
+                } else {
+                    run = 1;
+                }
+                if (run > longestStreakDays) longestStreakDays = run;
+                prevTime = t;
+            }
+        }
+
+        const [topTracksRaw]: any = await pool.execute(
+            `SELECT track_id AS trackId, title, artist, album, SUM(ms) AS totalMs,
+                    COALESCE(NULLIF(SUM(is_play), 0), GREATEST(1, ROUND(SUM(ms) / 180000))) AS plays
+             FROM listen_pings WHERE user_id = ? AND ${where}
+             GROUP BY track_id, title, artist, album ORDER BY totalMs DESC LIMIT 10`,
+            [req.user.userId]
+        );
+        const [topArtistsRaw]: any = await pool.execute(
+            `SELECT artist, SUM(ms) AS totalMs,
+                    COALESCE(NULLIF(SUM(is_play), 0), GREATEST(1, ROUND(SUM(ms) / 180000))) AS plays
+             FROM listen_pings WHERE user_id = ? AND ${where}
+             GROUP BY artist ORDER BY totalMs DESC LIMIT 10`,
+            [req.user.userId]
+        );
+        const [topAlbumsRaw]: any = await pool.execute(
+            `SELECT album, MIN(artist) AS artist, SUM(ms) AS totalMs,
+                    COALESCE(NULLIF(SUM(is_play), 0), GREATEST(1, ROUND(SUM(ms) / 180000))) AS plays
+             FROM listen_pings
+             WHERE user_id = ? AND ${where} AND album IS NOT NULL AND TRIM(album) != ''
+             GROUP BY album ORDER BY totalMs DESC LIMIT 10`,
+            [req.user.userId]
+        );
+
+        const baseUrl = getRequestBaseUrl(req);
+        const toAbsUrl = (p?: string | null): string | null => {
+            if (!p) return null;
+            const s = String(p).trim();
+            if (!s) return null;
+            return s.startsWith('http://') || s.startsWith('https://') ? s : `${baseUrl}${s.startsWith('/') ? '' : '/'}${s}`;
+        };
+
+        const topTracks = await Promise.all((topTracksRaw || []).map(async (t: any) => {
+            let coverUrl: string | null = null;
+            try {
+                if (t.trackId) {
+                    const [r]: any = await pool.execute('SELECT cover_path FROM tracks WHERE id = ? LIMIT 1', [t.trackId]);
+                    if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+                }
+                if (!coverUrl && t.title && t.artist) {
+                    const [r]: any = await pool.execute(
+                        'SELECT cover_path FROM tracks WHERE LOWER(title) = LOWER(?) AND LOWER(artist) = LOWER(?) AND cover_path IS NOT NULL LIMIT 1',
+                        [t.title, t.artist]
+                    );
+                    if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+                }
+            } catch {}
+            return {
+                trackId: t.trackId ? String(t.trackId) : null,
+                title: t.title,
+                artist: t.artist,
+                album: t.album || null,
+                minutes: Math.round(Number(t.totalMs || 0) / 60000),
+                plays: Number(t.plays || 0),
+                coverUrl
+            };
+        }));
+
+        const topArtists = await Promise.all((topArtistsRaw || []).map(async (a: any) => {
+            let imageUrl: string | null = null;
+            try {
+                const [ar]: any = await pool.execute(
+                    "SELECT image_url FROM artists WHERE LOWER(name) = LOWER(?) AND image_url IS NOT NULL AND image_url != '' LIMIT 1",
+                    [a.artist]
+                );
+                if (ar?.[0]?.image_url) {
+                    imageUrl = toAbsUrl(ar[0].image_url);
+                } else {
+                    const [tr]: any = await pool.execute(
+                        "SELECT cover_path FROM tracks WHERE LOWER(artist) = LOWER(?) AND cover_path IS NOT NULL AND cover_path != '' LIMIT 1",
+                        [a.artist]
+                    );
+                    if (tr?.[0]?.cover_path) imageUrl = toAbsUrl(tr[0].cover_path);
+                }
+            } catch {}
+            return {
+                artist: a.artist,
+                minutes: Math.round(Number(a.totalMs || 0) / 60000),
+                plays: Number(a.plays || 0),
+                imageUrl
+            };
+        }));
+
+        const topAlbums = await Promise.all((topAlbumsRaw || []).map(async (alb: any) => {
+            let coverUrl: string | null = null;
+            try {
+                const [r]: any = await pool.execute(
+                    "SELECT cover_path FROM tracks WHERE LOWER(album) = LOWER(?) AND cover_path IS NOT NULL AND cover_path != '' LIMIT 1",
+                    [alb.album]
+                );
+                if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+            } catch {}
+            return {
+                album: alb.album,
+                artist: alb.artist || '',
+                minutes: Math.round(Number(alb.totalMs || 0) / 60000),
+                plays: Number(alb.plays || 0),
+                coverUrl
+            };
+        }));
+
+        const totalMs = Number(totalsRows[0]?.totalMs || 0);
+        const exactPlays = Number(totalsRows[0]?.exactPlays || 0);
+
+        res.json({
+            range,
+            totalMinutes: Math.round(totalMs / 60000),
+            totalPlays: exactPlays > 0 ? exactPlays : (totalMs > 0 ? Math.max(1, Math.round(totalMs / 180000)) : 0),
+            distinctTracks: Number(totalsRows[0]?.distinctTracks || 0),
+            distinctArtists: Number(totalsRows[0]?.distinctArtists || 0),
+            distinctAlbums: Number(totalsRows[0]?.distinctAlbums || 0),
+            activeDays: Number(totalsRows[0]?.activeDays || 0),
+            currentStreakDays,
+            longestStreakDays,
+            hourlyDistribution,
+            topArtists,
+            topTracks,
+            topAlbums
+        });
+    } catch (err) {
+        console.error('stats/overview error:', err);
+        res.status(500).json({ error: 'No se pudieron cargar las estadísticas' });
+    }
+});
+
+// 10. GET /api/stats/calendar?month=YYYY-MM (resumen por día del mes)
+app.get('/api/stats/calendar', authenticateToken, async (req: any, res: Response) => {
+    try {
+        const now = new Date();
+        const rawMonth = String(req.query.month || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+        const match = /^(\d{4})-(\d{2})$/.exec(rawMonth);
+        const year = match ? Number(match[1]) : now.getFullYear();
+        const month = match ? Number(match[2]) : now.getMonth() + 1;
+
+        const [rows]: any = await pool.execute(
+            `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS dayKey,
+                    COALESCE(SUM(ms), 0) AS totalMs,
+                    COALESCE(SUM(is_play), 0) AS exactPlays,
+                    COUNT(DISTINCT CONCAT(COALESCE(track_id, ''), '|', title)) AS tracksCount
+             FROM listen_pings
+             WHERE user_id = ? AND YEAR(created_at) = ? AND MONTH(created_at) = ?
+             GROUP BY dayKey`,
+            [req.user.userId, year, month]
+        );
+
+        const days: Record<string, { minutes: number; plays: number; tracksCount: number }> = {};
+        for (const r of rows || []) {
+            const ms = Number(r.totalMs || 0);
+            const exact = Number(r.exactPlays || 0);
+            days[String(r.dayKey)] = {
+                minutes: Math.round(ms / 60000),
+                plays: exact > 0 ? exact : (ms > 0 ? Math.max(1, Math.round(ms / 180000)) : 0),
+                tracksCount: Number(r.tracksCount || 0)
+            };
+        }
+
+        res.json({
+            month: `${year}-${String(month).padStart(2, '0')}`,
+            days
+        });
+    } catch (err) {
+        console.error('stats/calendar error:', err);
+        res.status(500).json({ error: 'No se pudo cargar el calendario' });
+    }
+});
+
+// 11. GET /api/stats/day?date=YYYY-MM-DD (detalle de canciones escuchadas un día concreto)
+app.get('/api/stats/day', authenticateToken, async (req: any, res: Response) => {
+    try {
+        const rawDate = String(req.query.date || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+            return res.status(400).json({ error: 'Fecha inválida (usa YYYY-MM-DD)' });
+        }
+
+        const [rows]: any = await pool.execute(
+            `SELECT track_id AS trackId, title, artist, album,
+                    COALESCE(SUM(ms), 0) AS totalMs,
+                    COALESCE(NULLIF(SUM(is_play), 0), GREATEST(1, ROUND(SUM(ms) / 180000))) AS plays,
+                    MAX(created_at) AS lastPlayedAt
+             FROM listen_pings
+             WHERE user_id = ? AND DATE(created_at) = ?
+             GROUP BY track_id, title, artist, album
+             ORDER BY lastPlayedAt DESC`,
+            [req.user.userId, rawDate]
+        );
+
+        const baseUrl = getRequestBaseUrl(req);
+        const toAbsUrl = (p?: string | null): string | null => {
+            if (!p) return null;
+            const s = String(p).trim();
+            if (!s) return null;
+            return s.startsWith('http://') || s.startsWith('https://') ? s : `${baseUrl}${s.startsWith('/') ? '' : '/'}${s}`;
+        };
+
+        let totalMs = 0;
+        let totalPlays = 0;
+        const tracks = await Promise.all((rows || []).map(async (t: any) => {
+            const ms = Number(t.totalMs || 0);
+            const plays = Number(t.plays || 0);
+            totalMs += ms;
+            totalPlays += plays;
+
+            let coverUrl: string | null = null;
+            try {
+                if (t.trackId) {
+                    const [r]: any = await pool.execute('SELECT cover_path FROM tracks WHERE id = ? LIMIT 1', [t.trackId]);
+                    if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+                }
+                if (!coverUrl && t.title && t.artist) {
+                    const [r]: any = await pool.execute(
+                        'SELECT cover_path FROM tracks WHERE LOWER(title) = LOWER(?) AND LOWER(artist) = LOWER(?) AND cover_path IS NOT NULL LIMIT 1',
+                        [t.title, t.artist]
+                    );
+                    if (r?.[0]?.cover_path) coverUrl = toAbsUrl(r[0].cover_path);
+                }
+            } catch {}
+
+            return {
+                trackId: t.trackId ? String(t.trackId) : null,
+                title: t.title,
+                artist: t.artist,
+                album: t.album || null,
+                minutes: Math.max(1, Math.round(ms / 60000)),
+                ms,
+                plays,
+                coverUrl,
+                lastPlayedAt: t.lastPlayedAt
+            };
+        }));
+
+        res.json({
+            date: rawDate,
+            totalMinutes: Math.round(totalMs / 60000),
+            totalPlays,
+            distinctTracks: tracks.length,
+            tracks
+        });
+    } catch (err) {
+        console.error('stats/day error:', err);
+        res.status(500).json({ error: 'No se pudo cargar el detalle del día' });
     }
 });
 

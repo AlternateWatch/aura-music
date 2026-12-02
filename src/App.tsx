@@ -44,6 +44,7 @@ Copy,
   Shuffle,
   UserPlus,
   RefreshCw,
+  BarChart3,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { FullPlayerOverlay } from "./components/FullPlayerOverlay";
@@ -72,6 +73,7 @@ const LazyLyricsOverlay = lazy(() => import("./components/LyricsOverlay").then(m
 const LazyMusicUpload = lazy(() => import("./components/MusicUpload").then(m => ({ default: m.MusicUpload })));
 const LazySocialSidebar = lazy(() => import("./hooks/SocialSidebar").then(m => ({ default: m.SocialSidebar })));
 const LazyWrappedOverlay = lazy(() => import("./components/WrappedOverlay").then(m => ({ default: m.WrappedOverlay })));
+const LazyStatsOverlay = lazy(() => import("./components/StatsOverlay").then(m => ({ default: m.StatsOverlay })));
 const LazySleepTimerOverlay = lazy(() => import("./components/SleepTimerOverlay").then(m => ({ default: m.SleepTimerOverlay })));
 const LazyAuraDjOverlay = lazy(() => import("./components/AuraDjOverlay").then(m => ({ default: m.AuraDjOverlay })));
 
@@ -510,6 +512,7 @@ export default function App() {
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [isSessionOpen, setIsSessionOpen] = useState(false);
   const [isWrappedOpen, setIsWrappedOpen] = useState(false);
+  const [isStatsOpen, setIsStatsOpen] = useState(false);
   const [isPurging, setIsPurging] = useState(false);
   const [purgeStats, setPurgeStats] = useState<{ albums: number; tracks: number; files: number } | null>(null);
   const [isAutoFillingLinks, setIsAutoFillingLinks] = useState(false);
@@ -1366,26 +1369,141 @@ useEffect(() => {
   }, [token]);
   const handleSendChat = (message: string) => { if (socketObj.currentSession) socketObj.socketRef.current?.emit('send-chat', { code: socketObj.currentSession, user, message }); };
 
-  // ESTADÍSTICAS DE ESCUCHA (para el "Wrapped"): un aviso cada 30s de reproducción
-  // real de la misma canción. Si se cambia de canción o se pausa, se corta sin más
-  // (perder los últimos segundos sueltos no afecta a un resumen de este tipo).
+  // ESTADÍSTICAS REALES DE ESCUCHA:
+  // - Solo suma milisegundos cuando el <audio> está reproduciendo de verdad (!paused, !ended, readyState >= 2).
+  // - Ignora completamente los saltos hechos con la barra de progreso (seek).
+  // - Solo cuenta una "escucha" válida (isPlay: true) cuando el tiempo REAL escuchado alcanza el 30% de la canción.
+  const listenSessionRef = useRef<{
+    songId: string | null;
+    lastAudioTime: number | null;
+    realPlayedMs: number;
+    unsentMs: number;
+    playCounted: boolean;
+  }>({
+    songId: null,
+    lastAudioTime: null,
+    realPlayedMs: 0,
+    unsentMs: 0,
+    playCounted: false,
+  });
+
   useEffect(() => {
-    if (!isPlaying || !currentSong || !token) return;
-    const interval = setInterval(() => {
+    if (!currentSong || !token) return;
+
+    const songSnapshot = {
+      id: currentSong.id,
+      title: currentSong.title,
+      artist: currentSong.artist,
+      album: currentSong.album,
+      duration: currentSong.duration,
+    };
+
+    const sendListenPing = (ms: number, isPlay: boolean) => {
+      if (ms < 1000 && !isPlay) return;
       const activeToken = token || localStorage.getItem('aura_token');
+      if (!activeToken) return;
       fetch(`${API_BASE}/api/stats/ping`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${activeToken}` },
         body: JSON.stringify({
-          trackId: currentSong.id,
-          title: currentSong.title,
-          artist: currentSong.artist,
-          album: currentSong.album,
-          ms: 30000,
+          trackId: songSnapshot.id,
+          title: songSnapshot.title,
+          artist: songSnapshot.artist,
+          album: songSnapshot.album,
+          ms: Math.round(ms),
+          isPlay,
         }),
-      }).catch(() => {}); // no pasa nada si un aviso suelto no llega
-    }, 30000);
-    return () => clearInterval(interval);
+      }).catch(() => {});
+    };
+
+    // Si cambió de canción, reiniciar los contadores de escucha real
+    if (listenSessionRef.current.songId !== String(songSnapshot.id)) {
+      listenSessionRef.current = {
+        songId: String(songSnapshot.id),
+        lastAudioTime: audioObj.audioRef.current?.currentTime ?? null,
+        realPlayedMs: 0,
+        unsentMs: 0,
+        playCounted: false,
+      };
+    }
+
+    if (!isPlaying) {
+      // Al pausar, volcar el tiempo real acumulado pendiente (sin contar pausa) y limpiar lastAudioTime
+      if (listenSessionRef.current.unsentMs >= 3000) {
+        const toSend = listenSessionRef.current.unsentMs;
+        listenSessionRef.current.unsentMs = 0;
+        sendListenPing(toSend, false);
+      }
+      listenSessionRef.current.lastAudioTime = null;
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const audio = audioObj.audioRef.current;
+      const st = listenSessionRef.current;
+      if (!audio || audio.paused || audio.ended || audio.readyState < 2) {
+        // En pausa, buffering o parado: no sumar nada
+        st.lastAudioTime = audio ? audio.currentTime : null;
+        return;
+      }
+
+      const nowTime = audio.currentTime;
+      if (!Number.isFinite(nowTime)) return;
+
+      if (st.lastAudioTime === null) {
+        st.lastAudioTime = nowTime;
+        return;
+      }
+
+      const rate = Math.max(0.5, Math.min(2.5, audio.playbackRate || 1));
+      const deltaSec = nowTime - st.lastAudioTime;
+      st.lastAudioTime = nowTime;
+
+      // Si el usuario hizo seek hacia delante o atrás (salto fuera de avance normal de ~1s), NO sumar
+      const maxNormalStep = 1.65 * rate + 0.6;
+      if (deltaSec <= 0.05 || deltaSec > maxNormalStep) {
+        // Si volvió al inicio tras acabar un bucle (loop) y ya había contado, iniciar nueva escucha
+        if (deltaSec < -10 && nowTime < 3 && st.playCounted) {
+          st.realPlayedMs = 0;
+          st.playCounted = false;
+        }
+        return;
+      }
+
+      // Tiempo real de pared escuchado (en ms)
+      const realDeltaMs = Math.round((deltaSec / rate) * 1000);
+      st.realPlayedMs += realDeltaMs;
+      st.unsentMs += realDeltaMs;
+
+      const durSec =
+        Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : Number.isFinite(songSnapshot.duration) && (songSnapshot.duration || 0) > 0
+          ? Number(songSnapshot.duration)
+          : 0;
+      const thresholdMs = durSec > 0 ? Math.max(5000, durSec * 1000 * 0.3) : 30000;
+
+      if (!st.playCounted && st.realPlayedMs >= thresholdMs) {
+        st.playCounted = true;
+        const toSend = st.unsentMs;
+        st.unsentMs = 0;
+        sendListenPing(toSend, true);
+      } else if (st.unsentMs >= 15000) {
+        const toSend = st.unsentMs;
+        st.unsentMs = 0;
+        sendListenPing(toSend, false);
+      }
+    }, 1000);
+
+    return () => {
+      clearInterval(interval);
+      const st = listenSessionRef.current;
+      if (st.songId === String(songSnapshot.id) && st.unsentMs >= 3000) {
+        const toSend = st.unsentMs;
+        st.unsentMs = 0;
+        sendListenPing(toSend, false);
+      }
+    };
   }, [isPlaying, currentSong?.id, token]);
 
   // Precarga una imagen en el caché del navegador antes de que ningún <img>
@@ -4408,6 +4526,26 @@ useEffect(() => {
                               </div>
                             </button>
 
+                            {/* Estadísticas */}
+                            {token && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setIsDesktopMenuOpen(false);
+                                  setIsStatsOpen(true);
+                                }}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition-all text-left cursor-pointer group"
+                              >
+                                <div className="p-2 rounded-lg bg-white/5 text-white/60 group-hover:text-brand-primary group-hover:bg-brand-primary/10 transition-colors">
+                                  <BarChart3 size={16} />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-xs font-semibold text-white">Estadísticas</div>
+                                  <div className="text-[10px] text-white/40">Calendario diario y actividad</div>
+                                </div>
+                              </button>
+                            )}
+
                             {/* Wrapped */}
                             {token && (
                               <button
@@ -4956,6 +5094,37 @@ transition={{
 
             <ChevronRight size={15} className="opacity-20 shrink-0" />
           </button>
+
+          {/* ESTADÍSTICAS */}
+          {token && (
+            <button
+              onClick={() => {
+                setIsStatsOpen(true);
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors active:scale-[0.98] duration-150 ${
+                activeTheme === "light"
+                  ? "hover:bg-black/5 active:bg-black/10"
+                  : "hover:bg-white/5 active:bg-white/10"
+              }`}
+            >
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${activeTheme === "light" ? "bg-black/5" : "bg-white/5"}`}>
+                <BarChart3 size={16} />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold">
+                  Estadísticas
+                </div>
+
+                <div className="text-[10px] opacity-40">
+                  Calendario diario y actividad
+                </div>
+              </div>
+
+              <ChevronRight size={15} className="opacity-20 shrink-0" />
+            </button>
+          )}
 
           {/* WRAPPED */}
           {token && (
@@ -6676,6 +6845,7 @@ getCurrentTime={audioObj.getCurrentTime}
       <AnimatePresence>{sessionNotice && (<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-28 left-1/2 -translate-x-1/2 z-[700] bg-[#121212] border border-brand-primary/30 text-white text-xs font-bold px-5 py-3 rounded-2xl shadow-2xl max-w-[90vw] text-center">{sessionNotice}</motion.div> )}</AnimatePresence>
       <Suspense fallback={null}><AnimatePresence>{isSessionOpen && ( <LazySessionOverlay onClose={() => setIsSessionOpen(false)} token={token} user={user} currentSession={socketObj.currentSession} messages={socketObj.sessionMessages} members={socketObj.sessionMembers} onSendMessage={handleSendChat} onCreateSession={handleStartSession} onJoinSession={handleJoinSession} onLeaveSession={() => socketObj.leaveSession()} isHost={socketObj.isLeader()} onTransferHost={async (uid: string) => { const r = await socketObj.transferHost(uid); if (!r.ok) alert('No se ha podido ceder el control.'); }} onSendReaction={(messageId, reaction) => socketObj.emitReaction(messageId, reaction)} analyser={audioObj.analyser} active={isPlaying} currentSong={currentSong} queue={getCurrentPlayPool()} allSongs={allLibrarySongs.length > 0 ? allLibrarySongs : songs} sessionVotes={socketObj.sessionVotes} onVoteTrack={socketObj.voteQueueTrack} onProposeTrack={socketObj.proposeQueueTrack} liveReactions={socketObj.liveReactions} onSendLiveReaction={socketObj.sendLiveReaction} onPlayFromQueue={(song) => handlePlaySong(song, false, 0, true)} /> )}</AnimatePresence></Suspense>
       <Suspense fallback={null}><AnimatePresence>{isWrappedOpen && <LazyWrappedOverlay onClose={() => setIsWrappedOpen(false)} apiBase={API_BASE} token={token} />}</AnimatePresence></Suspense>
+      <Suspense fallback={null}><AnimatePresence>{isStatsOpen && <LazyStatsOverlay onClose={() => setIsStatsOpen(false)} apiBase={API_BASE} token={token} />}</AnimatePresence></Suspense>
       <Suspense fallback={null}>
         <AnimatePresence>
           {isAiEnabled && isAuraDjOpen && (
