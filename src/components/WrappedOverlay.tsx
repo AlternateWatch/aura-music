@@ -360,7 +360,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
               </div>
 
               {/* Marco 9:16 */}
-              <div className="relative aspect-[9/16] w-full rounded-2xl overflow-hidden bg-[#08080A] border border-white/12 shadow-[0_20px_60px_rgba(0,0,0,0.75)]">
+              <div className="relative aspect-[9/16] w-full rounded-md overflow-hidden bg-[#08080A] border border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
                 {currentPreview ? (
                   <img
                     src={currentPreview.dataUrl}

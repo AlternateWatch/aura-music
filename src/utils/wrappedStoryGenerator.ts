@@ -54,6 +54,39 @@ export type WrappedSlideId = 'summary' | 'artists' | 'tracks' | 'albums';
 const W = 1080;
 const H = 1920;
 
+// Cached subtle film-grain pattern (generated once, reused across slides)
+let cachedGrainCanvas: HTMLCanvasElement | null = null;
+function getGrainCanvas(): HTMLCanvasElement {
+  if (cachedGrainCanvas) return cachedGrainCanvas;
+  const c = document.createElement('canvas');
+  c.width = 180;
+  c.height = 180;
+  const ctx = c.getContext('2d')!;
+  const imgData = ctx.createImageData(180, 180);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random() > 0.5 ? 255 : 0;
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+    d[i + 3] = Math.floor(Math.random() * 14);
+  }
+  ctx.putImageData(imgData, 0, 0);
+  cachedGrainCanvas = c;
+  return c;
+}
+
+function applyPaperGrain(ctx: CanvasRenderingContext2D, alpha = 0.55) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const pat = ctx.createPattern(getGrainCanvas(), 'repeat');
+  if (pat) {
+    ctx.fillStyle = pat;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.restore();
+}
+
 function loadImage(url?: string | null): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const resolved = url ? resolveApiUrl(url) : null;
@@ -75,35 +108,26 @@ async function loadImageWithFallback(url?: string | null): Promise<HTMLImageElem
   return loadImage(DEFAULT_COVER);
 }
 
-function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  ctx.closePath();
-}
-
-function drawCoverImage(
+function drawSharpPhoto(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement | null,
   x: number,
   y: number,
   w: number,
   h: number,
-  radius: number
+  options?: { borderColor?: string; borderWidth?: number; offsetShadowColor?: string; shadowOffset?: number }
 ) {
+  const shadowOff = options?.shadowOffset ?? 0;
+  if (options?.offsetShadowColor && shadowOff > 0) {
+    ctx.save();
+    ctx.fillStyle = options.offsetShadowColor;
+    ctx.fillRect(x + shadowOff, y + shadowOff, w, h);
+    ctx.restore();
+  }
+
   ctx.save();
-  roundRect(ctx, x, y, w, h, radius);
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
   ctx.clip();
   if (img) {
     const imgRatio = img.width / img.height;
@@ -118,20 +142,18 @@ function drawCoverImage(
     }
     ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
   } else {
-    const g = ctx.createLinearGradient(x, y, x + w, y + h);
-    g.addColorStop(0, '#27272A');
-    g.addColorStop(1, '#141417');
-    ctx.fillStyle = g;
+    ctx.fillStyle = '#1C1C22';
     ctx.fillRect(x, y, w, h);
   }
   ctx.restore();
 
-  ctx.save();
-  roundRect(ctx, x, y, w, h, radius);
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.restore();
+  if (options?.borderColor) {
+    ctx.save();
+    ctx.strokeStyle = options.borderColor;
+    ctx.lineWidth = options.borderWidth ?? 3;
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+  }
 }
 
 function truncateText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
@@ -144,155 +166,111 @@ function truncateText(ctx: CanvasRenderingContext2D, text: string, maxWidth: num
   return out + '…';
 }
 
-function extractAccentRgb(img: HTMLImageElement | null): [number, number, number] {
-  if (!img) return [242, 125, 38];
-  try {
-    const c = document.createElement('canvas');
-    c.width = 6;
-    c.height = 6;
-    const ctx = c.getContext('2d');
-    if (!ctx) return [242, 125, 38];
-    ctx.drawImage(img, 0, 0, 6, 6);
-    const d = ctx.getImageData(0, 0, 6, 6).data;
-    let r = 0, g = 0, b = 0, n = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      r += d[i];
-      g += d[i + 1];
-      b += d[i + 2];
-      n++;
-    }
-    r = Math.round(r / n);
-    g = Math.round(g / n);
-    b = Math.round(b / n);
-    // Evitar tonos demasiado apagados
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-    if (lum < 45) return [242, 125, 38];
-    return [r, g, b];
-  } catch {
-    return [242, 125, 38];
-  }
-}
-
 function formatNumber(n: number): string {
   return new Intl.NumberFormat('es-ES').format(Math.max(0, Math.round(n)));
 }
 
-function drawEditorialBackdrop(
+function drawTagBlock(
   ctx: CanvasRenderingContext2D,
-  heroImg: HTMLImageElement | null,
-  accentRgb: [number, number, number]
-) {
-  // Base negro editorial profundo
-  ctx.fillStyle = '#08080A';
-  ctx.fillRect(0, 0, W, H);
+  text: string,
+  x: number,
+  y: number,
+  bgColor: string,
+  textColor: string,
+  fontSize = 20
+): number {
+  ctx.save();
+  ctx.font = `900 ${fontSize}px "Arial Black", "Impact", sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const padX = 18;
+  const h = fontSize + 18;
+  const w = tw + padX * 2;
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = textColor;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + padX, y + h / 2 + 1);
+  ctx.restore();
+  return w;
+}
 
-  // Fondo desenfocado muy sutil con la imagen protagonista
-  if (heroImg) {
-    ctx.save();
-    ctx.globalAlpha = 0.24;
-    ctx.filter = 'blur(80px) saturate(1.35)';
-    const scale = Math.max(W / heroImg.width, H / heroImg.height) * 1.15;
-    const dw = heroImg.width * scale;
-    const dh = heroImg.height * scale;
-    ctx.drawImage(heroImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    ctx.restore();
+function drawEditorialHeader(
+  ctx: CanvasRenderingContext2D,
+  year: number,
+  sectionLabel: string,
+  username: string | undefined,
+  theme: { fg: string; muted: string; accent: string; rule: string }
+) {
+  ctx.save();
+  // Top structural line
+  ctx.fillStyle = theme.accent;
+  ctx.fillRect(64, 68, W - 128, 6);
+
+  // Left: AURA.
+  ctx.font = '900 44px sans-serif';
+  ctx.fillStyle = theme.fg;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('AURA', 64, 92);
+  const auraW = ctx.measureText('AURA').width;
+  ctx.fillStyle = theme.accent;
+  ctx.fillText('.', 64 + auraW + 2, 92);
+
+  // Right: Straight editorial stamp (no rounded pill)
+  ctx.font = '900 26px monospace';
+  ctx.fillStyle = theme.fg;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillText(`WRAPPED // ${year}`, W - 64, 96);
+
+  ctx.font = '700 20px monospace';
+  ctx.fillStyle = theme.muted;
+  const userTag = username ? `@${username.toUpperCase()}` : 'ANNUAL EDITION';
+  ctx.fillText(truncateText(ctx, `${sectionLabel.toUpperCase()}  ·  ${userTag}`, W - 360), W - 64, 130);
+
+  // Bottom hairline
+  ctx.fillStyle = theme.rule;
+  ctx.fillRect(64, 166, W - 128, 2);
+  ctx.restore();
+}
+
+function drawEditorialFooter(
+  ctx: CanvasRenderingContext2D,
+  theme: { fg: string; muted: string; accent: string; rule: string }
+) {
+  ctx.save();
+  ctx.fillStyle = theme.rule;
+  ctx.fillRect(64, 1812, W - 128, 2);
+
+  ctx.font = '900 26px sans-serif';
+  ctx.fillStyle = theme.fg;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('AURA', 64, 1858);
+  const aw = ctx.measureText('AURA').width;
+  ctx.fillStyle = theme.accent;
+  ctx.fillText('.', 64 + aw + 1, 1858);
+
+  // Graphic barcode-like equalizer bars in center-left
+  const bars = [10, 22, 14, 28, 18, 24, 12];
+  for (let i = 0; i < bars.length; i++) {
+    ctx.fillStyle = i === 3 ? theme.accent : theme.muted;
+    ctx.fillRect(190 + i * 10, 1858 - bars[i] / 2, 4, bars[i]);
   }
 
-  // Luz ambiental superior con color dominante de la portada/artista
-  const topGlow = ctx.createRadialGradient(W * 0.5, 260, 40, W * 0.5, 420, 920);
-  topGlow.addColorStop(0, `rgba(${accentRgb[0]}, ${accentRgb[1]}, ${accentRgb[2]}, 0.34)`);
-  topGlow.addColorStop(0.55, `rgba(${accentRgb[0]}, ${accentRgb[1]}, ${accentRgb[2]}, 0.08)`);
-  topGlow.addColorStop(1, 'rgba(8, 8, 10, 0)');
-  ctx.fillStyle = topGlow;
-  ctx.fillRect(0, 0, W, H);
-
-  // Viñeta oscura elegante para contraste perfecto del texto
-  const vignette = ctx.createLinearGradient(0, 0, 0, H);
-  vignette.addColorStop(0, 'rgba(8, 8, 10, 0.38)');
-  vignette.addColorStop(0.45, 'rgba(8, 8, 10, 0.52)');
-  vignette.addColorStop(1, 'rgba(8, 8, 10, 0.94)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, W, H);
-}
-
-function drawHeader(ctx: CanvasRenderingContext2D, year: number, subtitle: string, username?: string) {
-  ctx.save();
-  // Marca AURA. arriba izquierda
-  ctx.font = '900 44px sans-serif';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  ctx.fillText('AURA', 76, 92);
-  const auraW = ctx.measureText('AURA').width;
-  ctx.fillStyle = '#F27D26';
-  ctx.fillText('.', 76 + auraW + 2, 92);
-
-  // Etiqueta WRAPPED YEAR arriba derecha
-  const badgeText = `WRAPPED ${year}`;
-  ctx.font = '800 22px sans-serif';
-  const badgeW = ctx.measureText(badgeText).width + 44;
-  roundRect(ctx, W - 76 - badgeW, 96, badgeW, 48, 24);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(badgeText, W - 76 - badgeW / 2, 121);
-
-  // Subtítulo editorial
-  ctx.font = '700 24px sans-serif';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  const line = username ? `${subtitle}  ·  @${username}` : subtitle;
-  ctx.fillText(truncateText(ctx, line.toUpperCase(), W - 152), 76, 166);
-  ctx.restore();
-}
-
-function drawFooter(ctx: CanvasRenderingContext2D) {
-  ctx.save();
-  // Línea separadora sutil
-  ctx.beginPath();
-  ctx.moveTo(76, 1810);
-  ctx.lineTo(W - 76, 1810);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // Izquierda: AURA.
-  ctx.font = '900 28px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('AURA', 76, 1854);
-  const auraW = ctx.measureText('AURA').width;
-  ctx.fillStyle = '#F27D26';
-  ctx.fillText('.', 76 + auraW + 1, 1854);
-
-  // Derecha: aura.basildo.me (como en las Stories de canciones)
-  ctx.font = '500 22px sans-serif';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.50)';
+  ctx.font = '600 22px monospace';
+  ctx.fillStyle = theme.muted;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  ctx.fillText('aura.basildo.me', W - 76, 1854);
+  ctx.fillText('aura.basildo.me', W - 64, 1858);
   ctx.restore();
 }
 
-function drawGlassCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r = 34) {
-  ctx.save();
-  roundRect(ctx, x, y, w, h, r);
-  ctx.fillStyle = 'rgba(20, 20, 24, 0.72)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
-  ctx.lineWidth = 1.8;
-  ctx.stroke();
-  ctx.restore();
-}
-
+// =========================================================================
+// SLIDE 1: RESUMEN PRINCIPAL — Estilo Póster Suizo / Risograph Alto Contraste
+// Paleta: Negro tinta + Naranja Eléctrico #FF5C1A + Crema #F6F1E7 + Lima #D9FF00
+// =========================================================================
 async function renderSummarySlide(ctx: CanvasRenderingContext2D, data: WrappedData) {
   const topArtist = data.topArtists[0] || null;
   const topTrack = data.topTracks[0] || null;
@@ -304,286 +282,651 @@ async function renderSummarySlide(ctx: CanvasRenderingContext2D, data: WrappedDa
     loadImageWithFallback(topAlbum?.coverUrl || topTrack?.coverUrl),
   ]);
 
-  const accent = extractAccentRgb(artistImg || trackImg);
-  drawEditorialBackdrop(ctx, artistImg || trackImg, accent);
-  drawHeader(ctx, data.year, 'Tu resumen del año', data.username);
+  // 1. Fondo geométrico con bloques de color, rejilla fina y ondas topográficas
+  ctx.fillStyle = '#0B0B0E';
+  ctx.fillRect(0, 0, W, H);
 
-  // 1. HERO: Artista Top #1 (arriba, protagonista)
-  const heroY = 236;
-  const heroH = 510;
-  drawGlassCard(ctx, 76, heroY, W - 152, heroH, 42);
-
-  const avatarSize = 310;
-  const avatarX = 122;
-  const avatarY = heroY + (heroH - avatarSize) / 2;
-
-  // Halo detrás del artista
+  // Bloque diagonal naranja vibrante en la esquina superior derecha
   ctx.save();
-  const halo = ctx.createRadialGradient(
-    avatarX + avatarSize / 2,
-    avatarY + avatarSize / 2,
-    60,
-    avatarX + avatarSize / 2,
-    avatarY + avatarSize / 2,
-    avatarSize * 0.72
-  );
-  halo.addColorStop(0, `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, 0.55)`);
-  halo.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(avatarX - 60, avatarY - 60, avatarSize + 120, avatarSize + 120);
+  ctx.fillStyle = '#FF5C1A';
+  ctx.beginPath();
+  ctx.moveTo(W * 0.42, 0);
+  ctx.lineTo(W, 0);
+  ctx.lineTo(W, 690);
+  ctx.lineTo(W * 0.68, 520);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 
-  drawCoverImage(ctx, artistImg, avatarX, avatarY, avatarSize, avatarSize, avatarSize / 2);
-
-  // Texto Artista #1
-  const tx = avatarX + avatarSize + 44;
-  const maxTw = W - 76 - 44 - tx;
+  // Ondas concéntricas geométricas detrás del héroe
   ctx.save();
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-
-  ctx.font = '800 22px sans-serif';
-  ctx.fillStyle = '#F27D26';
-  ctx.fillText('ARTISTA TOP #1', tx, heroY + 122);
-
-  ctx.font = '900 54px sans-serif';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(truncateText(ctx, topArtist?.artist || 'Sin datos', maxTw), tx, heroY + 166);
-
-  const artistMins = topArtist ? Math.max(1, Math.round(topArtist.totalMs / 60000)) : 0;
-  ctx.font = '600 28px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.62)';
-  ctx.fillText(`${formatNumber(artistMins)} min escuchados`, tx, heroY + 244);
-
-  if (data.topGenre) {
-    const pillText = data.topGenre.toUpperCase();
-    ctx.font = '700 20px sans-serif';
-    const pw = Math.min(maxTw, ctx.measureText(pillText).width + 38);
-    roundRect(ctx, tx, heroY + 306, pw, 44, 22);
-    ctx.fillStyle = 'rgba(242, 125, 38, 0.16)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(242, 125, 38, 0.45)';
-    ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(246, 241, 231, 0.08)';
+  ctx.lineWidth = 2;
+  for (let r = 180; r <= 780; r += 60) {
+    ctx.beginPath();
+    ctx.arc(240, 560, r, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = '#FDBA74';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(truncateText(ctx, pillText, pw - 28), tx + 19, heroY + 328);
   }
   ctx.restore();
 
-  // 2. Dos tarjetas lado a lado: CANCIÓN TOP #1 y ÁLBUM TOP #1
-  const rowY = heroY + heroH + 34;
-  const colGap = 28;
-  const colW = (W - 152 - colGap) / 2;
-  const colH = 590;
+  // Rejilla suiza sutil de fondo
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+  ctx.lineWidth = 1;
+  for (let gx = 64; gx <= W - 64; gx += 72) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 168);
+    ctx.lineTo(gx, 1810);
+    ctx.stroke();
+  }
+  for (let gy = 200; gy <= 1780; gy += 72) {
+    ctx.beginPath();
+    ctx.moveTo(64, gy);
+    ctx.lineTo(W - 64, gy);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Texto vertical gigante de fondo en margen derecho
+  ctx.save();
+  ctx.translate(W - 22, 920);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = '900 120px sans-serif';
+  ctx.strokeStyle = 'rgba(217, 255, 0, 0.14)';
+  ctx.lineWidth = 2.5;
+  ctx.textAlign = 'center';
+  ctx.strokeText(`${data.year}  ·  AURA  ·  ${data.year}`, 0, 0);
+  ctx.restore();
+
+  const theme = {
+    fg: '#F6F1E7',
+    muted: 'rgba(246, 241, 231, 0.62)',
+    accent: '#D9FF00',
+    rule: 'rgba(246, 241, 231, 0.22)',
+  };
+  drawEditorialHeader(ctx, data.year, 'Resumen anual', data.username, theme);
+
+  // 2. BLOQUE HERO: ARTISTA TOP #1 (foto cuadrada afilada + sombra sólida lima)
+  const heroY = 216;
+  const photoSize = 410;
+  drawSharpPhoto(ctx, artistImg, 64, heroY, photoSize, photoSize, {
+    borderColor: '#F6F1E7',
+    borderWidth: 4,
+    offsetShadowColor: '#D9FF00',
+    shadowOffset: 16,
+  });
+
+  // Columna derecha del Artista #1
+  const rx = 64 + photoSize + 46;
+  const maxRw = W - 64 - rx;
+  drawTagBlock(ctx, '#01 ARTISTA', rx, heroY + 12, '#D9FF00', '#0B0B0E', 22);
+
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = '900 62px sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  // Nombre del artista en hasta 2 líneas si es largo
+  const artistName = topArtist?.artist || 'Sin datos';
+  const words = artistName.split(' ');
+  let line1 = '';
+  let line2 = '';
+  for (const w of words) {
+    const test = line1 ? `${line1} ${w}` : w;
+    if (ctx.measureText(test).width <= maxRw) {
+      line1 = test;
+    } else {
+      line2 = line2 ? `${line2} ${w}` : w;
+    }
+  }
+  if (!line1) {
+    line1 = truncateText(ctx, artistName, maxRw);
+  }
+  ctx.fillText(truncateText(ctx, line1, maxRw), rx, heroY + 76);
+  let nextTextY = heroY + 150;
+  if (line2) {
+    ctx.fillText(truncateText(ctx, line2, maxRw), rx, heroY + 144);
+    nextTextY = heroY + 220;
+  }
+
+  const artistMins = topArtist ? Math.max(1, Math.round(topArtist.totalMs / 60000)) : 0;
+  ctx.font = '700 28px monospace';
+  ctx.fillStyle = '#F6F1E7';
+  ctx.fillText(`${formatNumber(artistMins)} MIN`, rx, nextTextY + 10);
+
+  if (data.topGenre) {
+    drawTagBlock(ctx, data.topGenre.toUpperCase(), rx, nextTextY + 62, '#0B0B0E', '#D9FF00', 18);
+    ctx.strokeStyle = '#D9FF00';
+    ctx.lineWidth = 2;
+    ctx.font = '900 18px "Arial Black", sans-serif';
+    const gw = ctx.measureText(data.topGenre.toUpperCase()).width + 36;
+    ctx.strokeRect(rx, nextTextY + 62, gw, 36);
+  }
+  ctx.restore();
+
+  // Separador grueso horizontal
+  const midRuleY = heroY + photoSize + 58;
+  ctx.fillStyle = '#F6F1E7';
+  ctx.fillRect(64, midRuleY, W - 128, 4);
+
+  // 3. DOS COLUMNAS EDITORIALES SIN CAJAS REDONDEADAS: CANCIÓN TOP #1 | ÁLBUM TOP #1
+  const colY = midRuleY + 34;
+  const colW = (W - 128 - 44) / 2;
+  const sq = colW;
 
   // Izquierda: Canción Top #1
-  drawGlassCard(ctx, 76, rowY, colW, colH, 36);
-  const sqSize = colW - 64;
-  drawCoverImage(ctx, trackImg, 76 + 32, rowY + 32, sqSize, sqSize, 26);
+  drawTagBlock(ctx, '#01 CANCIÓN', 64, colY, '#FF5C1A', '#0B0B0E', 20);
+  drawSharpPhoto(ctx, trackImg, 64, colY + 52, sq, sq, {
+    borderColor: 'rgba(246,241,231,0.85)',
+    borderWidth: 3,
+    offsetShadowColor: '#FF5C1A',
+    shadowOffset: 10,
+  });
 
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = '800 20px sans-serif';
-  ctx.fillStyle = '#F27D26';
-  ctx.fillText('CANCIÓN TOP #1', 108, rowY + 32 + sqSize + 28);
-
-  ctx.font = '800 34px sans-serif';
+  ctx.font = '900 34px sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(truncateText(ctx, topTrack?.title || '—', sqSize), 108, rowY + 32 + sqSize + 62);
-
-  ctx.font = '500 24px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.58)';
-  ctx.fillText(truncateText(ctx, topTrack?.artist || '', sqSize), 108, rowY + 32 + sqSize + 108);
+  ctx.fillText(truncateText(ctx, topTrack?.title || '—', sq), 64, colY + 52 + sq + 24);
+  ctx.font = '600 22px monospace';
+  ctx.fillStyle = 'rgba(246, 241, 231, 0.65)';
+  ctx.fillText(truncateText(ctx, topTrack?.artist || '', sq), 64, colY + 52 + sq + 68);
   ctx.restore();
+
+  // Línea divisoria vertical central
+  ctx.fillStyle = 'rgba(246, 241, 231, 0.25)';
+  ctx.fillRect(W / 2 - 1, colY, 2, sq + 150);
 
   // Derecha: Álbum Top #1
-  const rightX = 76 + colW + colGap;
-  drawGlassCard(ctx, rightX, rowY, colW, colH, 36);
-  drawCoverImage(ctx, albumImg, rightX + 32, rowY + 32, sqSize, sqSize, 26);
+  const col2X = W / 2 + 22;
+  drawTagBlock(ctx, '#01 ÁLBUM', col2X, colY, '#F6F1E7', '#0B0B0E', 20);
+  drawSharpPhoto(ctx, albumImg, col2X, colY + 52, sq, sq, {
+    borderColor: 'rgba(246,241,231,0.85)',
+    borderWidth: 3,
+    offsetShadowColor: '#D9FF00',
+    shadowOffset: 10,
+  });
 
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = '800 20px sans-serif';
-  ctx.fillStyle = '#F27D26';
-  ctx.fillText('ÁLBUM TOP #1', rightX + 32, rowY + 32 + sqSize + 28);
-
-  ctx.font = '800 34px sans-serif';
+  ctx.font = '900 34px sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(truncateText(ctx, topAlbum?.album || topTrack?.album || 'Single', sqSize), rightX + 32, rowY + 32 + sqSize + 62);
-
-  ctx.font = '500 24px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.58)';
-  ctx.fillText(truncateText(ctx, topAlbum?.artist || topTrack?.artist || '', sqSize), rightX + 32, rowY + 32 + sqSize + 108);
+  ctx.fillText(truncateText(ctx, topAlbum?.album || topTrack?.album || 'Single', sq), col2X, colY + 52 + sq + 24);
+  ctx.font = '600 22px monospace';
+  ctx.fillStyle = 'rgba(246, 241, 231, 0.65)';
+  ctx.fillText(truncateText(ctx, topAlbum?.artist || topTrack?.artist || '', sq), col2X, colY + 52 + sq + 68);
   ctx.restore();
 
-  // 3. Bloque de métricas monumentales abajo
-  const statsY = rowY + colH + 34;
-  const statsH = 350;
-  drawGlassCard(ctx, 76, statsY, W - 152, statsH, 38);
-
+  // 4. BANDA MONUMENTAL INFERIOR DE MÉTRICAS (Crema editorial con tinta negra)
+  const bandY = 1430;
+  const bandH = 340;
   ctx.save();
+  ctx.fillStyle = '#F6F1E7';
+  ctx.fillRect(64, bandY, W - 128, bandH);
+  // Borde superior naranja intenso
+  ctx.fillStyle = '#FF5C1A';
+  ctx.fillRect(64, bandY, W - 128, 12);
+
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = '800 22px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.50)';
-  ctx.fillText('MINUTOS ESCUCHADOS', 124, statsY + 46);
+  ctx.font = '900 22px monospace';
+  ctx.fillStyle = '#FF5C1A';
+  ctx.fillText('MINUTOS ESCUCHADOS EN ' + data.year, 102, bandY + 42);
 
-  ctx.font = '900 116px sans-serif';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(formatNumber(data.totalMinutes), 120, statsY + 84);
+  ctx.font = '900 132px sans-serif';
+  ctx.fillStyle = '#0B0B0E';
+  ctx.fillText(formatNumber(data.totalMinutes), 98, bandY + 76);
 
-  // Separador vertical y métricas secundarias a la derecha
-  const rightColX = 636;
-  ctx.beginPath();
-  ctx.moveTo(596, statsY + 52);
-  ctx.lineTo(596, statsY + statsH - 52);
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  // Separador vertical derecho
+  ctx.fillStyle = 'rgba(11, 11, 14, 0.16)';
+  ctx.fillRect(620, bandY + 46, 2, bandH - 82);
 
-  ctx.font = '800 20px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.48)';
-  ctx.fillText('CANCIONES DISTINTAS', rightColX, statsY + 60);
-  ctx.font = '900 54px sans-serif';
-  ctx.fillStyle = '#F27D26';
-  ctx.fillText(formatNumber(data.distinctTracks), rightColX, statsY + 92);
+  ctx.font = '800 19px monospace';
+  ctx.fillStyle = 'rgba(11, 11, 14, 0.55)';
+  ctx.fillText('TEMAS DISTINTOS', 654, bandY + 52);
+  ctx.font = '900 56px sans-serif';
+  ctx.fillStyle = '#0B0B0E';
+  ctx.fillText(formatNumber(data.distinctTracks), 654, bandY + 80);
 
-  ctx.font = '800 20px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.48)';
-  ctx.fillText('ARTISTAS DISTINTOS', rightColX, statsY + 190);
-  ctx.font = '900 54px sans-serif';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(formatNumber(data.distinctArtists ?? data.topArtists.length), rightColX, statsY + 222);
+  ctx.font = '800 19px monospace';
+  ctx.fillStyle = 'rgba(11, 11, 14, 0.55)';
+  ctx.fillText('ARTISTAS DISTINTOS', 654, bandY + 186);
+  ctx.font = '900 56px sans-serif';
+  ctx.fillStyle = '#FF5C1A';
+  ctx.fillText(formatNumber(data.distinctArtists ?? data.topArtists.length), 654, bandY + 214);
   ctx.restore();
 
-  drawFooter(ctx);
+  drawEditorialFooter(ctx, theme);
+  applyPaperGrain(ctx, 0.48);
 }
 
-async function renderTopListSlide(
-  ctx: CanvasRenderingContext2D,
-  data: WrappedData,
-  kind: 'artists' | 'tracks' | 'albums'
-) {
-  const items =
-    kind === 'artists'
-      ? data.topArtists.slice(0, 5).map((a) => ({
-          title: a.artist,
-          subtitle: `${formatNumber(Math.max(1, Math.round(a.totalMs / 60000)))} min`,
-          badge: `${a.plays}x`,
-          imgUrl: a.imageUrl,
-          isCircle: true,
-        }))
-      : kind === 'tracks'
-      ? data.topTracks.slice(0, 5).map((t) => ({
-          title: t.title,
-          subtitle: t.artist,
-          badge: `${formatNumber(Math.max(1, Math.round(t.totalMs / 60000)))} min`,
-          imgUrl: t.coverUrl,
-          isCircle: false,
-        }))
-      : data.topAlbums.slice(0, 5).map((alb) => ({
-          title: alb.album,
-          subtitle: alb.artist,
-          badge: `${formatNumber(Math.max(1, Math.round(alb.totalMs / 60000)))} min`,
-          imgUrl: alb.coverUrl,
-          isCircle: false,
-        }));
+// =========================================================================
+// SLIDE 2: TOP 5 ARTISTAS — Rojo Bermellón / Naranja + Negro Tinta + Crema
+// =========================================================================
+async function renderArtistsSlide(ctx: CanvasRenderingContext2D, data: WrappedData) {
+  const list = data.topArtists.slice(0, 5);
+  const imgs = await Promise.all(list.map((a) => loadImageWithFallback(a.imageUrl)));
 
-  const loadedImgs = await Promise.all(items.map((it) => loadImageWithFallback(it.imgUrl)));
-  const heroImg = loadedImgs[0] || null;
-  const accent = extractAccentRgb(heroImg);
+  // Fondo rojo-naranja editorial vibrante
+  ctx.fillStyle = '#E63E1C';
+  ctx.fillRect(0, 0, W, H);
 
-  const labelMap = {
-    artists: { sub: 'Tus artistas del año', heroBadge: 'ARTISTA #1 DEL AÑO', listTitle: 'TOP 5 ARTISTAS' },
-    tracks: { sub: 'Tus canciones en bucle', heroBadge: 'CANCIÓN #1 DEL AÑO', listTitle: 'TOP 5 CANCIONES' },
-    albums: { sub: 'Tus discos inseparables', heroBadge: 'ÁLBUM #1 DEL AÑO', listTitle: 'TOP 5 ÁLBUMES' },
-  }[kind];
+  // Rayos geométricos concéntricos desde el retrato
+  ctx.save();
+  ctx.translate(W / 2, 540);
+  ctx.fillStyle = 'rgba(11, 11, 14, 0.08)';
+  const rays = 24;
+  for (let i = 0; i < rays; i += 2) {
+    const a1 = (i / rays) * Math.PI * 2;
+    const a2 = ((i + 1) / rays) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 1400, a1, a2);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
 
-  drawEditorialBackdrop(ctx, heroImg, accent);
-  drawHeader(ctx, data.year, labelMap.sub, data.username);
+  // Bloque inferior negro sólido para la lista Top 5 (corte horizontal limpio)
+  ctx.fillStyle = '#0B0B0E';
+  ctx.fillRect(0, 910, W, H - 910);
 
-  // Hero #1 arriba
-  const heroY = 236;
-  const heroH = 650;
-  drawGlassCard(ctx, 76, heroY, W - 152, heroH, 44);
+  // Cinta diagonal de contraste entre los dos bloques
+  ctx.fillStyle = '#F6F1E7';
+  ctx.fillRect(0, 902, W, 12);
 
-  const imgSize = 400;
-  const imgX = (W - imgSize) / 2;
-  const imgY = heroY + 48;
-  drawCoverImage(ctx, heroImg, imgX, imgY, imgSize, imgSize, kind === 'artists' ? imgSize / 2 : 34);
+  // Tipografía gigante en contorno detrás del retrato
+  ctx.save();
+  ctx.font = '900 185px sans-serif';
+  ctx.strokeStyle = 'rgba(246, 241, 231, 0.22)';
+  ctx.lineWidth = 3;
+  ctx.textAlign = 'center';
+  ctx.strokeText('TOP ARTISTS', W / 2, 360);
+  ctx.strokeText('TOP ARTISTS', W / 2, 545);
+  ctx.restore();
+
+  drawEditorialHeader(ctx, data.year, 'Top Artistas', data.username, {
+    fg: '#0B0B0E',
+    muted: 'rgba(11, 11, 14, 0.72)',
+    accent: '#F6F1E7',
+    rule: 'rgba(11, 11, 14, 0.25)',
+  });
+
+  // Hero #1
+  const heroSize = 460;
+  const hx = (W - heroSize) / 2;
+  const hy = 216;
+  drawSharpPhoto(ctx, imgs[0] || null, hx, hy, heroSize, heroSize, {
+    borderColor: '#0B0B0E',
+    borderWidth: 6,
+    offsetShadowColor: '#0B0B0E',
+    shadowOffset: 18,
+  });
+
+  drawTagBlock(ctx, 'ARTISTA #01', hx - 16, hy + 24, '#0B0B0E', '#F6F1E7', 22);
 
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.font = '800 22px sans-serif';
-  ctx.fillStyle = '#F27D26';
-  ctx.fillText(labelMap.heroBadge, W / 2, imgY + imgSize + 34);
+  ctx.font = '900 64px sans-serif';
+  ctx.fillStyle = '#0B0B0E';
+  ctx.fillText(truncateText(ctx, list[0]?.artist || 'Sin datos', W - 128), W / 2, hy + heroSize + 36);
 
-  ctx.font = '900 50px sans-serif';
+  const m0 = list[0] ? Math.max(1, Math.round(list[0].totalMs / 60000)) : 0;
+  ctx.font = '800 26px monospace';
+  ctx.fillStyle = '#F6F1E7';
+  ctx.fillText(`${formatNumber(m0)} MINUTOS  ·  ${list[0]?.plays || 0} REPRODUCCIONES`, W / 2, hy + heroSize + 114);
+  ctx.restore();
+
+  // Lista Top 5 sobre negro tinta con líneas rectas
+  ctx.save();
+  ctx.font = '900 24px monospace';
+  ctx.fillStyle = '#E63E1C';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('RANKING TOP 05 // ARTISTAS', 64, 956);
+  ctx.restore();
+
+  const startY = 1020;
+  const rowH = 148;
+  list.forEach((a, idx) => {
+    const ry = startY + idx * rowH;
+    const thumb = 104;
+
+    if (idx > 0) {
+      ctx.fillStyle = 'rgba(246, 241, 231, 0.14)';
+      ctx.fillRect(64, ry - 20, W - 128, 2);
+    }
+
+    ctx.save();
+    ctx.font = '900 44px monospace';
+    ctx.fillStyle = idx === 0 ? '#E63E1C' : 'rgba(246, 241, 231, 0.35)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`0${idx + 1}`, 64, ry + thumb / 2);
+    ctx.restore();
+
+    drawSharpPhoto(ctx, imgs[idx] || null, 152, ry, thumb, thumb, {
+      borderColor: idx === 0 ? '#E63E1C' : 'rgba(246,241,231,0.35)',
+      borderWidth: 2,
+    });
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '900 36px sans-serif';
+    ctx.fillStyle = '#F6F1E7';
+    ctx.fillText(truncateText(ctx, a.artist, 520), 286, ry + 14);
+
+    ctx.font = '700 22px monospace';
+    ctx.fillStyle = 'rgba(246, 241, 231, 0.55)';
+    ctx.fillText(`${a.plays} REPRODUCCIONES`, 286, ry + 64);
+
+    ctx.font = '900 28px monospace';
+    ctx.fillStyle = idx === 0 ? '#E63E1C' : '#F6F1E7';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${formatNumber(Math.max(1, Math.round(a.totalMs / 60000)))}m`, W - 64, ry + thumb / 2);
+    ctx.restore();
+  });
+
+  drawEditorialFooter(ctx, {
+    fg: '#F6F1E7',
+    muted: 'rgba(246, 241, 231, 0.55)',
+    accent: '#E63E1C',
+    rule: 'rgba(246, 241, 231, 0.18)',
+  });
+  applyPaperGrain(ctx, 0.5);
+}
+
+// =========================================================================
+// SLIDE 3: TOP 5 CANCIONES — Azul Cobalto Eléctrico #1445FF + Lima #D4FF00
+// =========================================================================
+async function renderTracksSlide(ctx: CanvasRenderingContext2D, data: WrappedData) {
+  const list = data.topTracks.slice(0, 5);
+  const imgs = await Promise.all(list.map((t) => loadImageWithFallback(t.coverUrl)));
+
+  // Base azul cobalto vibrante
+  ctx.fillStyle = '#123CE8';
+  ctx.fillRect(0, 0, W, H);
+
+  // Patrón de franjas diagonales estilo póster electrónico
+  ctx.save();
+  ctx.strokeStyle = 'rgba(212, 255, 0, 0.14)';
+  ctx.lineWidth = 22;
+  for (let x = -H; x < W + H; x += 96) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 480, 960);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Panel inferior oscuro de alto contraste
+  ctx.fillStyle = '#090B14';
+  ctx.fillRect(0, 916, W, H - 916);
+  ctx.fillStyle = '#D4FF00';
+  ctx.fillRect(0, 908, W, 12);
+
+  drawEditorialHeader(ctx, data.year, 'Canciones en bucle', data.username, {
+    fg: '#FFFFFF',
+    muted: 'rgba(255, 255, 255, 0.72)',
+    accent: '#D4FF00',
+    rule: 'rgba(255, 255, 255, 0.28)',
+  });
+
+  // Hero Canción #1
+  const heroSize = 440;
+  const hx = (W - heroSize) / 2;
+  const hy = 224;
+  drawSharpPhoto(ctx, imgs[0] || null, hx, hy, heroSize, heroSize, {
+    borderColor: '#FFFFFF',
+    borderWidth: 5,
+    offsetShadowColor: '#D4FF00',
+    shadowOffset: 18,
+  });
+
+  drawTagBlock(ctx, 'EN BUCLE #01', hx - 16, hy + 22, '#D4FF00', '#090B14', 22);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.font = '900 56px sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(truncateText(ctx, items[0]?.title || 'Sin datos', W - 240), W / 2, imgY + imgSize + 74);
+  ctx.fillText(truncateText(ctx, list[0]?.title || 'Sin datos', W - 128), W / 2, hy + heroSize + 40);
 
-  ctx.font = '600 28px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.60)';
-  ctx.fillText(truncateText(ctx, items[0]?.subtitle || '', W - 240), W / 2, imgY + imgSize + 138);
+  ctx.font = '700 28px monospace';
+  ctx.fillStyle = '#D4FF00';
+  ctx.fillText(
+    truncateText(ctx, `${list[0]?.artist || ''}  ·  ${list[0]?.plays || 0}X`, W - 128),
+    W / 2,
+    hy + heroSize + 112
+  );
   ctx.restore();
 
   // Lista Top 5
-  const listY = heroY + heroH + 38;
-  const listH = 824;
-  drawGlassCard(ctx, 76, listY, W - 152, listH, 40);
+  ctx.save();
+  ctx.font = '900 24px monospace';
+  ctx.fillStyle = '#D4FF00';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('RANKING TOP 05 // CANCIONES', 64, 960);
+  ctx.restore();
+
+  const startY = 1024;
+  const rowH = 148;
+  list.forEach((t, idx) => {
+    const ry = startY + idx * rowH;
+    const thumb = 104;
+
+    if (idx > 0) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.13)';
+      ctx.fillRect(64, ry - 20, W - 128, 2);
+    }
+
+    ctx.save();
+    ctx.font = '900 44px monospace';
+    ctx.fillStyle = idx === 0 ? '#D4FF00' : 'rgba(255, 255, 255, 0.34)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`0${idx + 1}`, 64, ry + thumb / 2);
+    ctx.restore();
+
+    drawSharpPhoto(ctx, imgs[idx] || null, 152, ry, thumb, thumb, {
+      borderColor: idx === 0 ? '#D4FF00' : 'rgba(255,255,255,0.32)',
+      borderWidth: 2,
+    });
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '900 34px sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(truncateText(ctx, t.title, 520), 286, ry + 14);
+
+    ctx.font = '700 22px monospace';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+    ctx.fillText(truncateText(ctx, t.artist, 520), 286, ry + 62);
+
+    ctx.font = '900 28px monospace';
+    ctx.fillStyle = idx === 0 ? '#D4FF00' : '#FFFFFF';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${t.plays}x`, W - 64, ry + thumb / 2);
+    ctx.restore();
+  });
+
+  drawEditorialFooter(ctx, {
+    fg: '#FFFFFF',
+    muted: 'rgba(255, 255, 255, 0.55)',
+    accent: '#D4FF00',
+    rule: 'rgba(255, 255, 255, 0.18)',
+  });
+  applyPaperGrain(ctx, 0.45);
+}
+
+// =========================================================================
+// SLIDE 4: TOP 5 ÁLBUMES — Editorial Papel Crema #F3EDE2 + Vinilo + Naranja
+// =========================================================================
+async function renderAlbumsSlide(ctx: CanvasRenderingContext2D, data: WrappedData) {
+  const list = data.topAlbums.slice(0, 5);
+  const imgs = await Promise.all(list.map((alb) => loadImageWithFallback(alb.coverUrl)));
+
+  // Fondo crema impreso cálido (destaca brutalmente entre historias oscuras)
+  ctx.fillStyle = '#F3EDE2';
+  ctx.fillRect(0, 0, W, H);
+
+  // Patrón de surcos de vinilo gigantes en el fondo
+  ctx.save();
+  ctx.strokeStyle = 'rgba(14, 14, 17, 0.06)';
+  ctx.lineWidth = 2;
+  for (let r = 120; r <= 960; r += 32) {
+    ctx.beginPath();
+    ctx.arc(W * 0.72, 470, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Patrón de puntos halftone en la esquina inferior derecha
+  ctx.save();
+  ctx.fillStyle = 'rgba(242, 92, 25, 0.12)';
+  for (let gx = W - 260; gx < W - 40; gx += 22) {
+    for (let gy = 1600; gy < 1790; gy += 22) {
+      ctx.beginPath();
+      ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  const theme = {
+    fg: '#0E0E11',
+    muted: 'rgba(14, 14, 17, 0.58)',
+    accent: '#F25C19',
+    rule: 'rgba(14, 14, 17, 0.22)',
+  };
+  drawEditorialHeader(ctx, data.year, 'Discos del año', data.username, theme);
+
+  // Hero Álbum #1 con disco de vinilo asomando por la derecha
+  const sleeveSize = 430;
+  const sleeveX = 180;
+  const sleeveY = 228;
+
+  // Disco de vinilo asomando
+  const vinylCx = sleeveX + sleeveSize + 74;
+  const vinylCy = sleeveY + sleeveSize / 2;
+  const vinylR = sleeveSize * 0.47;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(vinylCx, vinylCy, vinylR, 0, Math.PI * 2);
+  ctx.fillStyle = '#111114';
+  ctx.fill();
+  // Surcos del disco
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1.5;
+  for (let r = vinylR * 0.42; r < vinylR - 10; r += 12) {
+    ctx.beginPath();
+    ctx.arc(vinylCx, vinylCy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // Etiqueta central naranja del vinilo
+  ctx.beginPath();
+  ctx.arc(vinylCx, vinylCy, vinylR * 0.34, 0, Math.PI * 2);
+  ctx.fillStyle = '#F25C19';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(vinylCx, vinylCy, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#F3EDE2';
+  ctx.fill();
+  ctx.restore();
+
+  // Funda cuadrada del álbum
+  drawSharpPhoto(ctx, imgs[0] || null, sleeveX, sleeveY, sleeveSize, sleeveSize, {
+    borderColor: '#0E0E11',
+    borderWidth: 5,
+    offsetShadowColor: 'rgba(14, 14, 17, 0.28)',
+    shadowOffset: 16,
+  });
+
+  drawTagBlock(ctx, 'ÁLBUM #01', sleeveX - 18, sleeveY + 24, '#F25C19', '#FFFFFF', 22);
 
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = '800 22px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.48)';
-  ctx.fillText(labelMap.listTitle, 122, listY + 42);
+  ctx.font = '900 54px sans-serif';
+  ctx.fillStyle = '#0E0E11';
+  ctx.fillText(truncateText(ctx, list[0]?.album || 'Sin datos', W - 128), 64, sleeveY + sleeveSize + 44);
+
+  const albMins = list[0] ? Math.max(1, Math.round(list[0].totalMs / 60000)) : 0;
+  ctx.font = '800 25px monospace';
+  ctx.fillStyle = '#F25C19';
+  ctx.fillText(
+    truncateText(ctx, `${(list[0]?.artist || '').toUpperCase()}  ·  ${formatNumber(albMins)} MIN`, W - 128),
+    64,
+    sleeveY + sleeveSize + 112
+  );
   ctx.restore();
 
-  const startRowY = listY + 104;
-  const rowHeight = 136;
+  // Separador grueso negro
+  ctx.fillStyle = '#0E0E11';
+  ctx.fillRect(64, 868, W - 128, 6);
 
-  items.forEach((item, idx) => {
-    const ry = startRowY + idx * rowHeight;
-    const thumbSize = 96;
+  // Lista Top 5 en tinta negra
+  ctx.save();
+  ctx.font = '900 24px monospace';
+  ctx.fillStyle = '#0E0E11';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('RANKING TOP 05 // ÁLBUMES', 64, 906);
+  ctx.restore();
 
-    // Número
+  const startY = 974;
+  const rowH = 156;
+  list.forEach((alb, idx) => {
+    const ry = startY + idx * rowH;
+    const thumb = 108;
+
+    if (idx > 0) {
+      ctx.fillStyle = 'rgba(14, 14, 17, 0.16)';
+      ctx.fillRect(64, ry - 22, W - 128, 2);
+    }
+
     ctx.save();
-    ctx.font = '900 40px sans-serif';
-    ctx.fillStyle = idx === 0 ? '#F27D26' : 'rgba(255,255,255,0.34)';
-    ctx.textAlign = 'center';
+    ctx.font = '900 44px monospace';
+    ctx.fillStyle = idx === 0 ? '#F25C19' : 'rgba(14, 14, 17, 0.34)';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(idx + 1), 144, ry + thumbSize / 2);
+    ctx.fillText(`0${idx + 1}`, 64, ry + thumb / 2);
     ctx.restore();
 
-    // Portada / foto
-    drawCoverImage(ctx, loadedImgs[idx], 196, ry, thumbSize, thumbSize, item.isCircle ? thumbSize / 2 : 20);
+    drawSharpPhoto(ctx, imgs[idx] || null, 152, ry, thumb, thumb, {
+      borderColor: '#0E0E11',
+      borderWidth: 2.5,
+    });
 
-    // Texto
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.font = '800 32px sans-serif';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(truncateText(ctx, item.title, 480), 322, ry + 12);
+    ctx.font = '900 34px sans-serif';
+    ctx.fillStyle = '#0E0E11';
+    ctx.fillText(truncateText(ctx, alb.album, 520), 286, ry + 14);
 
-    ctx.font = '500 24px sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.52)';
-    ctx.fillText(truncateText(ctx, item.subtitle, 480), 322, ry + 56);
+    ctx.font = '700 22px monospace';
+    ctx.fillStyle = 'rgba(14, 14, 17, 0.60)';
+    ctx.fillText(truncateText(ctx, alb.artist, 520), 286, ry + 62);
 
-    ctx.font = '700 24px sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.font = '900 28px monospace';
+    ctx.fillStyle = idx === 0 ? '#F25C19' : '#0E0E11';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText(item.badge, W - 122, ry + thumbSize / 2);
+    ctx.fillText(`${formatNumber(Math.max(1, Math.round(alb.totalMs / 60000)))}m`, W - 64, ry + thumb / 2);
     ctx.restore();
   });
 
-  drawFooter(ctx);
+  drawEditorialFooter(ctx, theme);
+  applyPaperGrain(ctx, 0.6);
 }
 
 export async function generateWrappedStoryPng(
@@ -597,8 +940,12 @@ export async function generateWrappedStoryPng(
 
   if (slide === 'summary') {
     await renderSummarySlide(ctx, data);
+  } else if (slide === 'artists') {
+    await renderArtistsSlide(ctx, data);
+  } else if (slide === 'tracks') {
+    await renderTracksSlide(ctx, data);
   } else {
-    await renderTopListSlide(ctx, data, slide);
+    await renderAlbumsSlide(ctx, data);
   }
 
   const dataUrl = canvas.toDataURL('image/png');
