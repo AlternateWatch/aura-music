@@ -744,9 +744,24 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
             )}
           </button>
 
-          <div className="hidden lg:flex items-center gap-3 bg-white/5 px-4 py-2 rounded-full border border-white/5 group shrink-0">
-            <Volume2 size={14} className="text-white/30" />
-            <div className="relative w-24 h-1.5 flex items-center">
+          <div
+            onWheel={(e) => {
+              e.preventDefault();
+              const delta = e.deltaY < 0 ? 0.02 : -0.02;
+              onVolumeChange(Math.max(0, Math.min(1, Number((volume + delta).toFixed(3)))));
+            }}
+            title="Usa la rueda del ratón para ajuste fino (±2%)"
+            className="hidden lg:flex items-center gap-2.5 bg-white/5 px-3.5 py-2 rounded-full border border-white/5 group shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => onVolumeChange(volume === 0 ? 0.55 : 0)}
+              className="text-white/40 hover:text-white transition-colors cursor-pointer outline-none shrink-0"
+              title={volume === 0 ? "Activar sonido" : "Silenciar"}
+            >
+              <Volume2 size={14} />
+            </button>
+            <div className="relative w-28 xl:w-32 h-1.5 flex items-center">
               <div className="absolute inset-0 bg-white/10 rounded-full w-full h-full" />
               <div
                 className="absolute left-0 bg-white/60 rounded-full h-full pointer-events-none"
@@ -758,7 +773,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                 type="range"
                 min="0"
                 max="1"
-                step="0.01"
+                step="0.005"
                 value={volume}
                 onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
                 className="absolute inset-0 w-full h-full appearance-none bg-transparent cursor-pointer z-20 outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-lg"

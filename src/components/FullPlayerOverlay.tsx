@@ -470,7 +470,14 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
               </div>
 
               {/* Volume Controller (solo Desktop/Tablets) */}
-              <div className="hidden sm:flex items-center gap-4 md:gap-6 w-full max-w-[200px] md:max-w-md px-4 md:px-10 group">
+              <div
+                onWheel={(e) => {
+                  e.preventDefault();
+                  const delta = e.deltaY < 0 ? 0.02 : -0.02;
+                  onVolumeChange(Math.max(0, Math.min(1, Number((volume + delta).toFixed(3)))));
+                }}
+                className="hidden sm:flex items-center gap-4 md:gap-6 w-full max-w-[200px] md:max-w-md px-4 md:px-10 group"
+              >
                   <button onClick={() => onVolumeChange(volume === 0 ? 0.7 : 0)} className="text-white/30 hover:text-white transition-colors cursor-pointer shrink-0 outline-none">
                       {volume === 0 ? <VolumeX size={18} className="md:w-5 md:h-5" /> : volume < 0.5 ? <Volume1 size={18} className="md:w-5 md:h-5" /> : <Volume2 size={18} className="md:w-5 md:h-5" />}
                   </button>
@@ -478,7 +485,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                   <div className="relative flex-1 h-10 flex items-center group/slider">
                       <div className="absolute w-full h-[3px] md:h-[4px] bg-white/10 rounded-full pointer-events-none" />
                       <div className="absolute h-[3px] md:h-[4px] bg-brand-primary rounded-full shadow-[0_0_15px_rgba(99,102,241,0.5)] pointer-events-none" style={{ width: `${volume * 100}%` }} />
-                      <input type="range" min="0" max="1" step="0.01" value={volume} onChange={(e) => onVolumeChange(parseFloat(e.target.value))} className="absolute w-full h-full opacity-0 cursor-pointer z-20 outline-none" />
+                      <input type="range" min="0" max="1" step="0.005" value={volume} onChange={(e) => onVolumeChange(parseFloat(e.target.value))} className="absolute w-full h-full opacity-0 cursor-pointer z-20 outline-none" />
                       <div className="absolute w-4 h-4 md:w-5 md:h-5 bg-white rounded-full shadow-2xl scale-0 group-hover/slider:scale-100 transition-transform pointer-events-none z-10 border-2 md:border-4 border-black" style={{ left: `calc(${volume * 100}% - 8px)` }} />
                   </div>
                   

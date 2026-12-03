@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { Song } from "../constants";
 import { AudioSettings } from "../audio/audioSettings";
-import { AudioGraph, IDLE_STATUS, getOrCreateGraph } from "../audio/audioGraph";
+import { AudioGraph, IDLE_STATUS, getOrCreateGraph, toPerceptualVolume } from "../audio/audioGraph";
 import { playbackPriority } from "../utils/playbackPriority";
 
 function isSameAudioSource(elementSrc: string | null | undefined, targetUrl: string | null | undefined): boolean {
@@ -317,7 +317,7 @@ export function useAudioEngine(
               activePlayerRef.current = to;
               if (toAudio) {
                 audioRef.current = toAudio;
-                toAudio.volume = volumeRef.current;
+                toAudio.volume = toPerceptualVolume(volumeRef.current);
                 applyPlaybackRate(toAudio);
                 void toAudio.play().catch(() => {});
               }
@@ -384,7 +384,7 @@ export function useAudioEngine(
         activePlayerRef.current = to;
         if (toAudio) {
           audioRef.current = toAudio;
-          toAudio.volume = volumeRef.current;
+          toAudio.volume = toPerceptualVolume(volumeRef.current);
           applyPlaybackRate(toAudio);
           void toAudio.play().catch(() => {});
         }
@@ -634,8 +634,9 @@ export function useAudioEngine(
     if (graph) {
       graph.setVolume(volume);
     } else {
-      if (primaryAudioRef.current) primaryAudioRef.current.volume = volume;
-      if (secondaryAudioRef.current) secondaryAudioRef.current.volume = volume;
+      const gain = toPerceptualVolume(volume);
+      if (primaryAudioRef.current) primaryAudioRef.current.volume = gain;
+      if (secondaryAudioRef.current) secondaryAudioRef.current.volume = gain;
     }
   }, [volume, graphVersion]);
 
@@ -854,7 +855,7 @@ export function useAudioEngine(
           activePlayerRef.current = to;
           if (toAudio) {
             audioRef.current = toAudio;
-            toAudio.volume = volumeRef.current;
+            toAudio.volume = toPerceptualVolume(volumeRef.current);
             applyPlaybackRate(toAudio);
             void toAudio.play().catch(() => {});
           }

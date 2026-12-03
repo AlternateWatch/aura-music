@@ -35,6 +35,13 @@ export interface AudioStatus {
   limiterReductionDb: number;
 }
 
+export function toPerceptualVolume(sliderValue: number): number {
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(sliderValue) ? sliderValue : 0));
+  if (clamped <= 0.001) return 0;
+  // Curva cúbica perceptual (~ -42 dB al 20%, -18 dB al 50%, 0 dB al 100%)
+  return Math.pow(clamped, 3);
+}
+
 export const IDLE_STATUS: AudioStatus = {
   graphReady: false,
   meter: "loading",
@@ -514,10 +521,11 @@ export class AudioGraph {
   getStatus = () => this.status;
 
   setVolume(v: number) {
-    this.volume = v;
+    const perceptual = toPerceptualVolume(v);
+    this.volume = perceptual;
     const useLimiter = this.settings.eq.enabled || this.settings.normalizer.enabled;
     const comp = useLimiter ? this.limiterComp : 1;
-    this.master.gain.setTargetAtTime(v * comp, this.ctx.currentTime, 0.015);
+    this.master.gain.setTargetAtTime(perceptual * comp, this.ctx.currentTime, 0.015);
   }
 
   applySettings(s: AudioSettings) {
