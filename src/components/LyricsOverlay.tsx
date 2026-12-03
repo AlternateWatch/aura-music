@@ -1126,10 +1126,12 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                         onSeek(line.time);
                       }
                     }}
-                    className={`
-                      group relative cursor-pointer transition-[transform,color,opacity] duration-300 ease-out transform-gpu text-center select-none py-1.5 flex flex-col items-center justify-center
-                      ${isActive ? 'text-white scale-[1.03] md:scale-[1.05]' : isPast ? 'text-white/30 hover:text-white/55' : 'text-white/45 hover:text-white/80'}
-                    `}
+                    style={{
+                      transform: isActive ? 'scale(1.06) translateZ(0)' : 'scale(1) translateZ(0)',
+                      opacity: isActive ? 1 : isPast ? 0.28 : 0.48,
+                      transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 480ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                    className="group relative cursor-pointer text-white hover:!opacity-90 text-center select-none py-1.5 flex flex-col items-center justify-center will-change-transform"
                   >
                     <div className={`
                       relative inline-flex items-center gap-3 px-4 py-1.5 rounded-2xl transition-colors duration-300
@@ -1139,8 +1141,8 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                       }
                     `}>
                       <p className={`
-                        text-2xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-snug transition-colors duration-300
-                        ${isAnnotated && !isActive ? 'text-amber-100/90' : ''}
+                        text-2xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-snug
+                        ${isAnnotated && !isActive ? 'text-amber-100' : ''}
                       `}>
                         {line.text}
                       </p>
