@@ -5,7 +5,7 @@ import {
   X, Music2, Loader2, Play, Pause, RotateCcw, Plus, Trash2, 
   Check, Clock, Edit3, Save, Sparkles, ChevronRight,
   FastForward, Rewind, FileText, BookOpen, Quote, ExternalLink,
-  MessageSquarePlus, User
+  MessageSquarePlus, User, LocateFixed
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { type Song } from '../constants';
@@ -735,15 +735,59 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
     } catch {}
   }, [editorLines, currentSong?.id]);
 
-  // Auto-scroll en la vista de karaoke
+  // Seguimiento libre de letras estilo Spotify
+  const [isFollowingLyrics, setIsFollowingLyrics] = useState(true);
+  const isProgrammaticScrollRef = useRef(false);
+  const programmaticScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const scrollActiveLineIntoView = (behavior: ScrollBehavior = 'smooth') => {
+    if (!activeLineRef.current || !scrollContainerRef.current) return;
+    isProgrammaticScrollRef.current = true;
+    if (programmaticScrollTimerRef.current) clearTimeout(programmaticScrollTimerRef.current);
+    activeLineRef.current.scrollIntoView({
+      behavior,
+      block: 'center',
+    });
+    programmaticScrollTimerRef.current = setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+    }, behavior === 'smooth' ? 750 : 120);
+  };
+
+  // Al cambiar de canción o abrir la vista, reactivar el seguimiento automático
   useEffect(() => {
-    if (activeTab === 'view' && activeLineRef.current && scrollContainerRef.current) {
-      activeLineRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+    if (isOpen && activeTab === 'view') {
+      setIsFollowingLyrics(true);
     }
-  }, [liveCurrentTime, lyrics, activeTab]);
+  }, [currentSong?.id, isOpen, activeTab]);
+
+  // Índice de línea activa en la vista karaoke
+  const activeKaraokeIndex = lyrics.reduce((prev, curr, idx) => {
+    return curr.time <= liveCurrentTime ? idx : prev;
+  }, -1);
+
+  // Auto-scroll en la vista de karaoke: solo cuando cambia la frase activa y el usuario sigue el foco
+  useEffect(() => {
+    if (activeTab === 'view' && isFollowingLyrics && activeKaraokeIndex >= 0) {
+      scrollActiveLineIntoView('smooth');
+    }
+  }, [activeKaraokeIndex, lyrics, activeTab, isFollowingLyrics]);
+
+  useEffect(() => {
+    return () => {
+      if (programmaticScrollTimerRef.current) clearTimeout(programmaticScrollTimerRef.current);
+    };
+  }, []);
+
+  const handleManualLyricsScrollIntent = () => {
+    if (!isProgrammaticScrollRef.current && isFollowingLyrics) {
+      setIsFollowingLyrics(false);
+    }
+  };
+
+  const handleRecenterLyrics = () => {
+    setIsFollowingLyrics(true);
+    requestAnimationFrame(() => scrollActiveLineIntoView('smooth'));
+  };
 
   // Scroll automático a la línea activa en el editor
   const scrollToEditorLine = (index: number) => {
@@ -928,11 +972,6 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
 
   if (!isOpen) return null;
 
-  // Índice de línea activa en la vista karaoke
-  const activeKaraokeIndex = lyrics.reduce((prev, curr, idx) => {
-    return curr.time <= liveCurrentTime ? idx : prev;
-  }, -1);
-
   const syncedCount = editorLines.filter(l => l.time !== null).length;
   const activeAnnotationObj = activeAnnotationLine
     ? getLineAnnotation(activeAnnotationLine.index, activeAnnotationLine.text)
@@ -1016,6 +1055,9 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
       {activeTab === 'view' && (
         <div 
           ref={scrollContainerRef}
+          onWheel={handleManualLyricsScrollIntent}
+          onTouchMove={handleManualLyricsScrollIntent}
+          onScroll={handleManualLyricsScrollIntent}
           className="flex-1 overflow-y-auto px-6 md:px-10 py-28 flex flex-col items-center scrollbar-hide relative"
         >
           {isLoading ? (
@@ -1080,24 +1122,24 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                       if (isAnnotated) {
                         handleOpenLineAnnotation(index, line, false);
                       } else {
+                        setIsFollowingLyrics(true);
                         onSeek(line.time);
                       }
                     }}
                     className={`
-                      group relative cursor-pointer transition-all duration-500 ease-out text-center select-none py-1.5 flex flex-col items-center justify-center
-                      ${isActive ? 'text-white scale-105 md:scale-110 drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]' : isPast ? 'text-white/25 hover:text-white/50' : 'text-white/45 hover:text-white/80'}
+                      group relative cursor-pointer transition-[transform,color,opacity] duration-300 ease-out transform-gpu text-center select-none py-1.5 flex flex-col items-center justify-center
+                      ${isActive ? 'text-white scale-[1.03] md:scale-[1.05]' : isPast ? 'text-white/30 hover:text-white/55' : 'text-white/45 hover:text-white/80'}
                     `}
                   >
                     <div className={`
-                      relative inline-flex items-center gap-3 px-4 py-1.5 rounded-2xl transition-all
+                      relative inline-flex items-center gap-3 px-4 py-1.5 rounded-2xl transition-colors duration-300
                       ${isAnnotated 
                         ? 'bg-amber-500/[0.12] hover:bg-amber-500/[0.22] border-b-2 border-amber-400/70 shadow-lg shadow-amber-500/5' 
                         : ''
                       }
                     `}>
                       <p className={`
-                        text-2xl md:text-4xl lg:text-5xl font-black tracking-tight leading-snug
-                        ${isActive ? 'opacity-100 blur-none font-black' : 'opacity-85 blur-[0.4px] font-bold'}
+                        text-2xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-snug transition-colors duration-300
                         ${isAnnotated && !isActive ? 'text-amber-100/90' : ''}
                       `}>
                         {line.text}
@@ -1169,6 +1211,27 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
               )}
             </div>
           )}
+
+          {/* Botón flotante para volver al foco de la frase actual (solo visible cuando el usuario ha scrolleado manualmente) */}
+          <AnimatePresence>
+            {!isFollowingLyrics && lyrics.length > 0 && activeKaraokeIndex >= 0 && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.92 }}
+                transition={{ duration: 0.2 }}
+                onClick={handleRecenterLyrics}
+                className={`fixed right-5 md:right-8 z-30 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-brand-primary text-black font-bold text-xs shadow-2xl hover:brightness-110 active:scale-95 transition-all cursor-pointer ${
+                  canEditLyrics ? 'bottom-6 md:bottom-22' : 'bottom-6 md:bottom-8'
+                }`}
+                title="Volver a la frase actual"
+              >
+                <LocateFixed size={15} />
+                <span>Sincronizar</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
 
           {/* Botón exclusivo para Admins/Moderadores en Web/Escritorio: cuadradito con borde redondeado y solo el icono de lápiz abajo a la derecha */}
           {canEditLyrics && (
