@@ -224,12 +224,12 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 14 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#0A0A0D] border border-white/12 text-white shadow-2xl scrollbar-hide"
+        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto aura-panel rounded-2xl text-white scrollbar-hide"
       >
         {/* Barra superior editorial */}
-        <div className="sticky top-0 z-20 bg-[#0A0A0D]/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="sticky top-0 z-20 aura-panel-header backdrop-blur-xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-brand-primary text-black flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl aura-icon-badge flex items-center justify-center shrink-0">
               <BarChart3 size={18} />
             </div>
             <div>
@@ -243,7 +243,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex border border-white/15 bg-white/[0.03]">
+            <div className="flex gap-0.5 p-1 rounded-xl aura-well">
               {(
                 [
                   { id: '7d', label: '7D' },
@@ -256,10 +256,10 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                   key={r.id}
                   type="button"
                   onClick={() => setRange(r.id)}
-                  className={`px-2.5 sm:px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
                     range === r.id
-                      ? 'bg-brand-primary text-black'
-                      : 'text-white/55 hover:text-white hover:bg-white/5'
+                      ? 'aura-tab-active'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
                   {r.label}
@@ -269,7 +269,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-lg aura-key flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer"
               aria-label="Cerrar estadísticas"
             >
               <X size={17} />
@@ -286,7 +286,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="bg-white/[0.03] border border-white/10 p-4">
+              <div className="aura-key rounded-xl p-4">
                 <div className="flex items-center justify-between text-white/45 mb-2">
                   <span className="text-[10px] font-mono uppercase tracking-wider">Minutos reales</span>
                   <Clock size={14} className="text-brand-primary" />
@@ -299,7 +299,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                 </p>
               </div>
 
-              <div className="bg-white/[0.03] border border-white/10 p-4">
+              <div className="aura-key rounded-xl p-4">
                 <div className="flex items-center justify-between text-white/45 mb-2">
                   <span className="text-[10px] font-mono uppercase tracking-wider">Escuchas (≥30%)</span>
                   <Headphones size={14} className="text-brand-primary" />
@@ -312,7 +312,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                 </p>
               </div>
 
-              <div className="bg-white/[0.03] border border-white/10 p-4">
+              <div className="aura-key rounded-xl p-4">
                 <div className="flex items-center justify-between text-white/45 mb-2">
                   <span className="text-[10px] font-mono uppercase tracking-wider">Racha actual</span>
                   <Flame size={14} className="text-brand-primary" />
@@ -325,7 +325,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                 </p>
               </div>
 
-              <div className="bg-white/[0.03] border border-white/10 p-4">
+              <div className="aura-key rounded-xl p-4">
                 <div className="flex items-center justify-between text-white/45 mb-2">
                   <span className="text-[10px] font-mono uppercase tracking-wider">Variedad</span>
                   <Mic2 size={14} className="text-brand-primary" />
@@ -343,7 +343,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
           {/* 2. CALENDARIO INTERACTIVO + DETALLE DEL DÍA */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Calendario mensual */}
-            <div className="lg:col-span-7 bg-white/[0.025] border border-white/10 p-4">
+            <div className="lg:col-span-7 aura-well rounded-xl p-4">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <CalendarIcon size={15} className="text-brand-primary" />
@@ -355,7 +355,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                   <button
                     type="button"
                     onClick={() => shiftMonth(-1)}
-                    className="w-7 h-7 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white cursor-pointer"
+                    className="w-7 h-7 rounded-lg aura-key flex items-center justify-center text-white/70 hover:text-white cursor-pointer"
                     aria-label="Mes anterior"
                   >
                     <ChevronLeft size={14} />
@@ -367,7 +367,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                       calMonth.getFullYear() === today.getFullYear() &&
                       calMonth.getMonth() === today.getMonth()
                     }
-                    className="w-7 h-7 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white disabled:opacity-30 cursor-pointer"
+                    className="w-7 h-7 rounded-lg aura-key flex items-center justify-center text-white/70 hover:text-white disabled:opacity-30 cursor-pointer"
                     aria-label="Mes siguiente"
                   >
                     <ChevronRight size={14} />
@@ -432,7 +432,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
             </div>
 
             {/* Detalle de lo escuchado el día seleccionado */}
-            <div className="lg:col-span-5 bg-white/[0.025] border border-white/10 p-4 flex flex-col min-h-[300px]">
+            <div className="lg:col-span-5 aura-well rounded-xl p-4 flex flex-col min-h-[300px]">
               <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-brand-primary block">
@@ -469,7 +469,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                       <img
                         src={resolveApiUrl(t.coverUrl) || DEFAULT_COVER}
                         alt={t.title}
-                        className="w-10 h-10 object-cover border border-white/10 shrink-0 bg-white/5"
+                        className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0 bg-white/5"
                         onError={(e) => {
                           e.currentTarget.src = DEFAULT_COVER;
                         }}
@@ -493,7 +493,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
 
           {/* 3. DISTRIBUCIÓN POR HORAS DEL DÍA */}
           {overview && (
-            <div className="bg-white/[0.025] border border-white/10 p-4">
+            <div className="aura-well rounded-xl p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-black uppercase tracking-wider">
                   Tus horas de música (00h – 23h)
@@ -533,13 +533,13 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
 
           {/* 4. RANKINGS TOP 10 (ARTISTAS / CANCIONES / ÁLBUMES) */}
           {overview && (
-            <div className="bg-white/[0.025] border border-white/10 p-4">
+            <div className="aura-well rounded-xl p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
                 <h3 className="text-xs font-black uppercase tracking-wider flex items-center gap-2">
                   <Disc3 size={14} className="text-brand-primary" />
                   <span>Rankings del periodo</span>
                 </h3>
-                <div className="flex border border-white/15">
+                <div className="flex gap-0.5 p-1 rounded-xl bg-black/45 border border-white/[0.06]">
                   {(
                     [
                       { id: 'artists', label: 'Top Artistas' },
@@ -551,10 +551,10 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                       key={t.id}
                       type="button"
                       onClick={() => setRankingTab(t.id)}
-                      className={`px-3 py-1 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                      className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
                         rankingTab === t.id
-                          ? 'bg-white text-black'
-                          : 'text-white/50 hover:text-white hover:bg-white/5'
+                          ? 'aura-tab-active-light'
+                          : 'text-white/50 hover:text-white hover:bg-white/[0.05]'
                       }`}
                     >
                       {t.label}
@@ -613,7 +613,7 @@ export const StatsOverlay: React.FC<StatsOverlayProps> = ({ onClose, apiBase, to
                         <img
                           src={resolveApiUrl(it.img) || DEFAULT_COVER}
                           alt={it.title}
-                          className="w-10 h-10 object-cover border border-white/10 shrink-0 bg-white/5"
+                          className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0 bg-white/5"
                           onError={(e) => {
                             e.currentTarget.src = DEFAULT_COVER;
                           }}

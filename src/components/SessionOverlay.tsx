@@ -155,7 +155,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
   return (
     <div className="fixed inset-0 z-[600] flex items-center justify-center bg-black/80 backdrop-blur-xl p-0 md:px-4 font-sans">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="relative bg-[#0A0A0D] border border-white/12 w-full max-w-5xl h-full md:h-[85vh] shadow-2xl flex flex-col md:flex-row overflow-hidden">
+        className="relative aura-panel md:rounded-2xl w-full max-w-5xl h-full md:h-[85vh] flex flex-col md:flex-row overflow-hidden">
 
         {/* Contenedor flotante de reacciones en vivo */}
         <div className="pointer-events-none absolute bottom-24 right-6 z-[650] flex flex-col-reverse items-end gap-2 max-h-[60%] overflow-hidden">
@@ -183,22 +183,22 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
               <h2 className="text-2xl font-bold uppercase tracking-tighter text-white font-serif italic">Sesiones</h2>
               <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 mt-1 mb-6">Escucha colaborativa</p>
             </div>
-            <button onClick={onClose} aria-label="Cerrar" className="md:hidden w-8 h-8 border border-white/15 flex items-center justify-center text-white/60 hover:text-white"><X size={17} /></button>
+            <button onClick={onClose} aria-label="Cerrar" className="md:hidden w-8 h-8 rounded-lg aura-key flex items-center justify-center text-white/65 hover:text-white"><X size={17} /></button>
           </div>
 
           {!currentSession ? (
             <div className="space-y-8">
               <div>
-                <button onClick={onCreateSession} className="w-full py-3.5 bg-brand-primary text-black font-black uppercase text-xs tracking-widest hover:brightness-110 transition-all mb-3 cursor-pointer">Iniciar nueva sesión</button>
+                <button onClick={onCreateSession} className="w-full py-3.5 rounded-xl aura-tab-active font-black uppercase text-xs tracking-widest hover:brightness-110 active:translate-y-[1px] transition-all mb-3 cursor-pointer">Iniciar nueva sesión</button>
                 <p className="text-[9px] text-white/20 text-center uppercase font-bold">Serás el anfitrión</p>
               </div>
               <div className="pt-8 border-t border-white/5">
                 <input type="text" placeholder="CÓDIGO" maxLength={10} value={joinCode}
                   onChange={e => setJoinCode(e.target.value.toUpperCase())}
                   onKeyDown={e => { if (e.key === 'Enter' && joinCode.trim()) onJoinSession(joinCode); }}
-                  className="w-full bg-white/[0.03] border border-white/15 p-3.5 text-center text-lg font-black tracking-[0.5em] text-white outline-none mb-4 focus:border-brand-primary transition-colors" />
+                  className="w-full rounded-xl aura-well p-3.5 text-center text-lg font-black tracking-[0.5em] text-white outline-none mb-4 focus:border-brand-primary transition-all" />
                 <button onClick={() => onJoinSession(joinCode.trim().toUpperCase())} disabled={!joinCode.trim()}
-                  className="w-full py-3.5 bg-white text-black font-black uppercase text-xs tracking-widest hover:bg-white/90 transition-colors disabled:opacity-30 flex items-center justify-center gap-2 cursor-pointer">
+                  className="w-full py-3.5 rounded-xl aura-tab-active-light font-black uppercase text-xs tracking-widest hover:brightness-105 active:translate-y-[1px] transition-all disabled:opacity-30 flex items-center justify-center gap-2 cursor-pointer">
                   <LogIn size={14} /> Unirse a la sesión
                 </button>
               </div>
@@ -207,7 +207,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
             <div className="flex flex-col flex-1 min-h-0">
               {/* Código con botón de copiar */}
               <button onClick={copyCode} title="Copiar código"
-                className="group relative overflow-hidden p-5 bg-brand-primary/10 border border-brand-primary/35 border-l-2 border-l-brand-primary text-center mb-5 hover:bg-brand-primary/15 transition-colors cursor-pointer">
+                className="group relative overflow-hidden p-5 rounded-xl aura-key-active text-center mb-5 hover:brightness-105 transition-all cursor-pointer">
                 <div className="relative z-10">
                   <p className="text-[9px] font-bold text-brand-primary uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
                     Código de sesión activo {copied ? <Check size={11} /> : <Copy size={11} className="opacity-60 group-hover:opacity-100" />}
@@ -223,13 +223,13 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                   <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" /></span>
                   En la sesión
                 </span>
-                <span className="text-[10px] font-black text-white/60 bg-white/5 border border-white/15 px-2 py-0.5">{members.length}</span>
+                <span className="text-[10px] font-black text-white/65 rounded-md aura-well px-2 py-0.5">{members.length}</span>
               </div>
               <div className="flex-1 min-h-[80px] overflow-y-auto space-y-1.5 scrollbar-hide pr-1">
                 <AnimatePresence initial={false}>
                   {members.map(m => (
                     <motion.div key={m.userId} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}
-                      className="flex items-center gap-3 p-2.5 bg-white/[0.025] border border-white/10">
+                      className="flex items-center gap-3 p-2.5 rounded-xl aura-key">
                       <Avatar m={m} />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-white/90 truncate">{m.username}{m.userId === myId && <span className="text-white/30 font-normal"> (tú)</span>}</p>
@@ -258,7 +258,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
               </div>
 
               <button onClick={onLeaveSession}
-                className="mt-5 w-full py-3 border border-red-500/35 text-red-400 font-bold uppercase text-[10px] tracking-widest hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                className="mt-5 w-full py-3 rounded-xl border border-red-500/35 bg-red-500/10 text-red-400 shadow-[inset_0_1px_0_rgba(248,113,113,0.18)] font-bold uppercase text-[10px] tracking-widest hover:bg-red-500 hover:text-white transition-all flex items-center justify-center gap-2 cursor-pointer active:translate-y-[1px]">
                 <LogOut size={13} /> Salir de la sesión
               </button>
             </div>
@@ -267,15 +267,15 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
 
         {/* Panel derecho: Chat en Vivo + Cola y Votación */}
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="h-16 md:h-20 border-b border-white/10 flex items-center justify-between px-4 md:px-8 shrink-0 gap-2">
-            <div className="flex items-center border border-white/15 bg-white/[0.03] divide-x divide-white/10">
+          <div className="h-16 md:h-20 aura-panel-header flex items-center justify-between px-4 md:px-8 shrink-0 gap-2">
+            <div className="flex items-center gap-1 p-1 rounded-xl aura-well">
               <button
                 type="button"
                 onClick={() => setActiveTab('chat')}
-                className={`flex items-center gap-2 px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
                   activeTab === 'chat'
-                    ? 'bg-brand-primary text-black'
-                    : 'text-white/55 hover:text-white hover:bg-white/5'
+                    ? 'aura-tab-active'
+                    : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 <MessageSquare size={14} />
@@ -286,10 +286,10 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('queue')}
-                  className={`flex items-center gap-2 px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
                     activeTab === 'queue'
-                      ? 'bg-brand-primary text-black'
-                      : 'text-white/55 hover:text-white hover:bg-white/5'
+                      ? 'aura-tab-active'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
                   <ListMusic size={14} />
@@ -310,7 +310,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
               )}
             </div>
 
-            <button onClick={onClose} aria-label="Cerrar" className="hidden md:flex w-9 h-9 border border-white/15 hover:bg-white/10 items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"><X size={18} /></button>
+            <button onClick={onClose} aria-label="Cerrar" className="hidden md:flex w-9 h-9 rounded-lg aura-key items-center justify-center text-white/65 hover:text-white transition-all cursor-pointer"><X size={18} /></button>
           </div>
 
           {/* Contenido de la pestaña activa */}
@@ -388,8 +388,8 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
             /* Pestaña de Cola Colaborativa y Votación en Tiempo Real */
             <div className="flex-1 overflow-y-auto p-5 md:p-8 space-y-6 scrollbar-hide">
               {/* Buscador para proponer canciones */}
-              <div className="bg-white/[0.025] border border-white/10 p-4">
-                <div className="flex items-center gap-3 bg-black/50 border border-white/15 px-4 py-2.5 focus-within:border-brand-primary transition-colors">
+              <div className="rounded-xl aura-well p-3.5">
+                <div className="flex items-center gap-3 rounded-lg bg-black/50 border border-white/10 px-3.5 py-2.5 focus-within:border-brand-primary transition-colors">
                   <Search size={16} className="text-white/40 shrink-0" />
                   <input
                     type="text"
@@ -411,7 +411,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                       const voters = sessionVotes[String(song.id)] || [];
                       const inUpcoming = upcomingSongs.some(s => String(s.id) === String(song.id));
                       return (
-                        <div key={song.id} className="flex items-center gap-3 p-2 bg-white/[0.025] hover:bg-white/[0.06] border border-white/10 transition-colors">
+                        <div key={song.id} className="flex items-center gap-3 p-2 rounded-xl aura-key aura-key-hover transition-all">
                           <TrackThumb url={song.coverUrl} size={38} />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold text-white truncate">{song.title}</p>
@@ -423,7 +423,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                               onProposeTrack?.(song);
                               setProposeQuery('');
                             }}
-                            className="px-3 py-1.5 bg-brand-primary text-black text-[10px] font-black uppercase tracking-wider flex items-center gap-1 hover:brightness-110 transition-all shrink-0 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg aura-tab-active text-[10px] font-black uppercase tracking-wider flex items-center gap-1 hover:brightness-110 transition-all shrink-0 cursor-pointer"
                           >
                             <Plus size={12} />
                             {inUpcoming ? `Votar (${voters.length})` : 'Proponer'}
@@ -441,13 +441,13 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                   <p className="text-[10px] font-black uppercase tracking-widest text-brand-primary mb-2.5 flex items-center gap-2">
                     <Sparkles size={12} /> Sonando Ahora en la Sala
                   </p>
-                  <div className="flex items-center gap-4 p-3.5 bg-brand-primary/10 border border-brand-primary/35 border-l-2 border-l-brand-primary">
+                  <div className="flex items-center gap-4 p-3.5 rounded-xl aura-key-active">
                     <TrackThumb url={currentSong.coverUrl} size={52} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-black text-white truncate">{currentSong.title}</p>
                       <p className="text-xs text-white/60 truncate">{currentSong.artist}</p>
                     </div>
-                    <span className="px-2.5 py-1 bg-brand-primary/20 border border-brand-primary/35 text-brand-primary text-[9px] font-black uppercase tracking-widest">
+                    <span className="px-2.5 py-1 rounded-md bg-brand-primary/20 border border-brand-primary/35 text-brand-primary text-[9px] font-black uppercase tracking-widest">
                       En vivo
                     </span>
                   </div>
@@ -464,7 +464,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                 </div>
 
                 {upcomingSongs.length === 0 ? (
-                  <div className="py-12 text-center border border-dashed border-white/15">
+                  <div className="py-12 text-center rounded-xl aura-well border-dashed border-white/15">
                     <ListMusic size={32} className="mx-auto mb-2 text-white/20" />
                     <p className="text-xs font-bold text-white/40 uppercase tracking-widest">No hay pistas pendientes en la cola</p>
                     <p className="text-[11px] text-white/25 mt-1">Usa el buscador de arriba para proponer la siguiente canción</p>
@@ -481,7 +481,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                         <motion.div
                           key={`${sid}-${idx}`}
                           layout
-                          className={`flex items-center gap-3 p-3 border transition-colors ${
+                          className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
                             voteCount > 0
                               ? 'bg-brand-primary/[0.07] border-brand-primary/25'
                               : 'bg-white/[0.02] border-white/5 hover:bg-white/[0.04]'
@@ -505,7 +505,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                               type="button"
                               onClick={() => onPlayFromQueue(song)}
                               title="Reproducir ahora (Anfitrión)"
-                              className="p-2 border border-white/15 bg-white/5 text-white/60 hover:text-white hover:bg-white/15 transition-colors shrink-0 cursor-pointer"
+                              className="p-2 rounded-lg aura-key text-white/65 hover:text-white transition-all shrink-0 cursor-pointer"
                             >
                               <Play size={13} fill="currentColor" />
                             </button>
@@ -515,9 +515,9 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                             type="button"
                             onClick={() => onVoteTrack?.(sid)}
                             title={hasVoted ? 'Quitar mi voto' : 'Votar para que suene antes'}
-                            className={`px-3 py-2 text-xs font-black flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer ${
+                            className={`px-3 py-2 rounded-lg text-xs font-black flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
                               hasVoted
-                                ? 'bg-brand-primary text-black'
+                                ? 'aura-tab-active'
                                 : voteCount > 0
                                   ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30'
                                   : 'bg-white/5 text-white/60 border border-white/10 hover:bg-white/10 hover:text-white'
@@ -560,10 +560,10 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
 
               {activeTab === 'chat' && (
                 <form onSubmit={send} className="p-4 md:px-8 md:pb-6 md:pt-3 flex gap-3">
-                  <button type="button" onClick={sayHi} title="Saludar" className="p-3.5 bg-white/[0.04] border border-white/15 text-white/70 hover:bg-white/10 transition-colors cursor-pointer"><Hand size={18} /></button>
+                  <button type="button" onClick={sayHi} title="Saludar" className="p-3.5 rounded-xl aura-key text-white/75 hover:text-white transition-all cursor-pointer"><Hand size={18} /></button>
                   <input value={draft} onChange={e => setDraft(e.target.value)} maxLength={500} autoComplete="off" placeholder="Escribe algo al grupo..."
-                    className="flex-1 min-w-0 bg-white/[0.03] border border-white/15 px-4 py-3.5 text-sm text-white outline-none focus:border-brand-primary transition-colors" />
-                  <button type="submit" disabled={!draft.trim()} className="p-3.5 bg-brand-primary text-black hover:brightness-110 transition-all disabled:opacity-30 cursor-pointer"><Send size={18} /></button>
+                    className="flex-1 min-w-0 rounded-xl aura-well px-4 py-3.5 text-sm text-white outline-none focus:border-brand-primary transition-all" />
+                  <button type="submit" disabled={!draft.trim()} className="p-3.5 rounded-xl aura-tab-active hover:brightness-110 active:translate-y-[1px] transition-all disabled:opacity-30 cursor-pointer"><Send size={18} /></button>
                 </form>
               )}
             </div>

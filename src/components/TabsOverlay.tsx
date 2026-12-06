@@ -84,13 +84,13 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-2xl flex flex-col font-sans">
       <div className="h-20 flex items-center justify-between px-10 border-b border-white/5 bg-black/40">
         <div className="flex items-center gap-4">
-          <div className="w-9 h-9 bg-brand-primary text-black flex items-center justify-center"><Guitar size={18} /></div>
+          <div className="w-9 h-9 rounded-xl aura-icon-badge flex items-center justify-center"><Guitar size={18} /></div>
           <div>
             <h2 className="text-[14px] font-bold text-white tracking-[0.2em] uppercase font-serif italic leading-none">{song.title}</h2>
             <p className="text-[9px] text-white/30 font-bold uppercase tracking-[0.3em] mt-2">Tablaturas y notación interactiva</p>
           </div>
         </div>
-        <button onClick={onClose} aria-label="Cerrar" className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center transition-colors text-white/70 hover:text-white cursor-pointer"><X size={18} /></button>
+        <button onClick={onClose} aria-label="Cerrar" className="w-9 h-9 rounded-lg aura-key flex items-center justify-center transition-all text-white/70 hover:text-white cursor-pointer"><X size={18} /></button>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-10">
@@ -103,13 +103,13 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
           <div className="flex flex-col items-center gap-4 text-center">
             <div className="w-16 h-16 bg-red-500/5 rounded-full flex items-center justify-center mb-2"><AlertCircle className="text-red-500/40" size={32} /></div>
             <p className="text-[11px] font-bold text-white/30 uppercase tracking-[0.2em] max-w-xs leading-relaxed">{error}</p>
-            <button onClick={onClose} className="mt-4 text-[9px] font-bold text-brand-primary uppercase border border-brand-primary/35 px-8 py-2.5 hover:bg-brand-primary/10 transition-colors tracking-widest cursor-pointer">Volver a la biblioteca</button>
+            <button onClick={onClose} className="mt-4 text-[9px] font-bold text-brand-primary uppercase rounded-xl aura-key-active px-8 py-2.5 hover:brightness-110 transition-all tracking-widest cursor-pointer">Volver a la biblioteca</button>
           </div>
         ) : (
-          <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-full max-w-2xl bg-[#0A0A0D] border border-white/12 p-10 sm:p-12 text-center relative overflow-hidden">
+          <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-full max-w-2xl aura-panel rounded-2xl p-10 sm:p-12 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-b from-brand-primary/5 to-transparent pointer-events-none" />
             <div className="relative z-10">
-                <div className="w-24 h-24 mx-auto mb-8 overflow-hidden shadow-2xl border border-white/15">
+                <div className="w-24 h-24 mx-auto mb-8 rounded-xl overflow-hidden shadow-[0_14px_32px_-6px_rgba(0,0,0,0.85)] ring-1 ring-white/15">
                     <img
                       src={song.coverUrl || DEFAULT_COVER}
                       onError={(e) => {
@@ -125,7 +125,7 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
                 <h3 className="text-4xl md:text-5xl font-serif italic text-white tracking-tighter mb-2">{song.title}</h3>
                 <p className="text-white/40 text-lg font-medium mb-12">por {songData.artist.name}</p>
                 <div className="flex flex-col items-center gap-6">
-                    <button onClick={handleLaunch} className="group flex items-center gap-4 bg-white text-black px-10 py-4 font-bold uppercase text-[12px] tracking-[0.2em] hover:bg-white/90 transition-colors cursor-pointer">
+                    <button onClick={handleLaunch} className="group flex items-center gap-4 rounded-xl aura-tab-active-light px-10 py-4 font-bold uppercase text-[12px] tracking-[0.2em] hover:brightness-105 active:translate-y-[1px] transition-all cursor-pointer">
                         <ExternalLink size={18} /> Abrir reproductor interactivo
                     </button>
                     <p className="text-[10px] text-white/20 font-bold uppercase tracking-[0.2em] max-w-sm leading-relaxed">

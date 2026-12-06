@@ -75,15 +75,15 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
 
   return (
     <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/85 backdrop-blur-md p-2.5 sm:p-6 font-sans">
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="bg-[#0A0A0D] border border-white/12 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto scrollbar-hide">
-        <button onClick={onClose} aria-label="Cerrar perfil" className="absolute top-4 right-4 z-10 w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer"><X size={18}/></button>
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="aura-panel rounded-2xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto scrollbar-hide">
+        <button onClick={onClose} aria-label="Cerrar perfil" className="absolute top-4 right-4 z-10 w-9 h-9 rounded-lg aura-key flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer"><X size={18}/></button>
         {loading ? (
             <div className="py-20 flex flex-col items-center gap-4"><Loader2 className="animate-spin text-brand-primary" size={32} /><p className="text-[10px] font-bold uppercase tracking-widest text-white/20">Cargando perfil...</p></div>
         ) : (
             <>
                 <div className="flex flex-col items-center text-center px-6 pt-10 pb-8 border-b border-white/10">
                     <div className="relative group">
-                        <div className="w-24 h-24 bg-gradient-to-br from-brand-primary to-neutral-800 rounded-full flex items-center justify-center mb-5 border border-white/15 overflow-hidden">
+                        <div className="w-24 h-24 bg-gradient-to-br from-brand-primary to-neutral-800 rounded-full flex items-center justify-center mb-5 ring-2 ring-white/15 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.85)] overflow-hidden">
                             {profile?.profile_pic_path ? (
                                 <img src={resolveUrl(profile.profile_pic_path)} className="w-full h-full object-cover" />
                             ) : (
@@ -96,7 +96,7 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
                         <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
                     </div>
                     <h2 className="text-3xl font-bold uppercase tracking-tighter text-white font-serif italic">{profile?.username}</h2>
-                    <span className="mt-2 px-2.5 py-1 bg-white/[0.04] text-[10px] font-bold uppercase tracking-widest text-white/50 border border-white/15">{profile?.role}</span>
+                    <span className="mt-2 px-2.5 py-1 rounded-md aura-well text-[10px] font-bold uppercase tracking-widest text-white/60">{profile?.role}</span>
                 </div>
 
                 <div className="p-6 border-b border-white/10">
@@ -110,18 +110,18 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
                         </button>
                     </div>
                     {onOpenAudioSettings && (
-                        <button onClick={onOpenAudioSettings} className="mt-4 w-full py-2.5 border border-white/15 bg-white/[0.03] hover:bg-white/10 text-[10px] font-bold uppercase tracking-widest text-white/70 hover:text-white transition-colors outline-none cursor-pointer">
+                        <button onClick={onOpenAudioSettings} className="mt-4 w-full py-2.5 rounded-xl aura-key text-[10px] font-bold uppercase tracking-widest text-white/75 hover:text-white transition-all outline-none cursor-pointer">
                             Ajustes de ecualizador y volumen
                         </button>
                     )}
                 </div>
 
-                <div className="grid grid-cols-2 divide-x divide-white/10 border-b border-white/10 bg-white/[0.02]">
+                <div className="grid grid-cols-2 divide-x divide-white/[0.07] mx-5 my-4 rounded-xl aura-well">
                     <div className="text-center p-6"><Music size={18} className="mx-auto mb-2 text-brand-primary/80" /><h4 className="text-2xl font-bold tabular-nums text-white">{profile?.stats?.tracks}</h4><p className="text-[9px] font-bold uppercase text-white/40 tracking-widest mt-1">Aportaciones</p></div>
                     <div className="text-center p-6"><ListMusic size={18} className="mx-auto mb-2 text-brand-primary/80" /><h4 className="text-2xl font-bold tabular-nums text-white">{profile?.stats?.playlists}</h4><p className="text-[9px] font-bold uppercase text-white/40 tracking-widest mt-1">Playlists</p></div>
                 </div>
 
-                <div className="flex items-center gap-4 px-6 py-4 border-b border-white/10"><Mail size={16} className="text-white/35" /><p className="text-sm font-medium text-white/70 truncate">{profile?.email}</p></div>
+                <div className="flex items-center gap-4 px-6 py-4 border-t border-b border-white/[0.08]"><Mail size={16} className="text-white/35" /><p className="text-sm font-medium text-white/70 truncate">{profile?.email}</p></div>
 
                 {/* Sección Versión y Actualizaciones */}
                 <div className="px-6 py-4 flex items-center justify-between gap-3">
@@ -137,7 +137,7 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
                             type="button"
                             onClick={onCheckForUpdates}
                             disabled={isCheckingUpdate}
-                            className="px-3.5 py-2 border border-white/15 bg-white/[0.04] hover:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-white/75 hover:text-white transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                            className="px-3.5 py-2 rounded-lg aura-key text-[10px] font-bold uppercase tracking-wider text-white/80 hover:text-white transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                         >
                             {isCheckingUpdate ? (
                                 <>

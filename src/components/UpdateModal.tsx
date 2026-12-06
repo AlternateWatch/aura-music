@@ -94,7 +94,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-md bg-[#0A0A0D] border border-white/12 p-5 sm:p-6 shadow-2xl overflow-hidden"
+            className="relative w-full max-w-md aura-panel rounded-2xl p-5 sm:p-6 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Línea superior de acento */}
@@ -104,7 +104,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             {(!updateInfo.mandatory || isWhatsNew) && (
               <button
                 onClick={handleClose}
-                className="absolute top-4 right-4 w-8 h-8 border border-white/15 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="absolute top-4 right-4 w-8 h-8 rounded-lg aura-key flex items-center justify-center text-white/65 hover:text-white transition-all cursor-pointer"
                 aria-label="Cerrar aviso"
               >
                 <X size={18} />
@@ -113,7 +113,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
             {/* Header con icono decorativo */}
             <div className="flex items-start gap-4 mb-5">
-              <div className="w-11 h-11 aura-dj-btn flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl aura-dj-btn shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_-4px_rgba(242,125,38,0.4)] flex items-center justify-center shrink-0">
                 <Sparkles size={24} className="text-white fill-white" />
               </div>
 
@@ -131,12 +131,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
             {/* Banner de estado o comparativa de versiones */}
             {isWhatsNew ? (
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-brand-primary/10 border border-brand-primary/30 border-l-2 border-l-brand-primary mb-5 text-xs text-brand-primary font-semibold">
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl aura-key-active mb-5 text-xs text-brand-primary font-semibold">
                 <CheckCircle2 size={16} className="shrink-0" />
                 <span>Estás usando la versión v{currentVersion} recién instalada</span>
               </div>
             ) : (
-              <div className="flex items-center gap-2 px-3.5 py-2.5 bg-white/[0.03] border border-white/10 mb-5 text-xs">
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl aura-well mb-5 text-xs">
                 <div className="flex items-center gap-1.5 text-white/50">
                   <span>Instalada:</span>
                   <span className="font-mono font-semibold text-white/80">v{currentVersion}</span>
@@ -144,7 +144,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                 <ArrowRight size={14} className="text-white/30 mx-1" />
                 <div className="flex items-center gap-1.5">
                   <span className="text-brand-primary font-bold">Nueva:</span>
-                  <span className="font-mono font-bold px-2 py-0.5 bg-brand-primary/20 text-brand-primary border border-brand-primary/35">
+                  <span className="font-mono font-bold px-2 py-0.5 rounded-md bg-brand-primary/20 text-brand-primary border border-brand-primary/35">
                     v{updateInfo.latestVersion}
                   </span>
                 </div>
@@ -162,12 +162,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                     : `Novedades del parche (v${updateInfo.latestVersion})`}
                 </p>
                 {!isWhatsNew && diffNotes.isMultiVersion && (
-                  <span className="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 bg-brand-primary/15 text-brand-primary border border-brand-primary/30">
+                  <span className="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md bg-brand-primary/15 text-brand-primary border border-brand-primary/30">
                     Desde v{currentVersion}
                   </span>
                 )}
               </div>
-              <div className="p-3.5 bg-black/50 border border-white/10 text-xs text-white/80 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap font-sans">
+              <div className="p-3.5 rounded-xl aura-well text-xs text-white/80 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap font-sans">
                 {notesToDisplay}
               </div>
             </div>
@@ -177,7 +177,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 bg-emerald-500/10 border border-emerald-500/30 border-l-2 border-l-emerald-400 mb-5 flex items-start gap-3"
+                className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/35 shadow-[inset_0_1px_0_rgba(52,211,153,0.2)] mb-5 flex items-start gap-3"
               >
                 <CheckCircle2 size={18} className="text-emerald-400 shrink-0 mt-0.5" />
                 <div className="text-[11px] text-emerald-200/90 leading-tight">
@@ -194,7 +194,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-full py-3.5 px-6 font-bold text-xs uppercase tracking-wider aura-dj-btn hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-wider aura-dj-btn shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_-6px_rgba(242,125,38,0.45)] hover:brightness-110 active:translate-y-[1px] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Sparkles size={18} />
                 <span>¡Entendido, a escuchar música!</span>
@@ -203,7 +203,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <div className="flex flex-col gap-2.5">
                 <button
                   onClick={handleStartUpdate}
-                  className="w-full py-3.5 px-6 font-bold text-xs uppercase tracking-wider aura-dj-btn hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-wider aura-dj-btn shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_-6px_rgba(242,125,38,0.45)] hover:brightness-110 active:translate-y-[1px] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Download size={18} />
                   <span>{downloadStarted ? "Volver a descargar APK" : "Actualizar ahora"}</span>

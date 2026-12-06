@@ -253,12 +253,12 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 14 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md max-h-[94vh] overflow-y-auto bg-[#0A0A0D] border border-white/12 text-white shadow-2xl scrollbar-hide flex flex-col"
+        className="relative w-full max-w-md max-h-[94vh] overflow-y-auto aura-panel rounded-2xl text-white scrollbar-hide flex flex-col"
       >
         {/* Cabecera */}
-        <div className="sticky top-0 z-20 bg-[#0A0A0D]/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2">
+        <div className="sticky top-0 z-20 aura-panel-header backdrop-blur-xl px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2 rounded-t-2xl">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 bg-brand-primary text-black flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl aura-icon-badge flex items-center justify-center shrink-0">
               <Sparkles size={16} />
             </div>
             <div className="min-w-0">
@@ -276,7 +276,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar Aura Wrapped"
-            className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-lg aura-key flex items-center justify-center text-white/70 hover:text-white transition-all shrink-0 cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -284,7 +284,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
 
         <div className="p-4 sm:p-5 flex flex-col gap-3.5">
         {/* Selector de periodo */}
-        <div className="flex border border-white/15 bg-white/[0.03] divide-x divide-white/10">
+        <div className="flex gap-1 p-1 rounded-xl aura-well">
           {(
             [
               { id: 'wrapped', label: `Wrapped ${season.activeWrappedYear}` },
@@ -296,10 +296,10 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setRange(tab.id)}
-              className={`flex-1 text-[10px] font-black uppercase tracking-wider py-2 transition-colors cursor-pointer ${
+              className={`flex-1 text-[10px] font-black uppercase tracking-wider py-2 rounded-lg transition-all cursor-pointer ${
                 range === tab.id
-                  ? 'bg-brand-primary text-black'
-                  : 'text-white/55 hover:text-white hover:bg-white/5'
+                  ? 'aura-tab-active'
+                  : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               {tab.label}
@@ -309,9 +309,9 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
 
         {/* Aviso si aún no es 2 de diciembre del año en curso */}
         {showLockedBanner && (
-          <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-brand-primary/10 border border-brand-primary/30 border-l-2 border-l-brand-primary text-xs">
+          <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl aura-key-active text-xs">
             <Calendar size={15} className="text-brand-primary shrink-0" />
-            <p className="text-[11px] text-white/80 leading-snug">
+            <p className="text-[11px] text-white/85 leading-snug">
               Tu <strong>Wrapped {season.currentYear}</strong> se desbloquea el{' '}
               <strong>2 de diciembre</strong> (faltan {season.daysUntilUnlock} días). Mostrando el resumen de{' '}
               <strong>{season.activeWrappedYear}</strong>.
@@ -321,14 +321,14 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
 
         {/* Cuerpo */}
         {loading ? (
-          <div className="aspect-[9/16] max-h-[58vh] mx-auto w-full bg-white/[0.03] border border-white/10 flex flex-col items-center justify-center gap-3 text-white/40">
+          <div className="aspect-[9/16] max-h-[58vh] mx-auto w-full rounded-xl aura-well flex flex-col items-center justify-center gap-3 text-white/40">
             <Loader2 size={24} className="animate-spin text-brand-primary" />
             <p className="text-xs font-medium">Preparando tu Aura Wrapped…</p>
           </div>
         ) : error ? (
           <div className="py-16 text-center text-xs text-red-400">{error}</div>
         ) : !hasData ? (
-          <div className="py-16 px-4 text-center space-y-2 border border-white/10 bg-white/[0.02]">
+          <div className="py-16 px-4 text-center space-y-2 rounded-xl aura-well">
             <p className="text-sm font-bold text-white/80">Todavía no hay datos en este periodo</p>
             <p className="text-xs text-white/40">
               Escucha algunas canciones en Aura y aquí aparecerán tus tarjetas 9:16 listas para Instagram Stories.
@@ -336,20 +336,21 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
           </div>
         ) : (
           <>
-            {/* Visor de Story 9:16 con barras de progreso */}
-            <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[320px]">
+            {/* Visor de Story 9:16 en bandeja de exposición hundida */}
+            <div className="rounded-xl aura-well p-3">
+            <div className="relative mx-auto w-full max-w-[290px] sm:max-w-[308px]">
               {/* Barras de progreso estilo Instagram Stories */}
-              <div className="flex gap-1.5 mb-2">
+              <div className="flex gap-1.5 mb-2.5">
                 {availableSlides.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setSlideIdx(idx)}
-                    className="h-1 flex-1 overflow-hidden bg-white/15 cursor-pointer"
+                    className="h-1 flex-1 rounded-full overflow-hidden bg-white/15 cursor-pointer"
                     aria-label={s.label}
                   >
                     <div
-                      className={`h-full transition-all duration-300 ${
+                      className={`h-full rounded-full transition-all duration-300 ${
                         idx === slideIdx
                           ? 'w-full bg-brand-primary'
                           : idx < slideIdx
@@ -362,7 +363,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
               </div>
 
               {/* Marco 9:16 */}
-              <div className="relative aspect-[9/16] w-full overflow-hidden bg-[#08080A] border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+              <div className="relative aspect-[9/16] w-full rounded-lg overflow-hidden bg-[#070709] border border-white/15 shadow-[0_18px_40px_-8px_rgba(0,0,0,0.9),0_0_0_1px_rgba(0,0,0,0.7)]">
                 {currentPreview ? (
                   <img
                     src={currentPreview.dataUrl}
@@ -385,7 +386,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
                     <button
                       type="button"
                       onClick={goPrev}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/70 hover:bg-black border border-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_12px_rgba(0,0,0,0.65)] flex items-center justify-center text-white/85 hover:text-white transition-all cursor-pointer active:scale-95"
                       aria-label="Tarjeta anterior"
                     >
                       <ChevronLeft size={16} />
@@ -393,7 +394,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
                     <button
                       type="button"
                       onClick={goNext}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/70 hover:bg-black border border-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_12px_rgba(0,0,0,0.65)] flex items-center justify-center text-white/85 hover:text-white transition-all cursor-pointer active:scale-95"
                       aria-label="Tarjeta siguiente"
                     >
                       <ChevronRight size={16} />
@@ -403,16 +404,16 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
               </div>
 
               {/* Pestañas rápidas de las 4 tarjetas */}
-              <div className="flex border border-white/15 bg-white/[0.03] divide-x divide-white/10 mt-2.5">
+              <div className="flex gap-1 p-1 rounded-xl bg-black/45 border border-white/[0.06] mt-2.5">
                 {availableSlides.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setSlideIdx(idx)}
-                    className={`flex-1 px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer truncate ${
+                    className={`flex-1 px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer truncate ${
                       idx === slideIdx
-                        ? 'bg-white text-black'
-                        : 'text-white/55 hover:bg-white/10 hover:text-white'
+                        ? 'aura-tab-active-light'
+                        : 'text-white/50 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
                     {s.label}
@@ -420,14 +421,15 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
                 ))}
               </div>
             </div>
+            </div>
 
             {/* Acciones para Instagram Stories y descarga */}
-            <div className="flex flex-col gap-2 pt-1">
+            <div className="flex flex-col gap-2 pt-0.5">
               <button
                 type="button"
                 onClick={handleShareInstagramStory}
                 disabled={sharing || !currentPreview}
-                className="w-full py-3 px-4 bg-gradient-to-r from-[#F27D26] via-[#E1306C] to-[#833AB4] text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#F27D26] via-[#E1306C] to-[#833AB4] text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-8px_rgba(225,48,108,0.55)] hover:brightness-110 active:translate-y-[1px] transition-all disabled:opacity-50 cursor-pointer"
               >
                 {sharing ? <Loader2 size={15} className="animate-spin" /> : <Instagram size={16} />}
                 <span>Subir «{activeSlide.label}» a Instagram Stories</span>
@@ -438,7 +440,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
                   type="button"
                   onClick={handleDownloadCurrent}
                   disabled={!currentPreview}
-                  className="py-2.5 px-3 bg-white/[0.04] hover:bg-white/[0.1] border border-white/15 text-white/85 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl aura-key text-white/85 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer"
                 >
                   <Download size={14} />
                   <span>Guardar esta</span>
@@ -447,7 +449,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
                   type="button"
                   onClick={handleDownloadAll}
                   disabled={downloadingAll}
-                  className="py-2.5 px-3 bg-white/[0.04] hover:bg-white/[0.1] border border-white/15 text-white/85 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl aura-key text-white/85 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer"
                 >
                   {downloadingAll ? <Loader2 size={14} className="animate-spin" /> : <Layers size={14} />}
                   <span>Guardar pack ({availableSlides.length})</span>
@@ -464,7 +466,7 @@ export const WrappedOverlay: React.FC<WrappedOverlayProps> = ({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold"
+              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 shadow-[inset_0_1px_0_rgba(52,211,153,0.3)] text-emerald-300 text-[11px] font-semibold"
             >
               <Check size={13} />
               <span>{toast}</span>

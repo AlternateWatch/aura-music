@@ -261,12 +261,12 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-[#0A0A0D] border border-white/12 w-full max-w-5xl h-full md:h-[85vh] shadow-2xl flex flex-col overflow-hidden"
+        className="aura-panel md:rounded-2xl w-full max-w-5xl h-full md:h-[85vh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="h-20 border-b border-white/10 flex items-center justify-between px-6 md:px-8 shrink-0 bg-[#0A0A0D]">
+        <div className="h-20 aura-panel-header flex items-center justify-between px-6 md:px-8 shrink-0">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-brand-primary text-black flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl aura-icon-badge flex items-center justify-center shrink-0">
               <Users size={20} />
             </div>
             <div>
@@ -276,16 +276,17 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
               </p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Cerrar Social Hub" className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer">
+          <button onClick={onClose} aria-label="Cerrar Social Hub" className="w-9 h-9 rounded-lg aura-key flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer">
             <X size={18} />
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex border-b border-white/10 divide-x divide-white/10 bg-white/[0.02]">
+        <div className="px-6 md:px-8 py-3 border-b border-white/[0.07] bg-black/20">
+        <div className="flex gap-1 p-1 rounded-xl aura-well">
           <button
             onClick={() => setActiveTab('activity')}
-            className={`relative flex-1 py-3.5 font-black uppercase text-xs tracking-widest transition-colors cursor-pointer ${activeTab === 'activity' ? 'bg-brand-primary text-black' : 'text-white/50 hover:text-white hover:bg-white/5'}`}
+            className={`relative flex-1 py-2.5 rounded-lg font-black uppercase text-xs tracking-widest transition-all cursor-pointer ${activeTab === 'activity' ? 'aura-tab-active' : 'text-white/50 hover:text-white hover:bg-white/[0.04]'}`}
           >
             <div className="flex items-center justify-center gap-2">
               <Activity size={14} /> Actividad en vivo
@@ -298,7 +299,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
           </button>
           <button
             onClick={() => setActiveTab('friends')}
-            className={`relative flex-1 py-3.5 font-black uppercase text-xs tracking-widest transition-colors cursor-pointer ${activeTab === 'friends' ? 'bg-brand-primary text-black' : 'text-white/50 hover:text-white hover:bg-white/5'}`}
+            className={`relative flex-1 py-2.5 rounded-lg font-black uppercase text-xs tracking-widest transition-all cursor-pointer ${activeTab === 'friends' ? 'aura-tab-active' : 'text-white/50 hover:text-white hover:bg-white/[0.04]'}`}
           >
             <div className="flex items-center justify-center gap-2">
               <Users size={14} /> Mis amigos
@@ -309,6 +310,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
               )}
             </div>
           </button>
+        </div>
         </div>
 
         {/* Content Area */}
@@ -326,7 +328,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className="flex items-center gap-4 p-4 bg-white/[0.025] border border-white/10 hover:border-brand-primary/50 hover:bg-white/[0.05] transition-colors group"
+                  className="flex items-center gap-4 p-4 rounded-xl aura-key aura-key-hover hover:!border-brand-primary/45 transition-all group"
                 >
                   <div className="relative">
                     <Avatar u={{ username: act.username, profile_pic_path: act.profile_pic_path }} size={50} />
@@ -343,7 +345,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                   </div>
                   <button
                     onClick={() => openChat({ id: act.userId, username: act.username, profile_pic_path: act.profile_pic_path })}
-                    className="w-9 h-9 border border-brand-primary/35 bg-brand-primary/10 text-brand-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-brand-primary hover:text-black cursor-pointer"
+                    className="w-9 h-9 rounded-lg aura-key-active text-brand-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:brightness-110 cursor-pointer"
                   >
                     <MessageSquare size={18} />
                   </button>
@@ -371,7 +373,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                           initial={{ opacity: 0, scale: 0.97 }}
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.95 }}
-                          className="flex items-center justify-between p-4 bg-brand-primary/[0.06] border border-brand-primary/30"
+                          className="flex items-center justify-between p-4 rounded-xl aura-key-active"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <Avatar u={r} size={40} />
@@ -410,7 +412,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                     placeholder="Busca a alguien por su nombre de usuario..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/15 p-3.5 pl-12 pr-12 text-white outline-none focus:border-brand-primary focus:bg-white/[0.06] transition-colors"
+                    className="w-full rounded-xl aura-well p-3.5 pl-12 pr-12 text-white outline-none focus:border-brand-primary transition-all"
                   />
                   {searchQuery && (
                     <button onClick={() => setSearchQuery('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white transition-colors">
@@ -432,7 +434,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                       const requestSent = u.outgoingStatus === 'pending';
                       const requestReceived = u.incomingStatus === 'pending' && !requestSent;
                       return (
-                        <div key={u.id} className="flex items-center justify-between p-4 bg-white/[0.025] border border-white/10 hover:bg-white/[0.05] hover:border-white/20 transition-colors">
+                        <div key={u.id} className="flex items-center justify-between p-4 rounded-xl aura-key aura-key-hover transition-all">
                           <div className="flex items-center gap-3 min-w-0">
                             <Avatar u={u} size={40} />
                             <div className="min-w-0">
@@ -475,7 +477,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                             <button
                               onClick={() => sendFriendRequest(u.id)}
                               disabled={sendingTo === u.id}
-                              className="flex items-center gap-1.5 px-3 py-2 bg-brand-primary text-black text-[10px] font-black uppercase tracking-widest disabled:opacity-40 hover:brightness-110 transition-all shrink-0 cursor-pointer"
+                              className="flex items-center gap-1.5 px-3 py-2 rounded-lg aura-tab-active text-[10px] font-black uppercase tracking-widest disabled:opacity-40 hover:brightness-110 transition-all shrink-0 cursor-pointer"
                             >
                               <UserPlus size={14} /> {sendingTo === u.id ? 'Enviando...' : 'Añadir'}
                             </button>
@@ -489,7 +491,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                       </div>
                     )
                   ) : filteredFriends.length > 0 ? filteredFriends.map(f => (
-                    <div key={f.id} className="flex items-center justify-between p-4 bg-white/[0.025] border border-white/10 hover:bg-white/[0.05] hover:border-white/20 transition-colors">
+                    <div key={f.id} className="flex items-center justify-between p-4 rounded-xl aura-key aura-key-hover transition-all">
                       <div className="flex items-center gap-3 min-w-0">
                         <Avatar u={f} size={40} />
                         <div className="min-w-0">
@@ -517,7 +519,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                               {invitedIds.has(f.id) ? <Check size={16} /> : <MailPlus size={16} />}
                             </button>
                           )}
-                          <button onClick={() => openChat(f)} className="p-2 border border-brand-primary/35 bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-black transition-colors cursor-pointer">
+                          <button onClick={() => openChat(f)} className="p-2 rounded-lg aura-key text-brand-primary hover:!border-brand-primary/50 transition-all cursor-pointer">
                             <ArrowRight size={16} />
                           </button>
                         </div>
@@ -565,7 +567,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                   const mine = String(m.sender_id) === String(user?.userId);
                   return (
                     <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-                      <div className={`px-4 py-2.5 text-sm max-w-[75%] ${mine ? 'bg-brand-primary text-black' : 'bg-white/[0.05] border border-white/10 text-white/85'}`}>
+                      <div className={`px-4 py-2.5 rounded-xl text-sm max-w-[75%] ${mine ? 'aura-tab-active rounded-tr-xs' : 'aura-key text-white/90 rounded-tl-xs'}`}>
                         {m.message}
                       </div>
                       <span className="text-[9px] text-white/20 mt-1 uppercase font-bold">
@@ -584,9 +586,9 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                     onChange={e => setChatInput(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && sendChatMessage()}
                     placeholder="Escribe un mensaje..."
-                    className="w-full bg-white/[0.03] border border-white/15 p-3.5 pr-14 text-white outline-none focus:border-brand-primary transition-colors"
+                    className="w-full rounded-xl aura-well p-3.5 pr-14 text-white outline-none focus:border-brand-primary transition-all"
                   />
-                  <button onClick={sendChatMessage} className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 bg-brand-primary text-black hover:brightness-110 transition-all cursor-pointer">
+                  <button onClick={sendChatMessage} className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 rounded-lg aura-tab-active hover:brightness-110 transition-all cursor-pointer">
                     <Send size={16} />
                   </button>
                 </div>

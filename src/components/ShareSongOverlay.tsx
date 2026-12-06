@@ -216,10 +216,10 @@ export const ShareSongOverlay: React.FC = () => {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: '100%', opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="relative z-[751] w-full max-w-lg mx-auto bg-[#0A0A0D] border-t border-x border-white/15 shadow-2xl flex flex-col overflow-hidden pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+              className="relative z-[751] w-full max-w-lg mx-auto aura-panel rounded-t-2xl !border-b-0 flex flex-col overflow-hidden pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="w-10 h-0.5 bg-white/25 mx-auto my-3 shrink-0" />
+              <div className="w-10 h-1 rounded-full bg-white/20 mx-auto my-3 shrink-0" />
 
               {viewMode === 'main' ? (
                 <>
@@ -234,7 +234,7 @@ export const ShareSongOverlay: React.FC = () => {
                             e.currentTarget.src = DEFAULT_COVER;
                           }
                         }}
-                        className="w-14 h-14 object-cover bg-white/5 border border-white/15 shrink-0"
+                        className="w-14 h-14 rounded-xl object-cover bg-white/5 ring-1 ring-white/15 shadow-lg shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-[10px] font-black uppercase tracking-widest text-brand-primary mb-0.5 flex items-center gap-1">
@@ -247,7 +247,7 @@ export const ShareSongOverlay: React.FC = () => {
                     <button
                       type="button"
                       onClick={closeShareSongModal}
-                      className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-lg aura-key flex items-center justify-center text-white/65 hover:text-white transition-all cursor-pointer"
                     >
                       <X size={18} />
                     </button>
@@ -258,7 +258,7 @@ export const ShareSongOverlay: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleShareWhatsApp}
-                      className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2be06e] to-[#20bd5a] text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(37,211,102,0.45)] hover:brightness-105 active:translate-y-[1px] transition-all cursor-pointer"
                     >
                       <MessageCircle size={18} fill="black" />
                       <span>Compartir por WhatsApp</span>
@@ -269,9 +269,9 @@ export const ShareSongOverlay: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleOpenInstagramMenu}
-                        className="flex flex-col items-center gap-2 p-3 bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-colors cursor-pointer"
+                        className="flex flex-col items-center gap-2 p-3 rounded-xl aura-key transition-all cursor-pointer"
                       >
-                        <div className="w-11 h-11 bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center text-white">
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_14px_-4px_rgba(220,39,67,0.45)] flex items-center justify-center text-white">
                           <Camera size={20} />
                         </div>
                         <span className="text-[10px] font-bold text-white/80">Instagram</span>
@@ -280,9 +280,9 @@ export const ShareSongOverlay: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleShareTelegram}
-                        className="flex flex-col items-center gap-2 p-3 bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-colors cursor-pointer"
+                        className="flex flex-col items-center gap-2 p-3 rounded-xl aura-key transition-all cursor-pointer"
                       >
-                        <div className="w-11 h-11 bg-[#229ED9] flex items-center justify-center text-white">
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-b from-[#29aae8] to-[#1e8ec4] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_14px_-4px_rgba(34,158,217,0.45)] flex items-center justify-center text-white">
                           <Send size={19} />
                         </div>
                         <span className="text-[10px] font-bold text-white/80">Telegram</span>
@@ -291,9 +291,9 @@ export const ShareSongOverlay: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleShareTwitter}
-                        className="flex flex-col items-center gap-2 p-3 bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-colors cursor-pointer"
+                        className="flex flex-col items-center gap-2 p-3 rounded-xl aura-key transition-all cursor-pointer"
                       >
-                        <div className="w-11 h-11 bg-black border border-white/20 flex items-center justify-center text-white font-black text-base">
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-b from-neutral-800 to-black border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-center text-white font-black text-base">
                           𝕏
                         </div>
                         <span className="text-[10px] font-bold text-white/80">X / Post</span>
@@ -302,9 +302,9 @@ export const ShareSongOverlay: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleShareNativeMore}
-                        className="flex flex-col items-center gap-2 p-3 bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-colors cursor-pointer"
+                        className="flex flex-col items-center gap-2 p-3 rounded-xl aura-key transition-all cursor-pointer"
                       >
-                        <div className="w-11 h-11 bg-white/10 border border-white/15 flex items-center justify-center text-white">
+                        <div className="w-11 h-11 rounded-xl aura-well flex items-center justify-center text-white">
                           <ExternalLink size={19} />
                         </div>
                         <span className="text-[10px] font-bold text-white/80">Más apps</span>
@@ -315,7 +315,7 @@ export const ShareSongOverlay: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="w-full py-3 px-4 bg-white/[0.03] hover:bg-white/[0.08] border border-white/15 text-white/80 hover:text-white font-bold text-xs flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                      className="w-full py-3 px-4 rounded-xl aura-well hover:border-white/20 text-white/80 hover:text-white font-bold text-xs flex items-center justify-between gap-3 transition-all cursor-pointer"
                     >
                       <span className="truncate text-[11px] font-mono text-white/50">
                         {getSongShareUrl(song)}
@@ -344,7 +344,7 @@ export const ShareSongOverlay: React.FC = () => {
                     <button
                       type="button"
                       onClick={closeShareSongModal}
-                      className="w-8 h-8 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                      className="w-8 h-8 rounded-lg aura-key flex items-center justify-center text-white/65 hover:text-white cursor-pointer"
                     >
                       <X size={15} />
                     </button>
@@ -409,7 +409,7 @@ export const ShareSongOverlay: React.FC = () => {
                         type="button"
                         disabled={isGeneratingStory}
                         onClick={handleInstagramStory}
-                        className="w-full py-3.5 px-4 bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 hover:brightness-110 transition-all cursor-pointer disabled:opacity-60"
+                        className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-8px_rgba(220,39,67,0.5)] hover:brightness-110 active:translate-y-[1px] transition-all cursor-pointer disabled:opacity-60"
                       >
                         {isGeneratingStory ? (
                           <>
@@ -427,7 +427,7 @@ export const ShareSongOverlay: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleInstagramDM}
-                        className="w-full py-3.5 px-4 bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-white font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+                        className="w-full py-3.5 px-4 rounded-xl aura-key text-white font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 transition-all cursor-pointer"
                       >
                         <Send size={15} />
                         <span>Enviar por Direct Message</span>

@@ -170,7 +170,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-      className="fixed top-0 right-0 bottom-0 w-full max-w-md z-[500] bg-[#0A0A0D]/95 backdrop-blur-2xl border-l border-white/12 flex flex-col shadow-2xl select-none"
+      className="fixed top-0 right-0 bottom-0 w-full max-w-md z-[500] aura-panel !border-y-0 !border-r-0 flex flex-col select-none"
     >
       {/* Header */}
       <div className="h-24 flex items-center justify-between px-8 border-b border-white/5">
@@ -183,7 +183,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({
 
         <button
           onClick={onClose}
-          className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer outline-none"
+          className="w-9 h-9 rounded-lg aura-key flex items-center justify-center text-white/65 hover:text-white transition-all cursor-pointer outline-none"
         >
           <X size={24} />
         </button>
@@ -198,8 +198,8 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({
           </p>
 
           {currentSong && (
-            <div className="flex items-center gap-4 p-3 bg-white/[0.03] border border-brand-primary/35 border-l-2 border-l-brand-primary">
-              <div className="w-12 h-12 overflow-hidden shrink-0 border border-white/10">
+            <div className="flex items-center gap-4 p-3 rounded-xl aura-key-active">
+              <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 ring-1 ring-white/15 shadow-md">
                 <img
                   src={getThumbnailUrl(currentSong.coverUrl, 150) || DEFAULT_COVER}
                   onError={(e) => {

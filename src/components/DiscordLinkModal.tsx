@@ -99,11 +99,11 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="bg-[#0A0A0D] border border-white/12 border-t-2 border-t-[#5865F2] p-6 sm:p-7 w-full max-w-md relative text-white shadow-2xl"
+        className="aura-panel rounded-2xl !border-t-[#5865F2]/70 p-6 sm:p-7 w-full max-w-md relative text-white overflow-hidden"
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 border border-white/15 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 w-8 h-8 rounded-lg aura-key flex items-center justify-center text-white/65 hover:text-white transition-all cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -115,7 +115,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
           </div>
         ) : success ? (
           <div className="flex flex-col items-center text-center py-4">
-            <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/35 flex items-center justify-center text-emerald-400 mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 shadow-[inset_0_1px_0_rgba(52,211,153,0.3)] flex items-center justify-center text-emerald-400 mb-4">
               <CheckCircle2 size={36} />
             </div>
             <h3 className="text-lg font-black uppercase tracking-tight mb-2">¡Cuentas vinculadas!</h3>
@@ -124,28 +124,28 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
             </p>
             <button
               onClick={onClose}
-              className="w-full py-3 bg-emerald-500 text-black font-black uppercase tracking-wider text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
+              className="w-full py-3 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-500 text-black shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] font-black uppercase tracking-wider text-xs hover:brightness-105 active:translate-y-[1px] transition-all cursor-pointer"
             >
               Entendido
             </button>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center text-center py-4">
-            <div className="w-14 h-14 bg-red-500/10 border border-red-500/35 flex items-center justify-center text-red-400 mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/35 shadow-[inset_0_1px_0_rgba(248,113,113,0.25)] flex items-center justify-center text-red-400 mb-4">
               <AlertTriangle size={32} />
             </div>
             <h3 className="text-base font-black uppercase tracking-tight mb-2">No se pudo vincular</h3>
             <p className="text-xs text-white/60 mb-6 leading-relaxed">{error}</p>
             <button
               onClick={onClose}
-              className="w-full py-3 border border-white/15 bg-white/10 hover:bg-white/20 text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
+              className="w-full py-3 rounded-xl aura-key text-white font-bold uppercase tracking-wider text-xs transition-all cursor-pointer"
             >
               Cerrar
             </button>
           </div>
         ) : (
           <div className="flex flex-col items-center text-center">
-            <div className="w-14 h-14 bg-[#5865F2]/15 border border-[#5865F2]/40 flex items-center justify-center text-[#5865F2] mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#5865F2]/20 border border-[#5865F2]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] flex items-center justify-center text-[#5865F2] mb-4">
               <Link2 size={32} />
             </div>
 
@@ -156,7 +156,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
               Conecta tu Discord para registrar las escuchas del bot en tu perfil.
             </p>
 
-            <div className="w-full bg-white/[0.03] border border-white/10 p-4 mb-6 flex items-center justify-between gap-3">
+            <div className="w-full rounded-xl aura-well p-4 mb-6 flex items-center justify-between gap-3">
               <div className="flex-1 text-left">
                 <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest block">Discord</span>
                 <span className="text-sm font-black text-[#5865F2] truncate block">@{discordUsername}</span>
@@ -174,7 +174,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
               <button
                 onClick={handleConfirm}
                 disabled={confirming}
-                className="w-full py-3.5 bg-[#5865F2] hover:bg-[#4752c4] text-white font-black uppercase tracking-wider text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-b from-[#6975f5] to-[#4b57d6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_-6px_rgba(88,101,242,0.5)] font-black uppercase tracking-wider text-xs hover:brightness-105 active:translate-y-[1px] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {confirming ? (
                   <>
@@ -189,7 +189,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
               <button
                 onClick={onClose}
                 disabled={confirming}
-                className="w-full py-3 border border-white/15 bg-white/[0.03] hover:bg-white/10 text-white/60 hover:text-white font-bold uppercase tracking-wider text-[11px] transition-colors cursor-pointer"
+                className="w-full py-3 rounded-xl aura-key text-white/65 hover:text-white font-bold uppercase tracking-wider text-[11px] transition-all cursor-pointer"
               >
                 Cancelar
               </button>

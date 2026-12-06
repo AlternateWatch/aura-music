@@ -206,7 +206,7 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
       </div>
 
       <div className={`mt-5 transition-opacity ${n.enabled ? "" : "opacity-40 pointer-events-none"}`}>
-        <div className="grid grid-cols-3 border border-white/15 bg-white/[0.025] divide-x divide-white/10">
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl aura-well">
           {NORMALIZER_TARGETS.map((t) => {
             const active = n.targetLufs === t.lufs;
             return (
@@ -214,8 +214,8 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
                 key={t.lufs}
                 onClick={() => set({ targetLufs: t.lufs })}
                 title={t.hint}
-                className={`py-2.5 text-[10px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer ${
-                  active ? "bg-brand-primary text-black" : "text-white/50 hover:text-white hover:bg-white/5"
+                className={`py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all outline-none cursor-pointer ${
+                  active ? "aura-tab-active" : "text-white/50 hover:text-white hover:bg-white/[0.04]"
                 }`}
               >
                 {t.label}
@@ -229,9 +229,9 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
 
         {/* Medidor en vivo */}
         <div className="mt-5">
-          <div className="relative h-2 bg-white/10 overflow-hidden">
+          <div className="relative h-2.5 rounded-full aura-well overflow-hidden p-[1px]">
             <div
-              className="absolute inset-y-0 left-0 bg-white/70 transition-[width] duration-200"
+              className="absolute inset-y-[1px] left-[1px] rounded-full bg-gradient-to-r from-white/55 to-white/90 transition-[width] duration-200"
               style={{ width: `${showLive && status.momentaryLufs !== null ? meterPct(status.momentaryLufs) : 0}%` }}
             />
           </div>
@@ -249,7 +249,7 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
           </div>
         </div>
 
-        <div className="grid grid-cols-3 mt-4 border border-white/10 divide-x divide-white/10 bg-white/[0.025]">
+        <div className="grid grid-cols-3 mt-4 rounded-xl aura-well divide-x divide-white/[0.07]">
           <Stat label="Sonoridad" value={showLive && status.lufs !== null ? `${status.lufs.toFixed(1)} LUFS` : "—"} />
           <Stat label="Ajuste" value={showLive && status.source !== "waiting" ? `${fmtDb(status.gainDb)} dB` : "—"} />
           <Stat
@@ -319,21 +319,21 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0A0A0D] border border-white/12 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl relative scrollbar-hide"
+        className="aura-panel rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto relative scrollbar-hide"
       >
-        <div className="sticky top-0 z-20 bg-[#0A0A0D]/95 backdrop-blur-md border-b border-white/10 px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div className="sticky top-0 z-20 aura-panel-header backdrop-blur-xl px-5 sm:px-6 py-4 flex items-center justify-between gap-3 rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-brand-primary text-black flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl aura-icon-badge flex items-center justify-center shrink-0">
               <SlidersHorizontal size={18} />
             </div>
             <h2 className="text-2xl md:text-3xl font-bold uppercase tracking-tighter text-white font-serif italic leading-none">Audio</h2>
           </div>
-          <button onClick={onClose} aria-label="Cerrar" className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors outline-none cursor-pointer">
+          <button onClick={onClose} aria-label="Cerrar" className="w-9 h-9 rounded-lg aura-key flex items-center justify-center text-white/70 hover:text-white transition-all outline-none cursor-pointer">
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex flex-col divide-y divide-white/10">
+        <div className="flex flex-col aura-groove">
           <NormalizerSection
             settings={settings}
             onChange={onChange}
@@ -452,7 +452,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 text-[9px] font-mono font-bold uppercase bg-brand-primary/15 text-brand-primary border border-brand-primary/35 shrink-0">
+              <span className="px-2.5 py-1 rounded-md text-[9px] font-mono font-bold uppercase bg-brand-primary/15 text-brand-primary border border-brand-primary/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] shrink-0">
                 {settings.streamingQuality === "low"
                   ? "128 kbps · Ahorro"
                   : settings.streamingQuality === "high"
@@ -503,16 +503,16 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                         streamingQuality: opt.id,
                       });
                     }}
-                    className={`p-3.5 border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    className={`p-3.5 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
                       active
-                        ? "bg-brand-primary/12 border-brand-primary border-l-2 text-white"
-                        : "bg-white/[0.025] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.05] hover:border-white/20"
+                        ? "aura-key-active text-white"
+                        : "aura-key text-white/65 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-white">{opt.title}</span>
                       <span
-                        className={`text-[9px] font-mono font-bold px-1.5 py-0.5 shrink-0 ${
+                        className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-md shrink-0 ${
                           active ? "bg-brand-primary text-black font-black" : "bg-white/10 text-white/60"
                         }`}
                       >
@@ -553,7 +553,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                       }
                     });
                   }}
-                  className="px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-brand-primary bg-brand-primary/10 border border-brand-primary/30 hover:bg-brand-primary/20 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider text-brand-primary aura-key-active hover:brightness-110 transition-all cursor-pointer"
                 >
                   Restablecer (1.0x)
                 </button>
@@ -580,15 +580,15 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                         }
                       });
                     }}
-                    className={`p-3 border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    className={`p-3 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
                       isActive
-                        ? "bg-brand-primary/12 border-brand-primary text-white"
-                        : "bg-white/[0.025] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.05] hover:border-white/20"
+                        ? "aura-key-active text-white"
+                        : "aura-key text-white/65 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-base">{preset.icon}</span>
-                      <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 ${isActive ? 'bg-brand-primary text-black font-black' : 'bg-white/10 text-white/60'}`}>
+                      <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${isActive ? 'bg-brand-primary text-black font-black' : 'bg-white/10 text-white/60'}`}>
                         {preset.rate.toFixed(2)}x
                       </span>
                     </div>
@@ -730,25 +730,25 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                 <button
                   key={p.id}
                   onClick={() => selectPreset(p.id)}
-                  className={`px-3 py-1.5 border text-[10px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all outline-none cursor-pointer ${
                     eq.preset === p.id && eq.enabled
-                      ? "bg-brand-primary border-brand-primary text-black"
+                      ? "aura-tab-active"
                       : eq.preset === p.id
-                      ? "bg-white/15 border-white/30 text-white"
-                      : "bg-white/[0.025] border-white/10 text-white/50 hover:text-white hover:border-white/25"
+                      ? "bg-white/15 border border-white/25 text-white"
+                      : "aura-key text-white/55 hover:text-white"
                   }`}
                 >
                   {p.label}
                 </button>
               ))}
               {eq.preset === CUSTOM_PRESET_ID && (
-                <span className="px-3 py-1.5 border border-white/30 text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white">
+                <span className="px-3 py-1.5 rounded-lg border border-white/25 text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white">
                   Personalizado
                 </span>
               )}
             </div>
 
-            <div className={`mt-6 transition-opacity ${eq.enabled ? "" : "opacity-50"}`}>
+            <div className={`mt-6 p-4 rounded-xl aura-well transition-opacity ${eq.enabled ? "" : "opacity-50"}`}>
               <EqCurve bands={eq.bands} active={eq.enabled} />
               <div className="flex gap-1 mt-3">
                 {eq.bands.map((v, i) => (
