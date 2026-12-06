@@ -191,7 +191,7 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
   const showLive = n.enabled && status.graphReady;
 
   return (
-    <section className="p-6 bg-white/[0.02] border border-white/5 rounded-[24px]">
+    <section className="p-5 sm:p-6 bg-transparent">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Activity className="text-brand-primary" size={18} />
@@ -206,7 +206,7 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
       </div>
 
       <div className={`mt-5 transition-opacity ${n.enabled ? "" : "opacity-40 pointer-events-none"}`}>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 border border-white/15 bg-white/[0.025] divide-x divide-white/10">
           {NORMALIZER_TARGETS.map((t) => {
             const active = n.targetLufs === t.lufs;
             return (
@@ -214,8 +214,8 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
                 key={t.lufs}
                 onClick={() => set({ targetLufs: t.lufs })}
                 title={t.hint}
-                className={`py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all outline-none ${
-                  active ? "bg-brand-primary text-black" : "bg-white/5 text-white/40 hover:text-white"
+                className={`py-2.5 text-[10px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer ${
+                  active ? "bg-brand-primary text-black" : "text-white/50 hover:text-white hover:bg-white/5"
                 }`}
               >
                 {t.label}
@@ -229,9 +229,9 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
 
         {/* Medidor en vivo */}
         <div className="mt-5">
-          <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+          <div className="relative h-2 bg-white/10 overflow-hidden">
             <div
-              className="absolute inset-y-0 left-0 bg-white/60 rounded-full transition-[width] duration-200"
+              className="absolute inset-y-0 left-0 bg-white/70 transition-[width] duration-200"
               style={{ width: `${showLive && status.momentaryLufs !== null ? meterPct(status.momentaryLufs) : 0}%` }}
             />
           </div>
@@ -249,7 +249,7 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 mt-4">
+        <div className="grid grid-cols-3 mt-4 border border-white/10 divide-x divide-white/10 bg-white/[0.025]">
           <Stat label="Sonoridad" value={showLive && status.lufs !== null ? `${status.lufs.toFixed(1)} LUFS` : "—"} />
           <Stat label="Ajuste" value={showLive && status.source !== "waiting" ? `${fmtDb(status.gainDb)} dB` : "—"} />
           <Stat
@@ -274,7 +274,7 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
 };
 
 const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="text-center p-3 bg-white/[0.03] rounded-2xl border border-white/5">
+  <div className="text-center p-3">
     <p className="text-sm font-bold font-mono text-white tabular-nums">{value}</p>
     <p className="text-[8px] font-bold uppercase text-white/30 tracking-widest mt-1">{label}</p>
   </div>
@@ -311,7 +311,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80 backdrop-blur-xl px-4 font-sans"
+      className="fixed inset-0 z-[250] flex items-center justify-center bg-black/85 backdrop-blur-md p-2.5 sm:p-6 font-sans"
       onClick={onClose}
     >
       <motion.div
@@ -319,18 +319,21 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#121212] border border-white/10 rounded-[40px] p-6 md:p-10 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl relative"
+        className="bg-[#0A0A0D] border border-white/12 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl relative scrollbar-hide"
       >
-        <button onClick={onClose} aria-label="Cerrar" className="absolute top-6 right-6 md:top-8 md:right-8 text-white/20 hover:text-white transition-colors outline-none">
-          <X size={24} />
-        </button>
-
-        <div className="flex items-center gap-3 mb-8">
-          <SlidersHorizontal className="text-brand-primary" size={22} />
-          <h2 className="text-2xl md:text-3xl font-bold uppercase tracking-tighter text-white font-serif italic">Audio</h2>
+        <div className="sticky top-0 z-20 bg-[#0A0A0D]/95 backdrop-blur-md border-b border-white/10 px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-brand-primary text-black flex items-center justify-center shrink-0">
+              <SlidersHorizontal size={18} />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold uppercase tracking-tighter text-white font-serif italic leading-none">Audio</h2>
+          </div>
+          <button onClick={onClose} aria-label="Cerrar" className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors outline-none cursor-pointer">
+            <X size={18} />
+          </button>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col divide-y divide-white/10">
           <NormalizerSection
             settings={settings}
             onChange={onChange}
@@ -340,7 +343,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
           />
 
           {/* AJUSTES DE REPRODUCCIÓN */}
-          <section className="p-6 bg-white/[0.02] border border-white/5 rounded-[24px]">
+          <section className="p-5 sm:p-6 bg-transparent">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-4">
@@ -438,7 +441,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
 
 
           {/* CALIDAD DE STREAMING Y MODO AHORRO DE DATOS */}
-          <section className="p-6 bg-white/[0.02] border border-white/5 rounded-[24px]">
+          <section className="p-5 sm:p-6 bg-transparent">
             <div className="flex items-center justify-between gap-4 mb-4">
               <div className="flex items-center gap-3">
                 <Wifi className="text-brand-primary" size={18} />
@@ -449,7 +452,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[9px] font-mono font-bold uppercase bg-brand-primary/15 text-brand-primary border border-brand-primary/25">
+              <span className="px-2.5 py-1 text-[9px] font-mono font-bold uppercase bg-brand-primary/15 text-brand-primary border border-brand-primary/35 shrink-0">
                 {settings.streamingQuality === "low"
                   ? "128 kbps · Ahorro"
                   : settings.streamingQuality === "high"
@@ -500,16 +503,16 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                         streamingQuality: opt.id,
                       });
                     }}
-                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    className={`p-3.5 border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
                       active
-                        ? "bg-brand-primary/15 border-brand-primary text-white shadow-lg shadow-brand-primary/10"
-                        : "bg-white/[0.03] border-white/5 text-white/60 hover:text-white hover:bg-white/5"
+                        ? "bg-brand-primary/12 border-brand-primary border-l-2 text-white"
+                        : "bg-white/[0.025] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.05] hover:border-white/20"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-white">{opt.title}</span>
                       <span
-                        className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                        className={`text-[9px] font-mono font-bold px-1.5 py-0.5 shrink-0 ${
                           active ? "bg-brand-primary text-black font-black" : "bg-white/10 text-white/60"
                         }`}
                       >
@@ -524,7 +527,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
           </section>
 
           {/* MODO Y VELOCIDAD DE REPRODUCCIÓN (NIGHTCORE / SLOWED & REVERB) */}
-          <section className="p-6 bg-white/[0.02] border border-white/5 rounded-[24px]">
+          <section className="p-5 sm:p-6 bg-transparent">
             <div className="flex items-center justify-between gap-4 mb-4">
               <div className="flex items-center gap-3">
                 <Gauge className="text-brand-primary" size={18} />
@@ -550,7 +553,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                       }
                     });
                   }}
-                  className="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider text-brand-primary bg-brand-primary/10 border border-brand-primary/20 hover:bg-brand-primary/20 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-brand-primary bg-brand-primary/10 border border-brand-primary/30 hover:bg-brand-primary/20 transition-colors cursor-pointer"
                 >
                   Restablecer (1.0x)
                 </button>
@@ -577,15 +580,15 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                         }
                       });
                     }}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    className={`p-3 border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
                       isActive
-                        ? "bg-brand-primary/15 border-brand-primary text-white shadow-lg shadow-brand-primary/10"
-                        : "bg-white/[0.03] border-white/5 text-white/60 hover:text-white hover:bg-white/5"
+                        ? "bg-brand-primary/12 border-brand-primary text-white"
+                        : "bg-white/[0.025] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.05] hover:border-white/20"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-base">{preset.icon}</span>
-                      <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${isActive ? 'bg-brand-primary text-black font-black' : 'bg-white/10 text-white/60'}`}>
+                      <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 ${isActive ? 'bg-brand-primary text-black font-black' : 'bg-white/10 text-white/60'}`}>
                         {preset.rate.toFixed(2)}x
                       </span>
                     </div>
@@ -710,7 +713,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
 
           {/* ECUALIZADOR */}
 
-          <section className="p-6 bg-white/[0.02] border border-white/5 rounded-[24px]">
+          <section className="p-5 sm:p-6 bg-transparent">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <SlidersHorizontal className="text-brand-primary" size={18} />
@@ -722,24 +725,24 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
               <Toggle on={eq.enabled} onClick={() => setEq({ enabled: !eq.enabled })} label="Ecualizador" />
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-1.5">
               {EQ_PRESETS.map((p) => (
                 <button
                   key={p.id}
                   onClick={() => selectPreset(p.id)}
-                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all outline-none ${
+                  className={`px-3 py-1.5 border text-[10px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer ${
                     eq.preset === p.id && eq.enabled
-                      ? "bg-brand-primary text-black"
+                      ? "bg-brand-primary border-brand-primary text-black"
                       : eq.preset === p.id
-                      ? "bg-white/15 text-white"
-                      : "bg-white/5 text-white/40 hover:text-white"
+                      ? "bg-white/15 border-white/30 text-white"
+                      : "bg-white/[0.025] border-white/10 text-white/50 hover:text-white hover:border-white/25"
                   }`}
                 >
                   {p.label}
                 </button>
               ))}
               {eq.preset === CUSTOM_PRESET_ID && (
-                <span className="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white">
+                <span className="px-3 py-1.5 border border-white/30 text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white">
                   Personalizado
                 </span>
               )}

@@ -138,12 +138,12 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }} 
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ type: "spring", damping: 26, stiffness: 220 }}
-        className="bg-[#121214] border border-white/10 rounded-[32px] sm:rounded-[40px] p-5 sm:p-8 w-full max-w-3xl shadow-2xl relative flex flex-col max-h-[90vh] overflow-hidden my-auto"
+        className="bg-[#0A0A0D] border border-white/12 p-5 sm:p-7 w-full max-w-3xl shadow-2xl relative flex flex-col max-h-[90vh] overflow-hidden my-auto"
       >
         {/* BOTÓN CERRAR */}
         <button 
           onClick={() => { hapticImpact('light'); onClose(); }} 
-          className="absolute top-6 right-6 p-2 rounded-full text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer outline-none z-20"
+          className="absolute top-5 right-5 w-9 h-9 border border-white/15 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer outline-none z-20"
           title="Cerrar"
         >
           <X size={22} />
@@ -151,7 +151,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
 
         {/* CABECERA */}
         <div className="flex items-center gap-4 mb-6 shrink-0 pr-12">
-          <div className="p-3 aura-dj-badge border rounded-2xl shrink-0">
+          <div className="w-11 h-11 bg-brand-primary text-black flex items-center justify-center shrink-0">
             <Palette size={26} />
           </div>
           <div>
@@ -165,11 +165,11 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
         </div>
 
         {/* NAVEGACIÓN POR PESTAÑAS */}
-        <div className="flex items-center gap-1.5 p-1 bg-white/[0.03] border border-white/5 rounded-2xl mb-6 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center border border-white/15 bg-white/[0.03] divide-x divide-white/10 mb-6 overflow-x-auto no-scrollbar shrink-0">
           <button
             type="button"
             onClick={() => { hapticImpact('light'); setActiveTab('themes'); }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'themes'
                 ? 'bg-white text-black shadow-md'
                 : 'text-white/60 hover:text-white hover:bg-white/5'
@@ -182,7 +182,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
           <button
             type="button"
             onClick={() => { hapticImpact('light'); setActiveTab('mobile'); }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'mobile'
                 ? 'bg-white text-black shadow-md'
                 : 'text-white/60 hover:text-white hover:bg-white/5'
@@ -195,7 +195,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
           <button
             type="button"
             onClick={() => { hapticImpact('light'); setActiveTab('visuals'); }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'visuals'
                 ? 'bg-white text-black shadow-md'
                 : 'text-white/60 hover:text-white hover:bg-white/5'
@@ -208,7 +208,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
           <button
             type="button"
             onClick={() => { hapticImpact('light'); setActiveTab('system'); }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'system'
                 ? 'bg-white text-black shadow-md'
                 : 'text-white/60 hover:text-white hover:bg-white/5'
@@ -237,14 +237,14 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                   <div className="flex items-center gap-2">
                     <button 
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-xl text-[11px] font-bold text-white transition-all cursor-pointer"
+                      className="flex items-center gap-1.5 bg-white/[0.04] hover:bg-white/10 border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white transition-colors cursor-pointer"
                     >
                       {isUploading ? <Loader2 className="animate-spin text-brand-primary" size={13} /> : <ImageIcon size={13} />}
                       <span>Subir fondo</span>
                     </button>
                     <button 
                       onClick={() => setShowUrlInput(!showUrlInput)}
-                      className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-xl text-[11px] font-bold text-white transition-all cursor-pointer"
+                      className="flex items-center gap-1.5 bg-white/[0.04] hover:bg-white/10 border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white transition-colors cursor-pointer"
                     >
                       <LinkIcon size={13} />
                       <span>URL</span>
@@ -255,7 +255,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
 
                 {/* Input de URL directa de fondo */}
                 {showUrlInput && (
-                  <div className="flex items-center gap-2 p-2 mb-3 bg-white/5 border border-white/10 rounded-2xl animate-in fade-in duration-150">
+                  <div className="flex items-center gap-2 p-2 mb-3 bg-white/[0.03] border border-white/15 animate-in fade-in duration-150">
                     <input 
                       type="url"
                       placeholder="https://ejemplo.com/fondo.jpg"
@@ -266,7 +266,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                     <button
                       type="button"
                       onClick={handleApplyCustomUrl}
-                      className="px-3.5 py-1.5 bg-white text-black text-xs font-bold rounded-xl hover:bg-white/90 cursor-pointer"
+                      className="px-3.5 py-1.5 bg-white text-black text-xs font-bold hover:bg-white/90 cursor-pointer"
                     >
                       Aplicar
                     </button>
@@ -280,13 +280,13 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                       <div 
                         key={theme.id} 
                         onClick={() => { hapticImpact('light'); onThemeSelect(theme.id); }} 
-                        className={`group cursor-pointer relative rounded-2xl p-3 border-2 transition-all duration-300 ${
+                        className={`group cursor-pointer relative p-2.5 border transition-colors ${
                           isSelected 
                             ? 'border-brand-primary bg-white/5 shadow-[0_4px_20px_rgba(242,125,38,0.2)]' 
                             : 'border-white/5 bg-white/[0.02] hover:border-white/20'
                         }`}
                       >
-                        <div className={`w-full aspect-video rounded-xl mb-2.5 shadow-inner overflow-hidden relative ${theme.preview}`}>
+                        <div className={`w-full aspect-video mb-2.5 shadow-inner overflow-hidden relative ${theme.preview}`}>
                           {isSelected && (
                             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                               <Check className="text-white drop-shadow" size={20} />
@@ -304,7 +304,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
 
               {/* OPACIDAD / OSCURECIMIENTO DE FONDO (SI HAY WALLPAPER) */}
               {(activeTheme === 'custom' || customBg) && (
-                <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-2">
+                <div className="p-4 bg-white/[0.025] border border-white/10 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="text-white">Opacidad del Fondo Personalizado</span>
                     <span className="text-brand-primary font-mono">{bgOpacity}%</span>
@@ -347,7 +347,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                         key={accent.id}
                         type="button"
                         onClick={() => { hapticImpact('light'); onChangeAccentColor(accent.hex); }}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-2xl border transition-all cursor-pointer ${
+                        className={`flex items-center gap-2 px-3 py-2 border transition-colors cursor-pointer ${
                           isSelected
                             ? 'border-white/40 bg-white/10 shadow-lg scale-105'
                             : 'border-white/5 bg-white/[0.02] hover:bg-white/5 text-white/60'
@@ -365,7 +365,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                   })}
 
                   {/* Selector de color libre */}
-                  <label className="flex items-center gap-2 px-3 py-2 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/5 cursor-pointer text-white/60 transition-all">
+                  <label className="flex items-center gap-2 px-3 py-2 border border-white/10 bg-white/[0.025] hover:bg-white/5 cursor-pointer text-white/60 transition-colors">
                     <input
                       type="color"
                       value={accentColor.startsWith('#') ? accentColor : '#F27D26'}
@@ -403,7 +403,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                     <div
                       key={opt.id}
                       onClick={() => { hapticImpact('medium'); onSelectMobilePlayerStyle(opt.id); }}
-                      className={`relative p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`relative p-4 border transition-colors cursor-pointer flex flex-col justify-between ${
                         isSelected
                           ? 'border-brand-primary bg-white/5 shadow-[0_6px_24px_rgba(242,125,38,0.2)]'
                           : 'border-white/5 bg-white/[0.02] hover:border-white/20'
@@ -479,7 +479,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                         key={colOpt.cols}
                         type="button"
                         onClick={() => { hapticImpact('light'); onChangeMobileColumns(colOpt.cols); }}
-                        className={`p-3 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        className={`p-3 border text-left transition-colors cursor-pointer flex flex-col justify-between ${
                           isSelected
                             ? 'border-brand-primary bg-white/5 shadow-[0_4px_20px_rgba(242,125,38,0.2)]'
                             : 'border-white/5 bg-white/[0.02] hover:border-white/20'
@@ -526,9 +526,9 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
             <div className="space-y-4 animate-in fade-in duration-200">
               
               {/* TOGGLE DEL VISUALIZADOR */}
-              <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
+              <div className="flex items-center justify-between p-4 bg-white/[0.025] border border-white/10">
                 <div className="flex items-center gap-3.5 pr-4">
-                  <div className="p-2.5 bg-brand-primary/10 rounded-xl text-brand-primary shrink-0">
+                  <div className="p-2.5 bg-brand-primary/15 border border-brand-primary/30 text-brand-primary shrink-0">
                     <Activity size={20} />
                   </div>
                   <div>
@@ -553,7 +553,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
               </div>
 
               {/* RESPLANDOR AMBIENTAL EN FULL PLAYER */}
-              <div className="p-4 bg-white/[0.02] border border-white/5 rounded-2xl space-y-3">
+              <div className="p-4 bg-white/[0.025] border border-white/10 space-y-3">
                 <div>
                   <h4 className="text-sm font-bold text-white leading-tight">Resplandor Ambiental (Full Player)</h4>
                   <p className="text-xs text-white/40 mt-1">
@@ -573,7 +573,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                         key={glowOpt.id}
                         type="button"
                         onClick={() => { hapticImpact('light'); onChangeAmbientGlow(glowOpt.id as any); }}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        className={`p-3 border text-left transition-colors cursor-pointer ${
                           isSelected
                             ? 'border-brand-primary bg-white/10 text-white shadow-md'
                             : 'border-white/5 bg-white/[0.02] hover:bg-white/5 text-white/60'
@@ -610,7 +610,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                               hapticImpact('light');
                               onChangeAmbientGlowColor(gColor.hex);
                             }}
-                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
+                            className={`flex items-center gap-1.5 px-2.5 py-1.5 border transition-colors cursor-pointer ${
                               isSelected
                                 ? 'border-brand-primary bg-white/10 text-white shadow'
                                 : 'border-white/5 bg-white/[0.02] hover:bg-white/5 text-white/60'
@@ -628,7 +628,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                       })}
 
                       {/* Color libre */}
-                      <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/5 cursor-pointer text-white/60 transition-all">
+                      <label className="flex items-center gap-1.5 px-2.5 py-1.5 border border-white/10 bg-white/[0.025] hover:bg-white/5 cursor-pointer text-white/60 transition-colors">
                         <input
                           type="color"
                           value={ambientGlowColor.startsWith('#') ? ambientGlowColor : '#6366f1'}
@@ -654,9 +654,9 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
             <div className="space-y-4 animate-in fade-in duration-200">
               
               {/* TOGGLE FUNCIONES DE IA */}
-              <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
+              <div className="flex items-center justify-between p-4 bg-white/[0.025] border border-white/10">
                 <div className="flex items-center gap-3.5 pr-4">
-                  <div className="p-2.5 aura-dj-badge border rounded-xl shrink-0">
+                  <div className="p-2.5 aura-dj-badge border shrink-0">
                     <Sparkles size={20} />
                   </div>
                   <div>
@@ -686,9 +686,9 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
               </div>
 
               {/* TOGGLE VIBRACIÓN HÁPTICA */}
-              <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
+              <div className="flex items-center justify-between p-4 bg-white/[0.025] border border-white/10">
                 <div className="flex items-center gap-3.5 pr-4">
-                  <div className="p-2.5 bg-white/5 rounded-xl text-white/70 shrink-0">
+                  <div className="p-2.5 bg-white/5 border border-white/10 text-white/70 shrink-0">
                     <Vibrate size={20} />
                   </div>
                   <div>
@@ -725,7 +725,7 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
           <button
             type="button"
             onClick={() => { hapticImpact('light'); onClose(); }}
-            className="px-5 py-2.5 rounded-xl bg-white text-black text-xs font-bold hover:bg-white/90 active:scale-95 transition-all cursor-pointer shadow-lg"
+            className="px-5 py-2.5 bg-white text-black text-xs font-bold uppercase tracking-wider hover:bg-white/90 transition-colors cursor-pointer"
           >
             Aceptar
           </button>

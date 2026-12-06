@@ -362,12 +362,12 @@ export function AuraDjOverlay({
         exit={{ scale: 0.95, opacity: 0, y: 15 }}
         transition={{ type: 'spring', damping: 25, stiffness: 300 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-gradient-to-b from-neutral-900 via-neutral-900 to-black border border-white/10 rounded-[32px] p-5 sm:p-7 shadow-[0_0_80px_rgba(242,125,38,0.18)] flex flex-col max-h-[90vh] min-w-0 overflow-hidden"
+        className="relative w-full max-w-2xl bg-[#0A0A0D] border border-white/12 p-5 sm:p-6 shadow-2xl flex flex-col max-h-[90vh] min-w-0 overflow-hidden"
       >
         {/* CABECERA */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl aura-dj-btn flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 aura-dj-btn flex items-center justify-center shrink-0">
               <Sparkles size={18} className="text-white fill-white" />
             </div>
             <div>
@@ -375,7 +375,7 @@ export function AuraDjOverlay({
                 <h2 className="text-base sm:text-lg font-bold text-white tracking-tight leading-none">
                   Aura DJ
                 </h2>
-                <span className="text-[9px] uppercase font-mono px-2 py-0.5 rounded-full bg-brand-primary/15 text-brand-primary border border-brand-primary/30 font-bold">
+                <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-brand-primary/15 text-brand-primary border border-brand-primary/35 font-bold">
                   Gemini AI
                 </span>
               </div>
@@ -389,8 +389,8 @@ export function AuraDjOverlay({
             <button
               type="button"
               onClick={() => setShowKeyConfig(!showKeyConfig)}
-              className={`p-2 rounded-full transition-colors cursor-pointer ${
-                showKeyConfig ? 'bg-brand-primary/20 text-brand-primary' : 'text-white/40 hover:text-white hover:bg-white/5'
+              className={`w-9 h-9 border flex items-center justify-center transition-colors cursor-pointer ${
+                showKeyConfig ? 'bg-brand-primary/20 border-brand-primary text-brand-primary' : 'border-white/15 text-white/60 hover:text-white hover:bg-white/10'
               }`}
               title="Configurar Gemini API Key"
             >
@@ -399,7 +399,7 @@ export function AuraDjOverlay({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-full text-white/40 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+              className="w-9 h-9 border border-white/15 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -436,12 +436,12 @@ export function AuraDjOverlay({
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   placeholder="Pega aquí tu clave AI Studio (AIza...)"
-                  className="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-brand-primary font-mono"
+                  className="flex-1 bg-black/50 border border-white/15 px-3 py-1.5 text-xs text-white outline-none focus:border-brand-primary font-mono"
                 />
                 <button
                   type="button"
                   onClick={handleSaveApiKey}
-                  className="px-4 py-1.5 rounded-xl aura-dj-btn hover:brightness-110 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="px-4 py-1.5 aura-dj-btn hover:brightness-110 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
                 >
                   {keySavedMessage ? (
                     <>
@@ -471,7 +471,7 @@ export function AuraDjOverlay({
                   setSelectedSource(e.target.value);
                   setError(null);
                 }}
-                className="bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-xl px-2.5 py-1 text-xs outline-none focus:border-brand-primary max-w-full truncate cursor-pointer transition-colors"
+                className="bg-white/[0.04] hover:bg-white/10 text-white border border-white/15 px-2.5 py-1 text-xs outline-none focus:border-brand-primary max-w-full truncate cursor-pointer transition-colors"
               >
                 <option value="all" className="bg-[#181818] text-white">
                   🌐 Toda la biblioteca ({songs.length} temas)
@@ -503,12 +503,12 @@ export function AuraDjOverlay({
           {mixResult ? (
             <div className="space-y-4 animate-in fade-in zoom-in-95 duration-300">
               {/* RESUMEN DE LA MEZCLA */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-brand-primary/15 via-white/[0.02] to-white/5 border border-brand-primary/30 space-y-2">
+              <div className="p-4 bg-brand-primary/[0.08] border border-brand-primary/35 border-l-2 border-l-brand-primary space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {mixResult.vibeTags.map((tag, idx) => (
                     <span
                       key={idx}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-primary/10 text-brand-primary border border-brand-primary/20 font-bold"
+                      className="text-[10px] font-mono px-2 py-0.5 bg-brand-primary/15 text-brand-primary border border-brand-primary/30 font-bold"
                     >
                       #{tag.replace(/^#/, '')}
                     </span>
@@ -531,7 +531,7 @@ export function AuraDjOverlay({
                 {mixResult.tracks.map((track, i) => (
                   <div
                     key={track.id}
-                    className="flex items-center gap-3 p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all group"
+                    className="flex items-center gap-3 p-2 bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-colors group"
                   >
                     <span className="w-5 text-center text-xs font-mono font-bold text-white/40 group-hover:text-brand-primary">
                       {String(i + 1).padStart(2, '0')}
@@ -540,7 +540,7 @@ export function AuraDjOverlay({
                     <img
                       src={getThumbnailUrl(track.coverUrl, 150) || DEFAULT_COVER}
                       alt={track.title}
-                      className="w-10 h-10 rounded-lg object-cover bg-white/5 shrink-0"
+                      className="w-10 h-10 object-cover bg-white/5 shrink-0"
                       onError={(e) => {
                         if (!e.currentTarget.src.includes('default_cover') && !e.currentTarget.src.includes('default-cover')) {
                           e.currentTarget.src = DEFAULT_COVER;
@@ -608,7 +608,7 @@ export function AuraDjOverlay({
                       ? `¿Qué quieres hacer con "${getSourceName()}"? (ej. 'Reordénala para que empiece suave y acabe a tope', 'Filtra solo los temas más rápidos y marchosos')...`
                       : "Describe la música que te apetece... (ej. 'Rock alternativo enérgico de los 90 para entrenar', 'Canciones tranquilas acústicas para leer')..."
                   }
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs sm:text-sm text-white placeholder:text-white/30 outline-none focus:border-brand-primary focus:bg-white/10 transition-all resize-none"
+                  className="w-full bg-white/[0.03] border border-white/15 p-3.5 text-xs sm:text-sm text-white placeholder:text-white/30 outline-none focus:border-brand-primary focus:bg-white/[0.06] transition-colors resize-none"
                 />
               </div>
 
@@ -628,7 +628,7 @@ export function AuraDjOverlay({
                           setPrompt(item.label);
                           handleGenerate(item.label);
                         }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-white/70 hover:text-white transition-all cursor-pointer hover:border-brand-primary/40 text-left"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.03] hover:bg-white/10 border border-white/15 text-[11px] text-white/75 hover:text-white transition-colors cursor-pointer hover:border-brand-primary/50 text-left"
                       >
                         <Icon size={12} className="text-brand-primary shrink-0" />
                         <span>{item.label}</span>
@@ -642,7 +642,7 @@ export function AuraDjOverlay({
 
           {/* MENSAJE DE ERROR */}
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-300 flex items-start gap-2">
+            <div className="p-3 bg-red-500/10 border border-red-500/30 border-l-2 border-l-red-500 text-xs text-red-300 flex items-start gap-2">
               <AlertCircle size={16} className="shrink-0 mt-0.5 text-red-400" />
               <div className="flex-1">
                 <p>{error}</p>
@@ -671,7 +671,7 @@ export function AuraDjOverlay({
                   setIsSavedSuccess(false);
                   setIsOverwriteSuccess(false);
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white/60 hover:text-white hover:bg-white/5 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-2 border border-white/15 text-xs font-bold text-white/65 hover:text-white hover:bg-white/10 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <RotateCcw size={14} /> Probar otra idea
               </button>
@@ -683,7 +683,7 @@ export function AuraDjOverlay({
                     type="button"
                     onClick={handleOverwritePlaylist}
                     disabled={isOverwriting || isOverwriteSuccess}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`px-3.5 py-2 border text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                       isOverwriteSuccess
                         ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                         : 'bg-white/10 text-white hover:bg-white/15 border border-white/10'
@@ -709,7 +709,7 @@ export function AuraDjOverlay({
                   type="button"
                   onClick={handleSaveAsPlaylist}
                   disabled={isSavingPlaylist || isSavedSuccess}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  className={`px-3.5 py-2 border text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                     isSavedSuccess
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                       : 'bg-white/10 text-white hover:bg-white/15 border border-white/10'
@@ -732,7 +732,7 @@ export function AuraDjOverlay({
                 <button
                   type="button"
                   onClick={handlePlayNow}
-                  className="px-5 py-2 rounded-xl aura-dj-btn hover:brightness-110 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                  className="px-5 py-2 aura-dj-btn hover:brightness-110 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
                 >
                   <Play size={14} fill="white" /> Reproducir ahora
                 </button>
@@ -748,7 +748,7 @@ export function AuraDjOverlay({
                 type="button"
                 onClick={() => handleGenerate()}
                 disabled={isLoading || !prompt.trim() || isLoadingSource || candidateCount === 0}
-                className="ml-auto px-6 py-2.5 rounded-2xl aura-dj-btn hover:brightness-110 text-white font-bold text-xs flex items-center gap-2 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="ml-auto px-6 py-2.5 aura-dj-btn hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Sparkles size={14} className="fill-white" />
                 Generar mezcla

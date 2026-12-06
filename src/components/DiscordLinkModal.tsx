@@ -99,11 +99,11 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="bg-gradient-to-b from-[#181824] to-[#0f0f17] border border-[#5865F2]/30 rounded-3xl p-6 sm:p-8 w-full max-w-md relative text-white shadow-2xl shadow-[#5865F2]/10"
+        className="bg-[#0A0A0D] border border-white/12 border-t-2 border-t-[#5865F2] p-6 sm:p-7 w-full max-w-md relative text-white shadow-2xl"
       >
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-white/40 hover:text-white transition-colors"
+          className="absolute top-4 right-4 w-8 h-8 border border-white/15 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -115,7 +115,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
           </div>
         ) : success ? (
           <div className="flex flex-col items-center text-center py-4">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+            <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/35 flex items-center justify-center text-emerald-400 mb-4">
               <CheckCircle2 size={36} />
             </div>
             <h3 className="text-lg font-black uppercase tracking-tight mb-2">¡Cuentas vinculadas!</h3>
@@ -124,28 +124,28 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
             </p>
             <button
               onClick={onClose}
-              className="w-full py-3 rounded-xl bg-emerald-500 text-black font-black uppercase tracking-wider text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
+              className="w-full py-3 bg-emerald-500 text-black font-black uppercase tracking-wider text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
             >
               Entendido
             </button>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center text-center py-4">
-            <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 mb-4">
+            <div className="w-14 h-14 bg-red-500/10 border border-red-500/35 flex items-center justify-center text-red-400 mb-4">
               <AlertTriangle size={32} />
             </div>
             <h3 className="text-base font-black uppercase tracking-tight mb-2">No se pudo vincular</h3>
             <p className="text-xs text-white/60 mb-6 leading-relaxed">{error}</p>
             <button
               onClick={onClose}
-              className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
+              className="w-full py-3 border border-white/15 bg-white/10 hover:bg-white/20 text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
             >
               Cerrar
             </button>
           </div>
         ) : (
           <div className="flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-[#5865F2]/10 border border-[#5865F2]/30 flex items-center justify-center text-[#5865F2] mb-4">
+            <div className="w-14 h-14 bg-[#5865F2]/15 border border-[#5865F2]/40 flex items-center justify-center text-[#5865F2] mb-4">
               <Link2 size={32} />
             </div>
 
@@ -156,7 +156,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
               Conecta tu Discord para registrar las escuchas del bot en tu perfil.
             </p>
 
-            <div className="w-full bg-black/40 border border-white/5 rounded-2xl p-4 mb-6 flex items-center justify-between gap-3">
+            <div className="w-full bg-white/[0.03] border border-white/10 p-4 mb-6 flex items-center justify-between gap-3">
               <div className="flex-1 text-left">
                 <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest block">Discord</span>
                 <span className="text-sm font-black text-[#5865F2] truncate block">@{discordUsername}</span>
@@ -174,7 +174,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
               <button
                 onClick={handleConfirm}
                 disabled={confirming}
-                className="w-full py-3.5 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-black uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 bg-[#5865F2] hover:bg-[#4752c4] text-white font-black uppercase tracking-wider text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {confirming ? (
                   <>
@@ -189,7 +189,7 @@ export const DiscordLinkModal: React.FC<DiscordLinkModalProps> = ({
               <button
                 onClick={onClose}
                 disabled={confirming}
-                className="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-bold uppercase tracking-wider text-[11px] transition-colors cursor-pointer"
+                className="w-full py-3 border border-white/15 bg-white/[0.03] hover:bg-white/10 text-white/60 hover:text-white font-bold uppercase tracking-wider text-[11px] transition-colors cursor-pointer"
               >
                 Cancelar
               </button>

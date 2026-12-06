@@ -4462,7 +4462,7 @@ useEffect(() => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: -6 }}
                             transition={{ duration: 0.15, ease: "easeOut" }}
-                            className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-[#161616]/95 backdrop-blur-2xl border border-white/10 shadow-2xl p-2 z-50 text-left select-none overflow-y-auto max-h-[calc(100vh-5rem)]"
+                            className="absolute right-0 top-full mt-2 w-72 bg-[#0A0A0D]/98 backdrop-blur-2xl border border-white/15 shadow-2xl p-1.5 z-50 text-left select-none overflow-y-auto max-h-[calc(100vh-5rem)]"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="px-3 py-2 border-b border-white/5 mb-1 flex items-center justify-between">
@@ -4673,10 +4673,10 @@ transition={{
   duration: 0.16,
   ease: "easeOut",
 }}
-        className={`fixed top-[5.25rem] left-3 right-3 max-h-[calc(100dvh-6.25rem-env(safe-area-inset-bottom,0px))] z-[9999] md:hidden rounded-2xl border shadow-2xl flex flex-col overflow-hidden will-change-transform ${
+        className={`fixed top-[5.25rem] left-3 right-3 max-h-[calc(100dvh-6.25rem-env(safe-area-inset-bottom,0px))] z-[9999] md:hidden border shadow-2xl flex flex-col overflow-hidden will-change-transform ${
           activeTheme === "light"
-            ? "bg-white border-black/10 text-black"
-            : "bg-[#080808] border-white/10 text-white"
+            ? "bg-white border-black/15 text-black"
+            : "bg-[#0A0A0D] border-white/15 text-white"
         }`}
       >
 
@@ -6689,7 +6689,7 @@ getCurrentTime={audioObj.getCurrentTime}
         </motion.div>
       )}</AnimatePresence>
       <AnimatePresence>{socketObj.activeInvite && ( <div className="fixed top-20 right-8 z-[500]"><motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }} className="bg-[#121212] border border-brand-primary/30 rounded-2xl p-6 shadow-2xl flex flex-col gap-4 text-white"><p className="text-xs font-bold tabular-nums">{socketObj.activeInvite.from} te ha invitado.</p><button onClick={() => { handleJoinSession(socketObj.activeInvite!.code); socketObj.setActiveInvite(null); }} className="bg-brand-primary text-black font-bold py-2 rounded-lg text-[10px]">Unirse</button></motion.div></div> )}</AnimatePresence>
-      <AnimatePresence>{isAuthModalOpen && ( <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"><motion.div className="bg-[#121212] border border-white/10 rounded-2xl p-8 w-full max-w-sm relative text-white shadow-2xl"><AuthForm onSuccess={handleLoginSuccess} onCancel={() => setIsAuthModalOpen(false)} /></motion.div></div> )}</AnimatePresence>
+      <AnimatePresence>{isAuthModalOpen && ( <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md px-4"><motion.div className="bg-[#0A0A0D] border border-white/15 p-8 w-full max-w-sm relative text-white shadow-2xl"><AuthForm onSuccess={handleLoginSuccess} onCancel={() => setIsAuthModalOpen(false)} /></motion.div></div> )}</AnimatePresence>
       <AnimatePresence>
         {discordLinkCode && user && (
           <DiscordLinkModal
@@ -7258,9 +7258,9 @@ getCurrentTime={audioObj.getCurrentTime}
       {/* MODAL EDITAR METADATOS DE CANCIÓN CON PORTADA ANIMADA */}
       <AnimatePresence>{songToEdit && ( 
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-xl px-4 text-white overflow-y-auto py-10">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-[#121212] border border-white/10 rounded-3xl p-8 w-full max-w-lg relative text-white shadow-2xl">
-            <button onClick={() => setSongToEdit(null)} className="absolute top-6 right-6 cursor-pointer text-white/40 hover:text-white transition-colors">
-              <X size={24}/>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="bg-[#0A0A0D] border border-white/12 p-7 sm:p-8 w-full max-w-lg relative text-white shadow-2xl">
+            <button onClick={() => setSongToEdit(null)} aria-label="Cerrar" className="absolute top-5 right-5 w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center cursor-pointer text-white/60 hover:text-white transition-colors">
+              <X size={18}/>
             </button>
             <form onSubmit={handleUpdateMetadata} className="space-y-6">
               <h3 className="text-2xl uppercase font-bold font-serif italic mb-8">Editar metadatos</h3>
@@ -7268,33 +7268,33 @@ getCurrentTime={audioObj.getCurrentTime}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Título</label>
-                  <input value={songToEdit.title} onChange={e => setSongToEdit({...songToEdit, title: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
+                  <input value={songToEdit.title} onChange={e => setSongToEdit({...songToEdit, title: e.target.value})} className="bg-white/[0.03] p-3.5 w-full text-sm text-white outline-none border border-white/15 focus:border-brand-primary transition-colors font-bold" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Artista</label>
-                  <input value={songToEdit.artist} onChange={e => setSongToEdit({...songToEdit, artist: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
+                  <input value={songToEdit.artist} onChange={e => setSongToEdit({...songToEdit, artist: e.target.value})} className="bg-white/[0.03] p-3.5 w-full text-sm text-white outline-none border border-white/15 focus:border-brand-primary transition-colors font-bold" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Álbum</label>
-                  <input value={songToEdit.album || ""} onChange={e => setSongToEdit({...songToEdit, album: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
+                  <input value={songToEdit.album || ""} onChange={e => setSongToEdit({...songToEdit, album: e.target.value})} className="bg-white/[0.03] p-3.5 w-full text-sm text-white outline-none border border-white/15 focus:border-brand-primary transition-colors font-bold" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Número de pista</label>
-                  <input type="number" value={songToEdit.track_number || ""} onChange={e => setSongToEdit({...songToEdit, track_number: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
+                  <input type="number" value={songToEdit.track_number || ""} onChange={e => setSongToEdit({...songToEdit, track_number: e.target.value})} className="bg-white/[0.03] p-3.5 w-full text-sm text-white outline-none border border-white/15 focus:border-brand-primary transition-colors font-bold" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Enlace de tabs</label>
-                  <input placeholder="Enlace de Songsterr / tabs" value={songToEdit.tabs_url || ""} onChange={e => setSongToEdit({...songToEdit, tabs_url: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
+                  <input placeholder="Enlace de Songsterr / tabs" value={songToEdit.tabs_url || ""} onChange={e => setSongToEdit({...songToEdit, tabs_url: e.target.value})} className="bg-white/[0.03] p-3.5 w-full text-sm text-white outline-none border border-white/15 focus:border-brand-primary transition-colors font-bold" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Enlace de vídeo (YouTube)</label>
-                  <input placeholder="https://www.youtube.com/watch?v=..." value={songToEdit.video_url || ""} onChange={e => setSongToEdit({...songToEdit, video_url: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
+                  <input placeholder="https://www.youtube.com/watch?v=..." value={songToEdit.video_url || ""} onChange={e => setSongToEdit({...songToEdit, video_url: e.target.value})} className="bg-white/[0.03] p-3.5 w-full text-sm text-white outline-none border border-white/15 focus:border-brand-primary transition-colors font-bold" />
                 </div>
               </div>
 
@@ -7370,8 +7370,8 @@ getCurrentTime={audioObj.getCurrentTime}
               </div>
 
               <div className="pt-4 flex gap-4">
-                <button type="button" onClick={() => setSongToEdit(null)} className="flex-1 bg-white/5 py-4 rounded-2xl uppercase font-bold text-[10px] tracking-widest hover:bg-white/10 transition-all">Cancelar</button>
-                <button type="submit" className="flex-1 bg-white text-black py-4 rounded-2xl uppercase font-bold text-[10px] tracking-widest hover:scale-[1.02] transition-all">Guardar cambios</button>
+                <button type="button" onClick={() => setSongToEdit(null)} className="flex-1 bg-white/[0.04] border border-white/15 py-3.5 uppercase font-bold text-[10px] tracking-widest hover:bg-white/10 transition-colors cursor-pointer">Cancelar</button>
+                <button type="submit" className="flex-1 bg-white text-black py-3.5 uppercase font-bold text-[10px] tracking-widest hover:bg-white/90 transition-colors cursor-pointer">Guardar cambios</button>
               </div>
             </form>
           </motion.div>
@@ -7380,15 +7380,15 @@ getCurrentTime={audioObj.getCurrentTime}
 
       <AnimatePresence>{trackToDelete && ( 
         <div className="fixed inset-0 z-[500] flex items-center justify-center bg-black/80 backdrop-blur-xl px-4 text-white">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="bg-[#121212] border border-red-500/20 rounded-3xl p-10 w-full max-w-md shadow-2xl text-center text-white">
-                <div className="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(239,68,68,0.2)]">
-                    <AlertTriangle size={32} />
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }} className="bg-[#0A0A0D] border border-white/12 border-t-2 border-t-red-500 p-8 sm:p-10 w-full max-w-md shadow-2xl text-center text-white">
+                <div className="w-14 h-14 bg-red-500/15 border border-red-500/35 text-red-500 flex items-center justify-center mx-auto mb-6">
+                    <AlertTriangle size={28} />
                 </div>
                 <h3 className="text-xl font-bold uppercase tracking-tighter mb-2 font-serif italic text-white text-glow">Eliminación permanente</h3>
                 <p className="text-white/40 text-sm font-medium mb-10 leading-relaxed">Esto borrará la canción de la base de datos y del disco duro. Esta acción no se puede deshacer.</p>
                 <div className="flex gap-4">
-                    <button onClick={() => setTrackToDelete(null)} className="flex-1 bg-white/5 py-3 rounded-xl font-bold uppercase text-[10px] tracking-widest hover:bg-white/10 transition-all">Cancelar</button>
-                    <button onClick={confirmDeleteTrack} className="flex-1 bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-2xl transition-all">Confirmar borrado</button>
+                    <button onClick={() => setTrackToDelete(null)} className="flex-1 bg-white/[0.04] border border-white/15 py-3 font-bold uppercase text-[10px] tracking-widest hover:bg-white/10 transition-colors cursor-pointer">Cancelar</button>
+                    <button onClick={confirmDeleteTrack} className="flex-1 bg-red-600 hover:bg-red-500 text-white py-3 font-bold uppercase text-[10px] tracking-widest transition-colors cursor-pointer">Confirmar borrado</button>
                 </div>
             </motion.div>
         </div> 

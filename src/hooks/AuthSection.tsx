@@ -81,14 +81,14 @@ export function AuthForm({ onSuccess, onCancel }: { onSuccess: any; onCancel: an
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-white">
       <h3 className="text-xl font-bold uppercase tracking-tighter">{isLogin ? "Iniciar sesión" : "Registrarse"}</h3>
-      {!isLogin && <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Usuario" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />}
-      <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Correo electrónico" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />
-      <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Contraseña" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />
+      {!isLogin && <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Usuario" required className="bg-white/[0.03] border border-white/15 p-3 outline-none focus:border-brand-primary font-bold" />}
+      <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Correo electrónico" required className="bg-white/[0.03] border border-white/15 p-3 outline-none focus:border-brand-primary font-bold" />
+      <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Contraseña" required className="bg-white/[0.03] border border-white/15 p-3 outline-none focus:border-brand-primary font-bold" />
       {!isNativeApp && (
   <div ref={turnstileRef} className="flex justify-center" />
 )}
       {error && <p className="text-red-500 text-[10px] uppercase font-bold">{error}</p>}
-      <button type="submit" disabled={isSubmitting} className="bg-white text-black py-3 rounded-xl font-bold uppercase hover:scale-105 transition-all disabled:opacity-50">{isSubmitting ? "Conectando..." : (isLogin ? "Continuar" : "Registrarse")}</button>
+      <button type="submit" disabled={isSubmitting} className="bg-white text-black py-3 font-bold uppercase hover:bg-white/90 transition-colors disabled:opacity-50 cursor-pointer">{isSubmitting ? "Conectando..." : (isLogin ? "Continuar" : "Registrarse")}</button>
       <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-[10px] opacity-40 uppercase font-bold hover:text-white transition-all">{isLogin ? "¿No tienes cuenta? Únete" : "Volver a iniciar sesión"}</button>
       <button type="button" onClick={onCancel} className="text-[10px] opacity-20 uppercase font-bold mt-2">Cancelar</button>
     </form>

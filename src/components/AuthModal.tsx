@@ -51,7 +51,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#121212]/80 p-8 shadow-2xl backdrop-blur-xl transition-all duration-300">
+      <div className="w-full max-w-md overflow-hidden border border-white/12 bg-[#0A0A0D] p-7 sm:p-8 shadow-2xl relative">
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold tracking-tighter text-white font-mono uppercase">
             {isLogin ? 'Iniciar sesión en Aura' : 'Únete a Aura'}
@@ -68,7 +68,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
               <input
                 type="text"
                 required
-                className="w-full rounded-lg border border-white/5 bg-white/5 p-3 text-white outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-mono"
+                className="w-full border border-white/15 bg-white/[0.03] p-3 text-white outline-none focus:border-brand-primary focus:bg-white/[0.06] transition-colors font-mono"
                 placeholder="tu_usuario"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -80,7 +80,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
             <input
               type="email"
               required
-              className="w-full rounded-lg border border-white/5 bg-white/5 p-3 text-white outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-mono"
+              className="w-full border border-white/15 bg-white/[0.03] p-3 text-white outline-none focus:border-brand-primary focus:bg-white/[0.06] transition-colors font-mono"
               placeholder="nombre@ejemplo.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -91,7 +91,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
             <input
               type="password"
               required
-              className="w-full rounded-lg border border-white/5 bg-white/5 p-3 text-white outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-mono"
+              className="w-full border border-white/15 bg-white/[0.03] p-3 text-white outline-none focus:border-brand-primary focus:bg-white/[0.06] transition-colors font-mono"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -101,7 +101,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-white p-3 font-bold text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full bg-white p-3 font-bold text-black hover:bg-white/90 transition-colors cursor-pointer"
           >
             {isLogin ? 'CONTINUAR' : 'CREAR CUENTA'}
           </button>

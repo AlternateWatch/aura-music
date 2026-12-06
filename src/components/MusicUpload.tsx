@@ -653,7 +653,7 @@ export const MusicUpload: React.FC<MusicUploadProps> = ({ onClose, onUploadCompl
       <motion.div 
         initial={{ opacity: 0, y: 20 }} 
         animate={{ opacity: 1, y: 0 }} 
-        className="relative w-full max-w-2xl max-h-[90vh] rounded-3xl border border-white/10 bg-[#121212] shadow-2xl overflow-hidden flex flex-col"
+        className="relative w-full max-w-2xl max-h-[90vh] border border-white/12 bg-[#0A0A0D] shadow-2xl overflow-hidden flex flex-col"
       >
         {/* MODAL DE ERROR INTERACTIVO EN TIEMPO REAL */}
         <AnimatePresence>
@@ -668,10 +668,10 @@ export const MusicUpload: React.FC<MusicUploadProps> = ({ onClose, onUploadCompl
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="w-full max-w-md bg-[#161616] border border-red-500/30 rounded-3xl p-6 shadow-2xl space-y-5"
+                className="w-full max-w-md bg-[#0A0A0D] border border-white/15 border-t-2 border-t-red-500 p-6 shadow-2xl space-y-5"
               >
                 <div className="flex items-start gap-4">
-                  <div className="p-3 bg-red-500/10 text-red-400 rounded-2xl shrink-0 border border-red-500/20">
+                  <div className="p-2.5 bg-red-500/15 text-red-400 shrink-0 border border-red-500/35">
                     <AlertTriangle size={24} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -739,12 +739,12 @@ export const MusicUpload: React.FC<MusicUploadProps> = ({ onClose, onUploadCompl
               <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/90">Aura Ingest</h2>
             </div>
 
-            <div className="flex p-0.5 rounded-xl border border-white/10 bg-white/5">
+            <div className="flex border border-white/15 bg-white/[0.03] divide-x divide-white/10">
               <button
                 type="button"
                 onClick={() => setMode('single')}
-                className={`px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                  mode === 'single' ? 'bg-white text-black shadow-lg' : 'text-white/40 hover:text-white'
+                className={`px-3 py-1 text-[9px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                  mode === 'single' ? 'bg-white text-black' : 'text-white/45 hover:text-white'
                 }`}
               >
                 Canción Suelta
@@ -752,8 +752,8 @@ export const MusicUpload: React.FC<MusicUploadProps> = ({ onClose, onUploadCompl
               <button
                 type="button"
                 onClick={() => setMode('album')}
-                className={`px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
-                  mode === 'album' ? 'bg-brand-primary text-black shadow-lg' : 'text-white/40 hover:text-white'
+                className={`px-3 py-1 text-[9px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  mode === 'album' ? 'bg-brand-primary text-black' : 'text-white/45 hover:text-white'
                 }`}
               >
                 <Disc size={12} /> Álbum Completo
@@ -761,8 +761,8 @@ export const MusicUpload: React.FC<MusicUploadProps> = ({ onClose, onUploadCompl
             </div>
           </div>
 
-          <button onClick={onClose} className="text-white/20 hover:text-white cursor-pointer transition-colors p-1">
-            <X size={20} />
+          <button onClick={onClose} aria-label="Cerrar" className="w-8 h-8 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white cursor-pointer transition-colors">
+            <X size={16} />
           </button>
         </div>
 

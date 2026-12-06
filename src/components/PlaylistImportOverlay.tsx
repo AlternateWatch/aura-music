@@ -139,21 +139,21 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="relative w-full max-w-2xl max-h-[90vh] rounded-3xl border border-white/10 bg-[#121212] shadow-2xl overflow-hidden flex flex-col"
+        className="relative w-full max-w-2xl max-h-[90vh] border border-white/12 bg-[#0A0A0D] shadow-2xl overflow-hidden flex flex-col"
       >
-        <div className="flex items-center justify-between border-b border-white/5 px-6 py-4 shrink-0">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 shrink-0">
           <div className="flex items-center gap-3">
             <UploadIcon size={18} className="text-brand-primary" />
             <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-white">Importar playlist</h2>
           </div>
-          <button onClick={onClose} className="text-white/20 hover:text-white transition-colors"><X size={20} /></button>
+          <button onClick={onClose} aria-label="Cerrar" className="w-8 h-8 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"><X size={16} /></button>
         </div>
 
         {step === 'upload' ? (
           <div className="p-10 flex flex-col items-center justify-center text-center space-y-6">
             <div
               onClick={() => document.getElementById('playlist-file')?.click()}
-              className="w-full max-w-sm aspect-square rounded-[40px] border-2 border-dashed border-white/10 hover:border-brand-primary/40 bg-white/[0.02] flex flex-col items-center justify-center cursor-pointer transition-all group"
+              className="w-full max-w-sm aspect-square border border-dashed border-white/20 hover:border-brand-primary bg-white/[0.025] flex flex-col items-center justify-center cursor-pointer transition-colors group"
             >
               <FileText size={48} className="text-white/20 group-hover:text-brand-primary transition-colors mb-4" />
               <p className="text-sm font-bold text-white mb-1">Subir JSON de playlist</p>
@@ -189,7 +189,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
               {missingTracks.map(track => (
                 <div
                   key={track.id}
-                  className={`flex items-center justify-between p-4 rounded-2xl border transition-all ${
+                  className={`flex items-center justify-between p-4 border transition-colors ${
                     uploadedIds.has(track.id)
                       ? 'bg-emerald-500/10 border-emerald-500/20'
                       : 'bg-white/5 border-white/10'
@@ -210,7 +210,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
                   <button
                     onClick={() => uploadMissingTrack(track)}
                     disabled={uploadingIds.has(track.id) || uploadedIds.has(track.id)}
-                    className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-2 ${
+                    className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center gap-2 ${
                       uploadedIds.has(track.id)
                         ? 'bg-emerald-500/20 text-emerald-400 cursor-default'
                         : 'bg-white text-black hover:bg-brand-primary hover:text-black cursor-pointer disabled:opacity-30'
@@ -231,7 +231,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
               <button
                 onClick={finalizeImport}
                 disabled={!allUploaded || isFinalizing}
-                className="flex-1 bg-brand-primary text-black py-4 rounded-2xl font-bold uppercase text-[10px] tracking-[0.3em] hover:scale-[1.01] transition-all disabled:opacity-30 disabled:hover:scale-100 flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 bg-brand-primary text-black py-3.5 font-bold uppercase text-[10px] tracking-[0.25em] hover:brightness-110 transition-all disabled:opacity-30 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isFinalizing ? <Loader2 className="animate-spin" size={16} /> : (
                   <>Finalizar importación <ArrowRight size={14} /></>
@@ -242,7 +242,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
         )}
 
         {error && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 bg-red-500/20 border border-red-500/40 text-red-400 text-[10px] font-bold uppercase rounded-full backdrop-blur-md">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 bg-red-500/20 border border-red-500/40 text-red-400 text-[10px] font-bold uppercase backdrop-blur-md">
             {error}
           </div>
         )}

@@ -61,7 +61,7 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[400] flex items-center justify-center bg-black/75 backdrop-blur-md px-4 font-sans select-none"
+      className="fixed inset-0 z-[400] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 font-sans select-none"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -69,40 +69,38 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
         exit={{ opacity: 0, scale: 0.94, y: 16 }}
         transition={{ type: 'spring', damping: 26, stiffness: 260 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-[#121212]/95 border border-white/10 rounded-[36px] p-6 sm:p-8 shadow-2xl backdrop-blur-2xl overflow-hidden"
+        className="relative w-full max-w-md bg-[#0A0A0D] border border-white/12 shadow-2xl overflow-hidden"
       >
-        {/* Glow de fondo decorativo para ambiente nocturno */}
-        <div className="absolute -top-24 -left-24 w-52 h-52 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-52 h-52 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Botón de cierre */}
-        <button
-          onClick={onClose}
-          aria-label="Cerrar temporizador de apagado"
-          className="absolute top-6 right-6 p-2 rounded-full text-white/30 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
-        >
-          <X size={20} />
-        </button>
-
         {/* Cabecera */}
-        <div className="flex items-center gap-3.5 mb-6">
-          <div className="p-3 bg-amber-400/15 border border-amber-400/20 text-amber-300 rounded-2xl shadow-inner">
-            <Moon size={22} className="stroke-[2.2]" />
+        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 bg-amber-400 text-black flex items-center justify-center shrink-0">
+              <Moon size={18} className="stroke-[2.2]" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-base font-black uppercase tracking-tight text-white leading-none truncate">
+                Temporizador de Apagado
+              </h2>
+              <p className="text-[11px] font-medium text-white/45 mt-1 truncate">
+                Detiene la música suavemente para dormir
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              Temporizador de Apagado
-            </h2>
-            <p className="text-[11px] font-medium tracking-wide text-white/40">
-              Detiene la música suavemente para que duermas tranquilo
-            </p>
-          </div>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar temporizador de apagado"
+            className="w-9 h-9 border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer shrink-0"
+          >
+            <X size={17} />
+          </button>
         </div>
+
+        <div className="p-5">
 
         {/* ESTADO ACTIVO */}
         {isActive ? (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white/[0.03] border border-amber-400/30 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <div className="p-6 bg-white/[0.025] border border-amber-400/40 flex flex-col items-center justify-center text-center relative overflow-hidden">
               <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300/80 mb-1 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                 {mode === 'end-of-song' ? 'Se apagará al acabar el tema actual' : 'Tiempo restante'}
@@ -124,13 +122,13 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
                 <div className="flex items-center gap-2 mt-4">
                   <button
                     onClick={() => extendTimer(5)}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white text-xs font-semibold border border-white/10 transition-all cursor-pointer"
+                    className="flex items-center gap-1 px-3 py-1.5 bg-white/5 hover:bg-white/10 text-white/75 hover:text-white text-xs font-semibold border border-white/15 transition-colors cursor-pointer"
                   >
                     <Plus size={13} /> 5 min
                   </button>
                   <button
                     onClick={() => extendTimer(15)}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white text-xs font-semibold border border-white/10 transition-all cursor-pointer"
+                    className="flex items-center gap-1 px-3 py-1.5 bg-white/5 hover:bg-white/10 text-white/75 hover:text-white text-xs font-semibold border border-white/15 transition-colors cursor-pointer"
                   >
                     <Plus size={13} /> 15 min
                   </button>
@@ -143,7 +141,7 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
               onClick={() => {
                 cancelTimer();
               }}
-              className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-2xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-semibold text-sm transition-all cursor-pointer active:scale-[0.98]"
+              className="w-full flex items-center justify-center gap-2.5 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
             >
               <PowerOff size={16} />
               Cancelar temporizador
@@ -153,7 +151,7 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
           /* ESTADO INACTIVO: SELECCIÓN DE PRESET */
           <div className="space-y-5">
             {/* Presets rápidos */}
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
               {PRESETS.map((preset) => (
                 <button
                   key={preset.minutes}
@@ -161,7 +159,7 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
                     startTimer(preset.minutes, enableFadeOut);
                     onClose();
                   }}
-                  className="py-3 px-2 rounded-2xl bg-white/[0.04] hover:bg-amber-400/15 border border-white/5 hover:border-amber-400/30 text-white/80 hover:text-amber-200 text-sm font-semibold transition-all cursor-pointer flex flex-col items-center gap-1 active:scale-95"
+                  className="py-3 px-2 bg-white/[0.03] hover:bg-amber-400/15 border border-white/10 hover:border-amber-400/50 text-white/85 hover:text-amber-200 text-sm font-semibold transition-colors cursor-pointer flex flex-col items-center gap-1"
                 >
                   <Clock size={16} className="text-white/40" />
                   <span>{preset.label}</span>
@@ -176,10 +174,10 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
                   startEndOfSongTimer(enableFadeOut);
                   onClose();
                 }}
-                className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] hover:bg-amber-400/10 border border-white/5 hover:border-amber-400/30 text-left transition-all cursor-pointer group active:scale-[0.99]"
+                className="w-full flex items-center justify-between p-3.5 bg-white/[0.03] hover:bg-amber-400/10 border border-white/10 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-white/5 text-amber-300 group-hover:bg-amber-400/20 transition-colors">
+                  <div className="p-2.5 bg-white/5 border border-white/10 text-amber-300 group-hover:bg-amber-400/20 transition-colors">
                     <Music size={18} />
                   </div>
                   <div>
@@ -205,7 +203,7 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
                   + Elegir otro tiempo personalizado
                 </button>
               ) : (
-                <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3">
+                <div className="p-3.5 bg-white/[0.025] border border-white/15 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white/70">Minutos:</span>
                     <span className="text-sm font-mono font-bold text-amber-300">{customMinutes} min</span>
@@ -225,13 +223,13 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
                         startTimer(customMinutes, enableFadeOut);
                         onClose();
                       }}
-                      className="flex-1 py-2 rounded-xl bg-amber-400 text-black font-bold text-xs hover:bg-amber-300 transition-all cursor-pointer"
+                      className="flex-1 py-2 bg-amber-400 text-black font-bold text-xs uppercase tracking-wider hover:bg-amber-300 transition-colors cursor-pointer"
                     >
                       Iniciar ({customMinutes} min)
                     </button>
                     <button
                       onClick={() => setShowCustom(false)}
-                      className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/50 text-xs transition-colors cursor-pointer"
+                      className="px-3 py-2 border border-white/15 bg-white/5 hover:bg-white/10 text-white/60 text-xs transition-colors cursor-pointer"
                     >
                       Cancelar
                     </button>
@@ -241,7 +239,7 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
             </div>
 
             {/* Interruptor Fade-Out */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div className="flex items-center justify-between p-3.5 bg-white/[0.025] border border-white/10">
               <div className="flex items-center gap-2.5">
                 <Sparkles size={16} className="text-amber-300" />
                 <div>
@@ -266,6 +264,7 @@ export const SleepTimerOverlay: React.FC<SleepTimerOverlayProps> = ({
             </div>
           </div>
         )}
+        </div>
       </motion.div>
     </div>
   );
