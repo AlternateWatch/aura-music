@@ -245,7 +245,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <h4 className="font-bold text-sm truncate text-white leading-tight">{currentSong.title}</h4>
-                <p className="text-white/50 text-[10px] uppercase font-bold tracking-wider truncate mt-0.5">{currentSong.artist}</p>
+                <p className="text-white/55 text-xs font-normal truncate mt-0.5">{currentSong.artist}</p>
               </div>
             </div>
 
@@ -406,7 +406,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                 </div>
                 <div className="flex flex-col min-w-0 flex-1 justify-center pointer-events-none">
                   <h4 className="font-bold text-xs truncate text-white leading-tight">{currentSong.title}</h4>
-                  <p className="text-white/50 text-[10px] uppercase font-semibold tracking-wider truncate mt-0.5">{currentSong.artist}</p>
+                  <p className="text-white/55 text-[11px] font-normal truncate mt-0.5">{currentSong.artist}</p>
                 </div>
               </div>
 
@@ -510,7 +510,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                 <h4 className="font-bold text-sm truncate text-white leading-tight">
                   {currentSong.title}
                 </h4>
-                <p className="text-white/50 text-[11px] uppercase font-semibold tracking-wide truncate mt-0.5">
+                <p className="text-white/55 text-xs font-normal truncate mt-0.5">
                   {currentSong.artist}
                 </p>
               </div>
@@ -608,7 +608,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
             <h4 className="font-bold text-sm truncate text-white">
               {currentSong.title}
             </h4>
-            <p className="text-white/40 text-[10px] uppercase font-bold truncate mt-1">
+            <p className="text-white/50 text-xs font-normal truncate mt-0.5">
               {currentSong.artist}
             </p>
           </div>

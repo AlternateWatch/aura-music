@@ -511,21 +511,20 @@ export const MusicCard: React.FC<MusicCardProps> = ({
         e.stopPropagation();
         onDrop?.();
       }}
-      style={isActive ? { boxShadow: '0 8px 24px var(--accent-glow, rgba(242,125,38,0.2))' } : undefined}
-      className={`group relative p-2.5 sm:p-3 md:p-4 rounded-2xl md:rounded-3xl transition-all duration-300 flex flex-col justify-between ${
+      className={`group relative p-2 sm:p-2.5 md:p-3 rounded-xl transition-colors duration-200 flex flex-col justify-between ${
         showMenu ? 'z-30' : 'z-0'
       } ${
         isDragging
           ? 'opacity-30 scale-95'
           : isActive
-            ? 'bg-white/10 ring-1 ring-brand-primary/40'
-            : 'bg-white/5 hover:bg-white/[0.08]'
+            ? 'bg-white/[0.08] ring-1 ring-white/12'
+            : 'bg-white/[0.025] hover:bg-white/[0.06]'
       } ${
         onDragStart ? 'cursor-grab active:cursor-grabbing' : ''
       }`}
     >
       {/* PORTADA LIMPIA */}
-      <div onClick={onClick} className="relative aspect-square rounded-xl md:rounded-2xl overflow-hidden mb-2.5 sm:mb-3 cursor-pointer shrink-0 bg-white/5 shadow-md">
+      <div onClick={onClick} className="relative aspect-square rounded-lg overflow-hidden mb-2.5 cursor-pointer shrink-0 bg-white/5 ring-1 ring-inset ring-white/[0.06]">
         <img
           src={getThumbnailUrl(resolvedCoverUrl || song.coverUrl, 300) || DEFAULT_COVER}
           srcSet={getResponsiveCoverSrcSet(resolvedCoverUrl || song.coverUrl, 600)}
@@ -533,7 +532,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding={priority ? "sync" : "async"}
-          className={`w-full h-full object-cover transition-transform duration-700 ${isActive && isPlaying ? 'scale-110' : 'md:group-hover:scale-105'}`}
+          className="w-full h-full object-cover transition-transform duration-300 ease-out md:group-hover:scale-[1.03]"
           alt={song.title}
           draggable={false}
           onLoad={() => setCoverLoaded(true)}
@@ -546,31 +545,33 @@ export const MusicCard: React.FC<MusicCardProps> = ({
             }
           }}
         />
-        <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isActive ? 'opacity-100' : 'opacity-0 md:group-hover:opacity-100'}`}>
-          {isPlaying && isActive ? (
-            <Pause size={48} fill="white" className="md:w-8 md:h-8 text-white drop-shadow-md" />
-          ) : (
-            <Play size={48} fill="white" className="ml-1 md:w-8 md:h-8 md:ml-1 text-white drop-shadow-md" />
-          )}
+        <div className={`absolute inset-0 bg-black/35 flex items-center justify-center transition-opacity duration-200 ${isActive ? 'opacity-100' : 'opacity-0 md:group-hover:opacity-100'}`}>
+          <div className={`w-11 h-11 md:w-10 md:h-10 rounded-full flex items-center justify-center shadow-lg transition-transform duration-200 ${isActive ? 'bg-brand-primary text-black' : 'bg-black/65 backdrop-blur-sm text-white ring-1 ring-white/15 md:group-hover:scale-105'}`}>
+            {isPlaying && isActive ? (
+              <Pause size={18} fill="currentColor" />
+            ) : (
+              <Play size={18} fill="currentColor" className="ml-0.5" />
+            )}
+          </div>
         </div>
       </div>
 
       {/* FILA INFERIOR: INFORMACIÓN + BOTÓN DE 3 PUNTOS */}
-      <div className="flex items-end justify-between gap-2 min-w-0 w-full pt-0.5">
+      <div className="flex items-center justify-between gap-1.5 min-w-0 w-full px-0.5">
         
         {/* TÍTULO Y ARTISTA */}
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            <h3 className="text-sm md:text-sm font-semibold md:font-bold text-white truncate leading-tight tracking-tight" title={song.title}>
+            <h3 className={`text-[13px] md:text-sm font-medium truncate leading-snug ${isActive ? 'text-brand-primary' : 'text-white/95'}`} title={song.title}>
               {song.title}
             </h3>
             {isDownloading ? (
               <span title="Descargando para modo sin conexión..."><Loader2 size={12} className="text-brand-primary animate-spin shrink-0" /></span>
             ) : isOffline ? (
-              <span title="Disponible sin conexión"><Download size={12} className="text-emerald-400 shrink-0" /></span>
+              <span title="Disponible sin conexión"><Download size={11} className="text-emerald-400/90 shrink-0" /></span>
             ) : null}
           </div>
-          <p className="text-xs md:text-[10px] text-white/50 uppercase font-bold tracking-wider truncate" title={song.artist}>
+          <p className="text-xs text-white/50 font-normal truncate leading-snug" title={song.artist}>
             {song.artist}
           </p>
         </div>
@@ -581,14 +582,14 @@ export const MusicCard: React.FC<MusicCardProps> = ({
             ref={menuButtonRef}
             type="button"
             onClick={handleToggleMenu}
-            className={`p-1.5 sm:p-2 rounded-full border transition-all cursor-pointer outline-none ${
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer outline-none ${
               showMenu 
-                ? 'bg-brand-primary text-black border-brand-primary shadow-lg' 
-                : 'bg-white/5 hover:bg-white/10 text-white/50 hover:text-white border-white/5'
+                ? 'bg-brand-primary text-black' 
+                : 'text-white/40 hover:text-white hover:bg-white/10'
             }`}
             title="Opciones de la canción"
           >
-            <MoreVertical size={16} className="md:w-4 md:h-4" />
+            <MoreVertical size={16} />
           </button>
         </div>
 

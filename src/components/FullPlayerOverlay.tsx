@@ -278,8 +278,8 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
             <ChevronDown size={30} className="md:w-9 md:h-9" />
           </button>
           <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center pointer-events-none px-1 md:px-4">
-              <p className="w-full text-[9px] md:text-[10px] font-bold uppercase tracking-[0.32em] md:tracking-[0.5em] text-brand-primary mb-1 truncate">AURA FOCUS ENGINE</p>
-              <p className="w-full text-[10px] md:text-xs font-bold text-white/60 uppercase tracking-widest leading-snug line-clamp-2 break-words">{currentSong.album || 'Single'}</p>
+              <p className="w-full text-[11px] font-medium text-white/45 mb-0.5 truncate">Reproduciendo de</p>
+              <p className="w-full text-xs md:text-sm font-semibold text-white/90 leading-snug line-clamp-2 break-words">{currentSong.album || 'Single'}</p>
           </div>
           <button 
             onClick={onOpenMinigameLobby}
@@ -317,7 +317,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                 scale: { duration: 0.8, ease: "easeInOut" },
                 rotate: { duration: 0.8, ease: "easeInOut" },
               }}
-              className="aspect-square w-full max-w-[280px] sm:max-w-[340px] md:max-w-[450px] rounded-[32px] md:rounded-[48px] overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.6)] md:shadow-[0_50px_100px_rgba(0,0,0,0.8)] border border-white/5 relative group shrink-0 bg-black cursor-grab active:cursor-grabbing will-change-transform"
+              className="aspect-square w-full max-w-[290px] sm:max-w-[340px] md:max-w-[440px] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)] ring-1 ring-white/10 relative group shrink-0 bg-black cursor-grab active:cursor-grabbing will-change-transform"
             >
               {animUrl && !videoError && isVideo ? (
                 <video
@@ -367,10 +367,10 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
             <div className="min-w-0 flex-1 w-full max-w-xl flex flex-col justify-center">
               {/* Song Metadata */}
               <div className="mb-8 md:mb-12 text-center md:text-left">
-                <motion.h2 initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="text-3xl sm:text-4xl md:text-7xl font-bold text-white tracking-tighter mb-2 md:mb-4 font-serif italic leading-tight truncate">
+                <motion.h2 initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="text-2xl sm:text-3xl md:text-5xl font-bold text-white tracking-tight mb-1.5 md:mb-2.5 leading-tight truncate">
                   {currentSong.title}
                 </motion.h2>
-                <p className="text-lg md:text-2xl text-white/40 font-medium tracking-[0.1em] uppercase truncate">
+                <p className="text-base md:text-xl text-white/55 font-medium truncate">
                   {currentSong.artist}
                 </p>
               </div>
@@ -419,7 +419,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
 
               {/* Playback Controls */}
               <div className="flex items-center justify-between px-2 md:px-4">
-                <button onClick={() => { hapticImpact('light'); onToggleShuffle(); }} className={`transition-all cursor-pointer hover:scale-125 active:scale-90 shrink-0 outline-none ${isShuffle ? 'text-brand-primary drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]' : 'text-white/30'}`}>
+                <button onClick={() => { hapticImpact('light'); onToggleShuffle(); }} className={`transition-all cursor-pointer hover:scale-125 active:scale-90 shrink-0 outline-none ${isShuffle ? 'text-brand-primary' : 'text-white/30 hover:text-white/60'}`}>
                   <Shuffle size={24} className="md:w-7 md:h-7" />
                 </button>
 
@@ -438,7 +438,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                     </button>
                 </div>
 
-                <button onClick={() => { hapticImpact('light'); onToggleLoop(); }} className={`transition-all cursor-pointer hover:scale-125 active:scale-90 shrink-0 outline-none ${isLoop ? 'text-brand-primary drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]' : 'text-white/30'}`}>
+                <button onClick={() => { hapticImpact('light'); onToggleLoop(); }} className={`transition-all cursor-pointer hover:scale-125 active:scale-90 shrink-0 outline-none ${isLoop ? 'text-brand-primary' : 'text-white/30 hover:text-white/60'}`}>
                   <Repeat size={24} className="md:w-7 md:h-7" />
                 </button>
               </div>
@@ -484,7 +484,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                   
                   <div className="relative flex-1 h-10 flex items-center group/slider">
                       <div className="absolute w-full h-[3px] md:h-[4px] bg-white/10 rounded-full pointer-events-none" />
-                      <div className="absolute h-[3px] md:h-[4px] bg-brand-primary rounded-full shadow-[0_0_15px_rgba(99,102,241,0.5)] pointer-events-none" style={{ width: `${volume * 100}%` }} />
+                      <div className="absolute h-[3px] md:h-[4px] bg-brand-primary rounded-full pointer-events-none" style={{ width: `${volume * 100}%` }} />
                       <input type="range" min="0" max="1" step="0.005" value={volume} onChange={(e) => onVolumeChange(parseFloat(e.target.value))} className="absolute w-full h-full opacity-0 cursor-pointer z-20 outline-none" />
                       <div className="absolute w-4 h-4 md:w-5 md:h-5 bg-white rounded-full shadow-2xl scale-0 group-hover/slider:scale-100 transition-transform pointer-events-none z-10 border-2 md:border-4 border-black" style={{ left: `calc(${volume * 100}% - 8px)` }} />
                   </div>
