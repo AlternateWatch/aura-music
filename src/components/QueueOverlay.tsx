@@ -177,7 +177,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({
         <div className="flex items-center gap-3">
           <ListMusic className="text-brand-primary" size={20} />
           <h2 className="text-lg font-bold uppercase tracking-[0.2em] text-white">
-            Play Queue
+            Cola de reproducción
           </h2>
         </div>
 
@@ -194,7 +194,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({
         {/* Currently Playing Section */}
         <div className="mb-10">
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-primary mb-4 ml-2">
-            Now Playing
+            Sonando ahora
           </p>
 
           {currentSong && (
@@ -229,7 +229,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({
         {/* Up Next Section */}
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/20 mb-4 ml-2">
-            Up Next
+            A continuación
           </p>
 
           {upcoming.length > 0 ? (
@@ -278,7 +278,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({
               </div>
 
               <p className="text-[10px] font-bold uppercase tracking-widest">
-                End of Queue
+                Fin de la cola
               </p>
             </div>
           )}

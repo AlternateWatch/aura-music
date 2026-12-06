@@ -39,13 +39,13 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
           onClose();
         } else {
           setIsLogin(true); // Switch to login after successful register
-          alert("Account created! Please login.");
+          alert("¡Cuenta creada! Ya puedes iniciar sesión.");
         }
       } else {
-        setError(data.error || "Authentication failed");
+        setError(data.error || "Error de autenticación");
       }
     } catch (err) {
-      setError("Server connection failed");
+      setError("No se pudo conectar con el servidor");
     }
   };
 
@@ -54,40 +54,40 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#121212]/80 p-8 shadow-2xl backdrop-blur-xl transition-all duration-300">
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold tracking-tighter text-white font-mono uppercase">
-            {isLogin ? 'Login to Aura' : 'Join the Library'}
+            {isLogin ? 'Iniciar sesión en Aura' : 'Únete a Aura'}
           </h2>
           <p className="mt-2 text-sm text-gray-400">
-            {isLogin ? 'Welcome back, listener.' : 'Create an account to contribute music.'}
+            {isLogin ? 'Bienvenido de nuevo.' : 'Crea una cuenta para subir música.'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <div>
-              <label className="block text-xs font-medium uppercase tracking-widest text-gray-500 mb-1">Username</label>
+              <label className="block text-xs font-medium uppercase tracking-widest text-gray-500 mb-1">Usuario</label>
               <input
                 type="text"
                 required
                 className="w-full rounded-lg border border-white/5 bg-white/5 p-3 text-white outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-mono"
-                placeholder="audiophile_99"
+                placeholder="tu_usuario"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
           )}
           <div>
-            <label className="block text-xs font-medium uppercase tracking-widest text-gray-500 mb-1">Email</label>
+            <label className="block text-xs font-medium uppercase tracking-widest text-gray-500 mb-1">Correo electrónico</label>
             <input
               type="email"
               required
               className="w-full rounded-lg border border-white/5 bg-white/5 p-3 text-white outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-mono"
-              placeholder="name@example.com"
+              placeholder="nombre@ejemplo.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
           <div>
-            <label className="block text-xs font-medium uppercase tracking-widest text-gray-500 mb-1">Password</label>
+            <label className="block text-xs font-medium uppercase tracking-widest text-gray-500 mb-1">Contraseña</label>
             <input
               type="password"
               required
@@ -103,7 +103,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
             type="submit"
             className="w-full rounded-lg bg-white p-3 font-bold text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
           >
-            {isLogin ? 'CONTINUE' : 'CREATE ACCOUNT'}
+            {isLogin ? 'CONTINUAR' : 'CREAR CUENTA'}
           </button>
         </form>
 
@@ -112,7 +112,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => 
             onClick={() => setIsLogin(!isLogin)}
             className="text-gray-400 hover:text-white transition-colors underline decoration-purple-500/50 underline-offset-4"
           >
-            {isLogin ? "Don't have an account? Register" : "Already have an account? Login"}
+            {isLogin ? "¿No tienes cuenta? Regístrate" : "¿Ya tienes cuenta? Inicia sesión"}
           </button>
         </div>
 

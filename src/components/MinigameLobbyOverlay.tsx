@@ -39,24 +39,24 @@ export const MinigameLobbyOverlay: React.FC<MinigameLobbyOverlayProps> = ({ isOp
             Aura <span className="text-orange-500">Recon</span>
           </h2>
           <p className="text-white/40 text-sm md:text-base font-medium mb-12 max-w-md">
-            Test your musical knowledge. Listen to the fragment, search your library, and identify the correct track before you run out of lives.
+            Pon a prueba tu oído musical. Escucha el fragmento, busca en tu biblioteca e identifica la canción correcta antes de quedarte sin vidas.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full mb-12 text-left">
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden group">
                 <Volume2 size={24} className="text-white/30 mb-4 group-hover:text-orange-400 transition-colors" />
-                <h3 className="text-white font-bold text-lg mb-1">1. Listen</h3>
-                <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest">10 Second Snippet</p>
+                <h3 className="text-white font-bold text-lg mb-1">1. Escucha</h3>
+                <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest">Fragmento de 10 segundos</p>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden group">
                 <Search size={24} className="text-white/30 mb-4 group-hover:text-orange-400 transition-colors" />
-                <h3 className="text-white font-bold text-lg mb-1">2. Search</h3>
-                <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest">Find in Library</p>
+                <h3 className="text-white font-bold text-lg mb-1">2. Busca</h3>
+                <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest">Encuéntrala en tu biblioteca</p>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden group">
                 <Heart size={24} className="text-white/30 mb-4 group-hover:text-red-500 transition-colors" />
-                <h3 className="text-white font-bold text-lg mb-1">3. Survive</h3>
-                <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest">You have 3 Lives</p>
+                <h3 className="text-white font-bold text-lg mb-1">3. Sobrevive</h3>
+                <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest">Tienes 3 vidas</p>
             </div>
           </div>
 
@@ -64,7 +64,7 @@ export const MinigameLobbyOverlay: React.FC<MinigameLobbyOverlayProps> = ({ isOp
             onClick={onStart}
             className="w-full bg-orange-500 text-black py-5 rounded-2xl font-black uppercase text-lg tracking-[0.2em] shadow-[0_0_40px_rgba(249,115,22,0.4)] hover:bg-orange-400 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
           >
-            Commence Link
+            Empezar partida
           </button>
         </motion.div>
       </motion.div>

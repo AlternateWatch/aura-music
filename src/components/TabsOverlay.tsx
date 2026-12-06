@@ -60,10 +60,10 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
             url: `https://www.songsterr.com/a/wa/song?id=${finalMatch.id}`
           });
         } else {
-          setError(`No interactive tabs found for "${cleanedTitle}"`);
+          setError(`No se encontraron tablaturas interactivas para "${cleanedTitle}"`);
         }
       } catch (err) {
-        setError("Tab Engine connection failure.");
+        setError("Error de conexión con el motor de tablaturas.");
       } finally {
         setIsLoading(false);
       }
@@ -87,7 +87,7 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
           <div className="p-2 bg-brand-primary/10 rounded-lg text-brand-primary"><Guitar size={20} /></div>
           <div>
             <h2 className="text-[14px] font-bold text-white tracking-[0.2em] uppercase font-serif italic leading-none">{song.title}</h2>
-            <p className="text-[9px] text-white/30 font-bold uppercase tracking-[0.3em] mt-2">Interactive Tabs & Notation</p>
+            <p className="text-[9px] text-white/30 font-bold uppercase tracking-[0.3em] mt-2">Tablaturas y notación interactiva</p>
           </div>
         </div>
         <button onClick={onClose} className="p-2 bg-white/5 hover:bg-white/10 rounded-full transition-all text-white/60 hover:text-white"><X size={20} /></button>
@@ -97,13 +97,13 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
         {isLoading ? (
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="animate-spin text-brand-primary" size={40} />
-            <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">Querying Songsterr Database...</p>
+            <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">Consultando base de datos de Songsterr...</p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center gap-4 text-center">
             <div className="w-16 h-16 bg-red-500/5 rounded-full flex items-center justify-center mb-2"><AlertCircle className="text-red-500/40" size={32} /></div>
             <p className="text-[11px] font-bold text-white/30 uppercase tracking-[0.2em] max-w-xs leading-relaxed">{error}</p>
-            <button onClick={onClose} className="mt-4 text-[9px] font-bold text-brand-primary uppercase border border-brand-primary/20 px-8 py-2.5 rounded-full hover:bg-brand-primary/10 transition-all tracking-widest">Return to Library</button>
+            <button onClick={onClose} className="mt-4 text-[9px] font-bold text-brand-primary uppercase border border-brand-primary/20 px-8 py-2.5 rounded-full hover:bg-brand-primary/10 transition-all tracking-widest">Volver a la biblioteca</button>
           </div>
         ) : (
           <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-2xl bg-white/[0.02] border border-white/5 rounded-[40px] p-12 text-center relative overflow-hidden">
@@ -121,15 +121,15 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
                       alt=""
                     />
                 </div>
-                <p className="text-brand-primary text-[10px] font-bold uppercase tracking-[0.4em] mb-3">Engine Synchronized</p>
+                <p className="text-brand-primary text-[10px] font-bold uppercase tracking-[0.4em] mb-3">Motor sincronizado</p>
                 <h3 className="text-4xl md:text-5xl font-serif italic text-white tracking-tighter mb-2">{song.title}</h3>
-                <p className="text-white/40 text-lg font-medium mb-12">by {songData.artist.name}</p>
+                <p className="text-white/40 text-lg font-medium mb-12">por {songData.artist.name}</p>
                 <div className="flex flex-col items-center gap-6">
                     <button onClick={handleLaunch} className="group flex items-center gap-4 bg-white text-black px-10 py-5 rounded-2xl font-bold uppercase text-[12px] tracking-[0.2em] hover:scale-105 active:scale-95 transition-all shadow-[0_0_40px_rgba(255,255,255,0.1)]">
-                        <ExternalLink size={18} /> Launch Interactive Player
+                        <ExternalLink size={18} /> Abrir reproductor interactivo
                     </button>
                     <p className="text-[10px] text-white/20 font-bold uppercase tracking-[0.2em] max-w-sm leading-relaxed">
-                        The player will open in a secure window. You can change instruments, adjust tempo, and view notation there.
+                        El reproductor se abrirá en una ventana segura. Allí podrás cambiar de instrumento, ajustar el tempo y ver la partitura.
                     </p>
                 </div>
             </div>
@@ -139,7 +139,7 @@ export const TabsOverlay: React.FC<TabsOverlayProps> = ({ song, onClose }) => {
 
       <div className="p-4 bg-black/60 border-t border-white/5 text-center">
         <p className="text-[8px] text-white/10 font-bold uppercase tracking-[0.4em]">
-            AURA PORTAL v2.4 • Source: {songData?.id === 'custom' ? 'User-provided Link' : 'Songsterr Engine'}
+            AURA PORTAL v2.4 • Fuente: {songData?.id === 'custom' ? 'Enlace del usuario' : 'Songsterr Engine'}
         </p>
       </div>
     </motion.div>

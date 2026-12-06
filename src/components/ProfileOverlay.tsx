@@ -78,7 +78,7 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-[#121212] border border-white/10 rounded-[40px] p-8 sm:p-10 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto">
         <button onClick={onClose} className="absolute top-8 right-8 text-white/20 hover:text-white transition-colors"><X size={24}/></button>
         {loading ? (
-            <div className="py-20 flex flex-col items-center gap-4"><Loader2 className="animate-spin text-brand-primary" size={32} /><p className="text-[10px] font-bold uppercase tracking-widest text-white/20">Accessing Vault...</p></div>
+            <div className="py-20 flex flex-col items-center gap-4"><Loader2 className="animate-spin text-brand-primary" size={32} /><p className="text-[10px] font-bold uppercase tracking-widest text-white/20">Cargando perfil...</p></div>
         ) : (
             <>
                 <div className="flex flex-col items-center text-center mb-10">
@@ -103,7 +103,7 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <Activity className="text-brand-primary" size={18} />
-                            <div><p className="text-sm font-bold text-white leading-none">Normalizer</p><p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">Automatic Volume Leveling</p></div>
+                            <div><p className="text-sm font-bold text-white leading-none">Normalizador</p><p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">Nivelación automática de volumen</p></div>
                         </div>
                         <button onClick={() => onToggleNormalizer(!isNormalizerEnabled)} className={`w-12 h-6 rounded-full transition-all relative ${isNormalizerEnabled ? 'bg-brand-primary' : 'bg-white/10'}`}>
                             <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${isNormalizerEnabled ? 'left-7' : 'left-1'}`} />
@@ -111,14 +111,14 @@ export const ProfileOverlay: React.FC<ProfileOverlayProps> = ({
                     </div>
                     {onOpenAudioSettings && (
                         <button onClick={onOpenAudioSettings} className="mt-4 w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[10px] font-bold uppercase tracking-widest text-white/50 hover:text-white transition-all outline-none">
-                            Equalizer & loudness settings
+                            Ajustes de ecualizador y volumen
                         </button>
                     )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mb-10">
-                    <div className="text-center p-6 bg-white/[0.02] border border-white/5 rounded-[24px]"><Music size={20} className="mx-auto mb-2 text-white/20" /><h4 className="text-2xl font-bold text-white">{profile?.stats?.tracks}</h4><p className="text-[8px] font-bold uppercase text-white/30 tracking-widest mt-1">Contributions</p></div>
-                    <div className="text-center p-6 bg-white/[0.02] border border-white/5 rounded-[24px]"><ListMusic size={20} className="mx-auto mb-2 text-white/20" /><h4 className="text-2xl font-bold text-white">{profile?.stats?.playlists}</h4><p className="text-[8px] font-bold uppercase text-white/30 tracking-widest mt-1">Library Lists</p></div>
+                    <div className="text-center p-6 bg-white/[0.02] border border-white/5 rounded-[24px]"><Music size={20} className="mx-auto mb-2 text-white/20" /><h4 className="text-2xl font-bold text-white">{profile?.stats?.tracks}</h4><p className="text-[8px] font-bold uppercase text-white/30 tracking-widest mt-1">Aportaciones</p></div>
+                    <div className="text-center p-6 bg-white/[0.02] border border-white/5 rounded-[24px]"><ListMusic size={20} className="mx-auto mb-2 text-white/20" /><h4 className="text-2xl font-bold text-white">{profile?.stats?.playlists}</h4><p className="text-[8px] font-bold uppercase text-white/30 tracking-widest mt-1">Playlists</p></div>
                 </div>
 
                 <div className="flex items-center gap-4 p-4 bg-white/[0.02] border border-white/5 rounded-2xl"><Mail size={16} className="text-white/20" /><p className="text-sm font-medium text-white/60">{profile?.email}</p></div>

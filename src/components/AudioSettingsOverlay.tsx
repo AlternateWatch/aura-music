@@ -170,12 +170,12 @@ const meterPct = (lufs: number) =>
   Math.max(0, Math.min(100, ((lufs - METER_MIN) / (METER_MAX - METER_MIN)) * 100));
 
 const sourceLabel = (s: AudioStatus): string => {
-  if (s.meter === "unsupported" && s.source !== "cache") return "Live meter unavailable on this device";
+  if (s.meter === "unsupported" && s.source !== "cache") return "Medidor en vivo no disponible en este dispositivo";
   switch (s.source) {
-    case "cache": return "Track analysed · exact level applied";
-    case "live": return `Measuring as it plays · ${Math.round(s.coverage * 100)}%`;
-    case "prior": return "Starting from your library average · measuring…";
-    case "waiting": return s.graphReady ? "Listening to the first seconds…" : "Starts with the next play";
+    case "cache": return "Pista analizada · nivel exacto aplicado";
+    case "live": return `Midiendo al reproducir · ${Math.round(s.coverage * 100)}%`;
+    case "prior": return "Partiendo de la media de tu biblioteca · midiendo…";
+    case "waiting": return s.graphReady ? "Escuchando los primeros segundos…" : "Empezará en la próxima reproducción";
     default: return "";
   }
 };
@@ -196,13 +196,13 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
         <div className="flex items-center gap-3">
           <Activity className="text-brand-primary" size={18} />
           <div>
-            <p className="text-sm font-bold text-white leading-none">Normalizer</p>
+            <p className="text-sm font-bold text-white leading-none">Normalizador</p>
             <p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">
-              Loudness matching between tracks
+              Iguala el volumen entre pistas
             </p>
           </div>
         </div>
-        <Toggle on={n.enabled} onClick={() => set({ enabled: !n.enabled })} label="Normalizer" />
+        <Toggle on={n.enabled} onClick={() => set({ enabled: !n.enabled })} label="Normalizador" />
       </div>
 
       <div className={`mt-5 transition-opacity ${n.enabled ? "" : "opacity-40 pointer-events-none"}`}>
@@ -244,17 +244,17 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
               className="absolute top-2 -translate-x-1/2 text-[8px] font-bold uppercase tracking-widest text-brand-primary/70 whitespace-nowrap"
               style={{ left: `${meterPct(n.targetLufs)}%` }}
             >
-              target
+              objetivo
             </span>
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3 mt-4">
-          <Stat label="Track loudness" value={showLive && status.lufs !== null ? `${status.lufs.toFixed(1)} LUFS` : "—"} />
-          <Stat label="Adjustment" value={showLive && status.source !== "waiting" ? `${fmtDb(status.gainDb)} dB` : "—"} />
+          <Stat label="Sonoridad" value={showLive && status.lufs !== null ? `${status.lufs.toFixed(1)} LUFS` : "—"} />
+          <Stat label="Ajuste" value={showLive && status.source !== "waiting" ? `${fmtDb(status.gainDb)} dB` : "—"} />
           <Stat
-            label="Limiter"
-            value={showLive && status.limiterReductionDb < -0.3 ? `${status.limiterReductionDb.toFixed(1)} dB` : "idle"}
+            label="Limitador"
+            value={showLive && status.limiterReductionDb < -0.3 ? `${status.limiterReductionDb.toFixed(1)} dB` : "inactivo"}
           />
         </div>
 
@@ -266,7 +266,7 @@ const NormalizerSection: React.FC<Pick<Props, "settings" | "onChange" | "subscri
           onClick={onClearLoudnessCache}
           className="mt-3 text-[9px] font-bold uppercase tracking-widest text-white/20 hover:text-white/60 transition-colors outline-none"
         >
-          Forget saved analyses
+          Olvidar análisis guardados
         </button>
       </div>
     </section>
@@ -321,7 +321,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
         onClick={(e) => e.stopPropagation()}
         className="bg-[#121212] border border-white/10 rounded-[40px] p-6 md:p-10 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl relative"
       >
-        <button onClick={onClose} aria-label="Close" className="absolute top-6 right-6 md:top-8 md:right-8 text-white/20 hover:text-white transition-colors outline-none">
+        <button onClick={onClose} aria-label="Cerrar" className="absolute top-6 right-6 md:top-8 md:right-8 text-white/20 hover:text-white transition-colors outline-none">
           <X size={24} />
         </button>
 
@@ -348,7 +348,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                     <Activity className="text-brand-primary" size={18} />
                     <div>
                       <p className="text-sm font-bold text-white leading-none">Crossfade</p>
-                      <p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">Smooth transition between tracks</p>
+                      <p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">Transición suave entre pistas</p>
                     </div>
                   </div>
                   <Toggle
@@ -361,7 +361,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                 {settings.crossfade.enabled && (
                   <div className="pt-1 pb-2 pl-7">
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/40">Duration</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/40">Duración</span>
                       <span className="text-[11px] font-mono font-bold text-brand-primary tabular-nums">
                         {settings.crossfade.duration} s
                       </span>
@@ -381,7 +381,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                           },
                         })
                       }
-                      aria-label="Crossfade duration"
+                      aria-label="Duración del crossfade"
                       className="w-full mt-2 accent-brand-primary cursor-pointer"
                       style={{ accentColor: "var(--color-brand-primary, #F27D26)" }}
                     />
@@ -399,7 +399,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                 <div className="flex items-center gap-3">
                   <Zap className="text-brand-primary" size={18} />
                   <div>
-                    <p className="text-sm font-bold text-white leading-none">Gapless Playback</p>
+                    <p className="text-sm font-bold text-white leading-none">Reproducción sin pausas</p>
                     <p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">0 ms · Sin silencios entre pistas continuas</p>
                   </div>
                 </div>
@@ -409,7 +409,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                     ...settings,
                     gapless: { enabled: !(settings.gapless?.enabled ?? true) }
                   })}
-                  label="Gapless Playback"
+                  label="Reproducción sin pausas"
                 />
               </div>
 
@@ -715,11 +715,11 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
               <div className="flex items-center gap-3">
                 <SlidersHorizontal className="text-brand-primary" size={18} />
                 <div>
-                  <p className="text-sm font-bold text-white leading-none">Equalizer</p>
-                  <p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">10-band graphic EQ</p>
+                  <p className="text-sm font-bold text-white leading-none">Ecualizador</p>
+                  <p className="text-[9px] font-bold uppercase text-white/20 tracking-wider mt-1">Ecualizador gráfico de 10 bandas</p>
                 </div>
               </div>
-              <Toggle on={eq.enabled} onClick={() => setEq({ enabled: !eq.enabled })} label="Equalizer" />
+              <Toggle on={eq.enabled} onClick={() => setEq({ enabled: !eq.enabled })} label="Ecualizador" />
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -740,7 +740,7 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
               ))}
               {eq.preset === CUSTOM_PRESET_ID && (
                 <span className="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white">
-                  Custom
+                  Personalizado
                 </span>
               )}
             </div>
@@ -753,13 +753,13 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                 ))}
               </div>
               <p className="mt-2 text-center text-[9px] font-bold uppercase tracking-widest text-white/15">
-                Double-click a band to reset it
+                Doble clic en una banda para restablecerla
               </p>
             </div>
 
             <div className="mt-6 pt-5 border-t border-white/5">
               <div className="flex items-center justify-between gap-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Preamp</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Preamplificador</p>
                 <span className="text-[11px] font-mono font-bold text-white/60 tabular-nums">
                   {fmtDb(eq.preamp)} dB
                   {eq.autoPreamp && Math.abs(autoDb) >= 0.05 && (
@@ -771,24 +771,24 @@ export const AudioSettingsOverlay: React.FC<Props> = ({
                 type="range" min={-12} max={12} step={0.5} value={eq.preamp}
                 onChange={(e) => setEq({ preamp: parseFloat(e.target.value) })}
                 onDoubleClick={() => setEq({ preamp: 0 })}
-                aria-label="Preamp"
+                aria-label="Preamplificador"
                 className="w-full mt-3 accent-brand-primary cursor-pointer"
                 style={{ accentColor: "var(--color-brand-primary, #F27D26)" }}
               />
 
               <div className="flex items-center justify-between gap-4 mt-4">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Keep volume constant</p>
-                  <p className="text-[9px] text-white/20 mt-0.5">Lowers the level when you boost, so louder never fools you into thinking it sounds better.</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Mantener volumen constante</p>
+                  <p className="text-[9px] text-white/20 mt-0.5">Reduce el nivel al subir bandas para evitar que un mayor volumen engañe al oído.</p>
                 </div>
-                <Toggle on={eq.autoPreamp} onClick={() => setEq({ autoPreamp: !eq.autoPreamp })} label="Keep volume constant" />
+                <Toggle on={eq.autoPreamp} onClick={() => setEq({ autoPreamp: !eq.autoPreamp })} label="Mantener volumen constante" />
               </div>
 
               <button
                 onClick={reset}
                 className="mt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-white/30 hover:text-white transition-colors outline-none"
               >
-                <RotateCcw size={12} /> Reset equalizer
+                <RotateCcw size={12} /> Restablecer ecualizador
               </button>
             </div>
           </section>

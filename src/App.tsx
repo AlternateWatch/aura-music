@@ -1974,7 +1974,7 @@ useEffect(() => {
   };
 
   const startMinigame = () => {
-    if (songs.length === 0) return alert("Library empty.");
+    if (songs.length === 0) return alert("La biblioteca está vacía.");
     if (isPlaying) { setIsPlaying(false); audioObj.audioRef.current?.pause(); }
     setIsMinigameLobbyOpen(false);
     setIsMinigameActive(true);
@@ -2006,7 +2006,7 @@ useEffect(() => {
     setIsMinigameActive(false);
     setMinigameTargetSong(null);
     setMinigameTime(0);
-    alert(`Game Over! Final Recon Score: ${finalScore}`);
+    alert(`¡Fin de la partida! Puntuación final de Recon: ${finalScore}`);
   };
 
   const handleMinigameGuess = (song: Song) => {
@@ -2951,7 +2951,7 @@ audioObj.seek(0);
 
   const handlePurgeCovers = async () => {
     if (!isDesktop) {
-      if (!window.confirm("⚠️ WARNING: This is a destructive operation. It will normalize all album covers and permanently delete redundant files from the server. Are you sure?")) {
+      if (!window.confirm("⚠️ AVISO: Esta es una operación destructiva. Normalizará todas las portadas de álbumes y eliminará permanentemente los archivos redundantes del servidor. ¿Estás seguro?")) {
         return;
       }
     }
@@ -2968,7 +2968,7 @@ audioObj.seek(0);
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.error || "Failed to purge covers");
+        throw new Error(err.error || "No se pudieron limpiar las portadas");
       }
 
       const data = await res.json();
@@ -2978,7 +2978,7 @@ audioObj.seek(0);
         files: data.filesDeleted
       });
 
-      const msg = `✅ Purge Complete!\n\nAlbums Processed: ${data.albumsProcessed}\nTracks Updated: ${data.tracksUpdated}\nFiles Deleted: ${data.filesDeleted}`;
+      const msg = `✅ ¡Limpieza completada!\n\nÁlbumes procesados: ${data.albumsProcessed}\nCanciones actualizadas: ${data.tracksUpdated}\nArchivos eliminados: ${data.filesDeleted}`;
 
       if (isDesktop) {
         console.log(msg);
@@ -3379,11 +3379,11 @@ audioObj.seek(0);
         setTrackToDelete(null);
         loadContent();
       } else {
-        alert("Failed to delete track.");
+        alert("No se pudo eliminar la canción.");
       }
     } catch (err) {
       console.error("Error deleting track:", err);
-      alert("An error occurred while deleting the track.");
+      alert("Ocurrió un error al eliminar la canción.");
     }
   };
 
@@ -4374,9 +4374,9 @@ useEffect(() => {
                     setSelectedAlbumName(null);
                     setSelectedArtistName(null);
                   }
-                }} className={`transition-colors ${!showModeration && activePlaylistId === "all" ? (activeTheme === 'light' ? 'text-black border-b border-brand-primary' : 'text-white border-b border-brand-primary pb-1') : ""}`}>Library</button>
-                {(userRole === "admin" || userRole === "moderator") && <button onClick={() => { setShowModeration(true); setSelectedAlbumName(null); setSelectedArtistName(null); }} className={`flex items-center gap-2 transition-colors ${showModeration ? 'text-brand-primary border-b border-brand-primary pb-1' : 'text-white/40 hover:text-white'}`}><ShieldCheck size={12}/> Moderation</button>}
-                <button onClick={() => setIsSessionOpen(true)} className={`flex items-center gap-2 transition-colors ${socketObj.currentSession ? 'text-brand-primary animate-pulse font-black' : 'text-white/40'}`}><Users size={12} /> Session</button>
+                }} className={`transition-colors ${!showModeration && activePlaylistId === "all" ? (activeTheme === 'light' ? 'text-black border-b border-brand-primary' : 'text-white border-b border-brand-primary pb-1') : ""}`}>Biblioteca</button>
+                {(userRole === "admin" || userRole === "moderator") && <button onClick={() => { setShowModeration(true); setSelectedAlbumName(null); setSelectedArtistName(null); }} className={`flex items-center gap-2 transition-colors ${showModeration ? 'text-brand-primary border-b border-brand-primary pb-1' : 'text-white/40 hover:text-white'}`}><ShieldCheck size={12}/> Moderación</button>}
+                <button onClick={() => setIsSessionOpen(true)} className={`flex items-center gap-2 transition-colors ${socketObj.currentSession ? 'text-brand-primary animate-pulse font-black' : 'text-white/40'}`}><Users size={12} /> Sesión</button>
                 {token && <button onClick={() => setIsSocialHubOpen(true)} className="relative flex items-center gap-2 text-white/40 hover:text-white transition-colors cursor-pointer"><Users size={12} /> Social{socketObj.unreadSenders.length > 0 && <span className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-red-500 rounded-full animate-pulse shadow-xl" />}</button>}
               </div>
               <div className="flex-1 min-w-0 max-w-md ml-2 md:ml-8 relative -translate-x-[12px]">
@@ -4423,7 +4423,7 @@ useEffect(() => {
                     className="bg-brand-primary text-black px-3 md:px-4 py-1.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase flex items-center gap-2 hover:scale-105 transition-all cursor-pointer"
                   >
                     <Plus size={14}/>
-                    <span className="hidden xs:inline">Upload</span>
+                    <span className="hidden xs:inline">Subir</span>
                   </button>
 
                   {/* 2. DESKTOP OPTIONS MENU */}
@@ -4609,7 +4609,7 @@ useEffect(() => {
                         ? 'text-black/50 hover:text-red-500'
                         : 'text-white/40 hover:text-red-400'
                     }`}
-                    title="Log out"
+                    title="Cerrar sesión"
                   >
                     <LogOut size={18} strokeWidth={2} />
                   </button>
@@ -4622,10 +4622,10 @@ useEffect(() => {
                         ? 'text-black/50 hover:text-brand-primary'
                         : 'text-white/40 hover:text-brand-primary'
                     }`}
-                    title="Profile"
+                    title="Perfil"
                   >
                     {resolvedProfilePic ? (
-                      <img src={resolvedProfilePic} alt="Profile" className="w-7 h-7 rounded-full object-cover hover:scale-105 transition-transform" />
+                      <img src={resolvedProfilePic} alt="Perfil" className="w-7 h-7 rounded-full object-cover hover:scale-105 transition-transform" />
                     ) : (
                       <User size={18} strokeWidth={2} />
                     )}
@@ -4634,7 +4634,7 @@ useEffect(() => {
                   {/* MOBILE MENU TOGGLE */}
                   <button
     onClick={() => setIsMobileMenuOpen(prev => !prev)}
-    aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+    aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
     aria-expanded={isMobileMenuOpen}
     className={`lg:hidden w-9 h-9 -mr-1.5 rounded-full flex items-center justify-center transition-colors active:scale-90 duration-150 ${
       isMobileMenuOpen
@@ -4647,7 +4647,7 @@ useEffect(() => {
     </span>
   </button>
 </div>
-              ) : ( <button onClick={() => setIsAuthModalOpen(true)} className="px-5 py-2 rounded-full text-[10px] font-bold uppercase bg-white text-black hover:scale-105 transition-all cursor-pointer">Sign In</button> )}
+              ) : ( <button onClick={() => setIsAuthModalOpen(true)} className="px-5 py-2 rounded-full text-[10px] font-bold uppercase bg-white text-black hover:scale-105 transition-all cursor-pointer">Iniciar sesión</button> )}
             </div>
           </motion.nav>
         )}
@@ -4695,13 +4695,13 @@ transition={{
               </div>
 
               <div className="text-lg font-bold tracking-tight">
-                Menu
+                Menú
               </div>
             </div>
 
             <button
               onClick={() => setIsMobileMenuOpen(false)}
-              aria-label="Close menu"
+              aria-label="Cerrar menú"
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-all active:scale-90 duration-150 ${
                 activeTheme === "light"
                   ? "bg-black/5 hover:bg-black/10 active:bg-black/15"
@@ -4743,11 +4743,11 @@ transition={{
 
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold">
-                Library
+                Biblioteca
               </div>
 
               <div className="text-[10px] opacity-40">
-                Your music collection
+                Tu colección de música
               </div>
             </div>
 
@@ -4781,11 +4781,11 @@ transition={{
 
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold">
-                Offline Tracks ({offlineIds.size})
+                Sin conexión ({offlineIds.size})
               </div>
 
               <div className="text-[10px] opacity-40">
-                Available without internet
+                Disponibles sin internet
               </div>
             </div>
 
@@ -4843,7 +4843,7 @@ transition={{
                       : "hover:bg-white/5"
                   }`}
                 >
-                  No playlists yet. Create one.
+                  Aún no tienes playlists. Crea una.
                 </button>
               ) : (
                 playlists.map((p) => (
@@ -4917,7 +4917,7 @@ transition={{
                             handleDeletePlaylist(p.id);
                           }}
                           className="mr-1.5 p-2 rounded-md text-red-500/50 active:text-red-500 active:bg-red-500/10 transition-colors shrink-0"
-                          aria-label={`Delete playlist ${p.name}`}
+                          aria-label={`Eliminar playlist ${p.name}`}
                           title="Eliminar playlist"
                         >
                           <Trash2 size={13} />
@@ -4962,11 +4962,11 @@ transition={{
 
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold">
-                Create playlist
+                Crear playlist
               </div>
 
               <div className="text-[10px] opacity-40">
-                Make a new collection
+                Crea una nueva colección
               </div>
             </div>
           </button>
@@ -4982,7 +4982,7 @@ transition={{
 
           {/* ETIQUETA DE SECCIÓN */}
           <div className="px-4 pt-4 pb-1 text-[10px] uppercase tracking-[0.18em] font-bold opacity-40">
-            More
+            Más
           </div>
 
           {/* SESSION */}
@@ -5007,11 +5007,11 @@ transition={{
 
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold">
-                Session
+                Sesión
               </div>
 
               <div className="text-[10px] opacity-40">
-                Listen together
+                Escucha en grupo
               </div>
             </div>
 
@@ -5045,7 +5045,7 @@ transition={{
                 </div>
 
                 <div className="text-[10px] opacity-40">
-                  Friends and messages
+                  Amigos y mensajes
                 </div>
               </div>
 
@@ -5156,7 +5156,7 @@ transition={{
                 <div className="text-[10px] opacity-40">
                   {new Date().getMonth() === 11 && new Date().getDate() >= 2
                     ? `¡Tu Wrapped ${new Date().getFullYear()} ya está listo!`
-                    : 'Your listening stats'}
+                    : 'Tus estadísticas de escucha'}
                 </div>
               </div>
 
@@ -5182,11 +5182,11 @@ transition={{
 
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold">
-                Personalization
+                Personalización
               </div>
 
               <div className="text-[10px] opacity-40">
-                Appearance and preferences
+                Apariencia y preferencias
               </div>
             </div>
 
@@ -5212,11 +5212,11 @@ transition={{
 
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold">
-                  Moderation
+                  Moderación
                 </div>
 
                 <div className="text-[10px] opacity-40">
-                  Manage Aura
+                  Gestionar Aura
                 </div>
               </div>
 
@@ -5243,11 +5243,11 @@ transition={{
 
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold">
-                  Profile
+                  Perfil
                 </div>
 
                 <div className="text-[10px] opacity-40">
-                  Your Aura profile
+                  Tu perfil de Aura
                 </div>
               </div>
 
@@ -5270,11 +5270,11 @@ transition={{
 
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold">
-                  Log out
+                  Cerrar sesión
                 </div>
 
                 <div className="text-[10px] text-red-400/50">
-                  Sign out of Aura
+                  Salir de tu cuenta de Aura
                 </div>
               </div>
             </button>
@@ -5311,12 +5311,12 @@ transition={{
                         </div>
                       </div>
                       <ul className="space-y-4 text-[13px] font-medium">
-                        <li key="stream-all" className={`cursor-pointer transition-all ${activePlaylistId === "all" ? "text-brand-primary" : "text-white/50 hover:text-white"}`} onClick={() => { setActivePlaylistId("all"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>Global Stream</li>
+                        <li key="stream-all" className={`cursor-pointer transition-all ${activePlaylistId === "all" ? "text-brand-primary" : "text-white/50 hover:text-white"}`} onClick={() => { setActivePlaylistId("all"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>Todas las canciones</li>
                         <li key="liked-songs" className={`flex items-center gap-2 cursor-pointer transition-all ${activePlaylistId === "liked" ? "text-red-500 font-bold" : "text-white/50 hover:text-white"}`} onClick={() => { setActivePlaylistId("liked"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>
-                            <Heart size={14} fill={activePlaylistId === "liked" ? "currentColor" : "none"} /> Liked Tracks
+                            <Heart size={14} fill={activePlaylistId === "liked" ? "currentColor" : "none"} /> Favoritas
                         </li>
                         <li key="offline-songs" className={`flex items-center gap-2 cursor-pointer transition-all ${activePlaylistId === "offline" ? "text-emerald-400 font-bold" : "text-white/50 hover:text-white"}`} onClick={() => { setActivePlaylistId("offline"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>
-                            <Download size={14} /> Offline Tracks ({offlineIds.size})
+                            <Download size={14} /> Sin conexión ({offlineIds.size})
                         </li>
                         {playlists.map(p => (
                             <li key={p.id} className="group flex items-center justify-between cursor-pointer">
@@ -5363,12 +5363,12 @@ transition={{
                           </div>
                       </div>
                     )}
-                    <div><h3 className="text-[10px] uppercase font-bold text-white/30 mb-6 tracking-widest flex items-center gap-2"><Clock size={12}/> History</h3><div className="space-y-4">{recentlyPlayed.map((song) => (<div key={song.id} className="flex items-center gap-4 group cursor-pointer" onClick={() => { if(isMinigameActive) handleMinigameGuess(song); else handlePlaySong(song); }}><div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-white/10 group-hover:scale-105 transition-transform bg-white/5"><img src={getCachedOfflineBlobUrl(song.coverUrl) || getThumbnailUrl(song.coverUrl, 150) || DEFAULT_COVER} onError={(e) => { if (!e.currentTarget.src.includes('default_cover.jpg') && !e.currentTarget.src.includes('default-cover.jpg')) { e.currentTarget.src = DEFAULT_COVER; } }} className="w-full h-full object-cover" alt={song.title} /></div><div className="overflow-hidden"><p className="text-[11px] font-bold tabular-nums truncate text-white">{song.title}</p></div></div>))}</div></div>
+                    <div><h3 className="text-[10px] uppercase font-bold text-white/30 mb-6 tracking-widest flex items-center gap-2"><Clock size={12}/> Historial</h3><div className="space-y-4">{recentlyPlayed.map((song) => (<div key={song.id} className="flex items-center gap-4 group cursor-pointer" onClick={() => { if(isMinigameActive) handleMinigameGuess(song); else handlePlaySong(song); }}><div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-white/10 group-hover:scale-105 transition-transform bg-white/5"><img src={getCachedOfflineBlobUrl(song.coverUrl) || getThumbnailUrl(song.coverUrl, 150) || DEFAULT_COVER} onError={(e) => { if (!e.currentTarget.src.includes('default_cover.jpg') && !e.currentTarget.src.includes('default-cover.jpg')) { e.currentTarget.src = DEFAULT_COVER; } }} className="w-full h-full object-cover" alt={song.title} /></div><div className="overflow-hidden"><p className="text-[11px] font-bold tabular-nums truncate text-white">{song.title}</p></div></div>))}</div></div>
                 </div>
                 <div className="mt-auto pt-6">
                   <div onClick={() => setIsPersonalizationOpen(true)} className="p-5 rounded-[28px] border border-white/5 bg-white/5 cursor-pointer flex items-center gap-4 hover:bg-white/[0.08] transition-all">
                     <Palette size={18} className="text-brand-primary" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">Aesthetic</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">Personalizar</span>
                   </div>
                 </div>
             </motion.aside>
@@ -5462,7 +5462,7 @@ transition={{
                         }}
                         className="flex items-center gap-1 px-3 py-1 rounded-full bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20 transition-all cursor-pointer text-[10px] font-bold uppercase tracking-wider"
                       >
-                        <Edit2 size={12} /> Edit Bio
+                        <Edit2 size={12} /> Editar bio
                       </button>
                     )}
                   </div>
@@ -5834,10 +5834,10 @@ transition={{
                               {currentSong && !heroImageError ? <img src={resolvedCoverUrl || undefined} className="w-full h-full object-cover grayscale-[0.3] brightness-75 transition-transform duration-1000" onError={() => setHeroImageError(true)} /> : <div className="w-full h-full flex flex-col items-center justify-center text-white/5"><Music2 size={80} /></div>}
                           </motion.div>
                           <div className="z-20">
-                              <p className="text-[9px] md:text-[11px] uppercase tracking-[0.4em] text-brand-primary font-bold mb-2 md:mb-3">{currentSong ? "Now Streaming" : "Library Core"}</p>
-                              <h1 className="text-3xl md:text-6xl font-serif italic text-white mb-2 leading-none truncate">{currentSong?.title || "AURA Library"}</h1>
+                              <p className="text-[9px] md:text-[11px] uppercase tracking-[0.4em] text-brand-primary font-bold mb-2 md:mb-3">{currentSong ? "Sonando ahora" : "Tu biblioteca"}</p>
+                              <h1 className="text-3xl md:text-6xl font-serif italic text-white mb-2 leading-none truncate">{currentSong?.title || "Biblioteca AURA"}</h1>
                               {currentSong && <p className="text-white/60 italic mb-4 md:mb-6 font-serif text-sm md:text-lg">{currentSong.artist}</p>}
-                              <div className="flex gap-4"><button onClick={() => currentSong && setIsPlaying(!isPlaying)} className="px-6 md:px-8 py-2 md:py-2.5 rounded-full bg-white text-black font-bold text-[9px] md:text-[10px] uppercase shadow-xl hover:scale-105 transition-all cursor-pointer">{isPlaying ? "Pause" : "Resume"}</button></div>
+                              <div className="flex gap-4"><button onClick={() => currentSong && setIsPlaying(!isPlaying)} className="px-6 md:px-8 py-2 md:py-2.5 rounded-full bg-white text-black font-bold text-[9px] md:text-[10px] uppercase shadow-xl hover:scale-105 transition-all cursor-pointer">{isPlaying ? "Pausar" : "Reanudar"}</button></div>
                           </div>
                       </section>
                     );
@@ -5853,11 +5853,11 @@ transition={{
                                 <>
                                   <h2 className="text-[10px] md:text-[11px] uppercase tracking-[0.3em] md:tracking-[0.4em] font-bold text-white/40">
                                     {isMinigameActive
-                                      ? "RECON MINIGAME - CLICK TO GUESS"
+                                      ? "MINIJUEGO RECON - PULSA PARA ADIVINAR"
                                       : selectedAlbumName
-                                      ? `ALBUM: ${selectedAlbumName.toUpperCase()}`
+                                      ? `ÁLBUM: ${selectedAlbumName.toUpperCase()}`
                                       : showModeration
-                                      ? "PENDING QUEUE"
+                                      ? "COLA PENDIENTE"
                                       : activePlaylistId === 'all'
                                       ? (
                                         <span className="flex items-center gap-1 sm:gap-1.5 p-1 rounded-2xl bg-white/5 border border-white/10 shrink-0 normal-case max-w-full overflow-x-auto scrollbar-hide">
@@ -5905,12 +5905,12 @@ transition={{
                                         </span>
                                       )
                                       : activePlaylistId === 'liked'
-                                      ? "Favorite Tracks"
+                                      ? "Favoritas"
                                       : activePlaylistId === 'offline'
-                                      ? "Offline Tracks"
+                                      ? "Sin conexión"
                                       : currentPlaylist
                                       ? `Canciones (${songs.length})`
-                                      : "Playlist Stream"}
+                                      : "Playlist"}
                                   </h2>
                                   {!selectedAlbumName && !isMinigameActive && (
                                     <div className="flex flex-wrap items-center gap-3">
@@ -6000,19 +6000,19 @@ transition={{
                                                 {isPurging ? (
                                                   <>
                                                     <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                                    Purging...
+                                                    Limpiando...
                                                   </>
                                                 ) : (
                                                   <>
-                                                    <AlertTriangle size={10}/> Purge Album Covers
+                                                    <AlertTriangle size={10}/> Limpiar portadas
                                                   </>
                                                 )}
                                               </button>
                                               {purgeStats && !isPurging && (
                                                 <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[8px] text-amber-200 space-y-0.5 animate-in fade-in slide-in-from-top-1">
-                                                  <p>Albums: {purgeStats.albums}</p>
-                                                  <p>Tracks: {purgeStats.tracks}</p>
-                                                  <p>Files: {purgeStats.files}</p>
+                                                  <p>Álbumes: {purgeStats.albums}</p>
+                                                  <p>Canciones: {purgeStats.tracks}</p>
+                                                  <p>Archivos: {purgeStats.files}</p>
                                                 </div>
                                               )}
                                             </div>
@@ -6062,13 +6062,13 @@ transition={{
                                       )}
                                       {!showModeration && (
                                         <div className={`flex p-1 rounded-full border border-white/5 bg-white/5`}>
-                                          {(['all', 'mp3', 'flac'] as const).map(f => (<button key={f} onClick={() => setFormatFilter(f)} className={`px-3 md:px-4 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest transition-all cursor-pointer ${formatFilter === f ? 'bg-brand-primary text-black' : 'text-white/30 hover:text-white'}`}>{f}</button>))}
+                                          {(['all', 'mp3', 'flac'] as const).map(f => (<button key={f} onClick={() => setFormatFilter(f)} className={`px-3 md:px-4 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest transition-all cursor-pointer ${formatFilter === f ? 'bg-brand-primary text-black' : 'text-white/30 hover:text-white'}`}>{f === 'all' ? 'Todo' : f}</button>))}
                                         </div>
                                       )}
                                       {!showModeration && (
                                         <div className={`flex items-center gap-2 p-1 rounded-full border border-white/5 bg-white/5`}>
                                           <div className="px-2 text-white/20"><ArrowUpDown size={12}/></div>
-                                          {(['first', 'name', 'album', 'artist'] as const).map(s => (<button key={s} onClick={() => setSortBy(s)} className={`px-3 md:px-4 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest transition-all cursor-pointer ${sortBy === s ? 'bg-white text-black' : 'text-white/30 hover:text-white'}`}>{s}</button>))}
+                                          {([{ id: 'first', label: 'Recientes' }, { id: 'name', label: 'Título' }, { id: 'album', label: 'Álbum' }, { id: 'artist', label: 'Artista' }] as const).map(s => (<button key={s.id} onClick={() => setSortBy(s.id)} className={`px-3 md:px-4 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest transition-all cursor-pointer ${sortBy === s.id ? 'bg-white text-black' : 'text-white/30 hover:text-white'}`}>{s.label}</button>))}
                                         </div>
                                       )}
                                     </div>
@@ -6111,7 +6111,7 @@ transition={{
                                 </button>
                               );
                             })()}
-                            <button onClick={handleNavigateBack} className="cursor-pointer text-[10px] font-bold text-brand-primary uppercase tracking-widest">Back</button>
+                            <button onClick={handleNavigateBack} className="cursor-pointer text-[10px] font-bold text-brand-primary uppercase tracking-widest">Volver</button>
                           </div>
                         )}
                     </div>
@@ -6391,7 +6391,7 @@ transition={{
                                         />
                                       </div>
                                       <h3 className="text-xl md:text-sm font-bold truncate text-white">{item.title}</h3>
-                                      <p className="text-sm md:text-[10px] uppercase font-bold tracking-widest text-white/40 truncate">{item.trackCount} Tracks Found</p>
+                                      <p className="text-sm md:text-[10px] uppercase font-bold tracking-widest text-white/40 truncate">{item.trackCount} {item.trackCount === 1 ? 'pista' : 'pistas'}</p>
                                     </div>
 
                                 /* 3. TARJETA DE CANCIÓN */
@@ -6432,8 +6432,8 @@ transition={{
                                       />
                                       {showModeration && (
                                         <div className="absolute top-2 left-1/2 -translate-x-1/2 flex gap-2 z-50 animate-in fade-in zoom-in duration-200">
-                                          <button onClick={(e) => { e.stopPropagation(); handleModerate(item.id, 'approved'); }} className="cursor-pointer bg-green-500 text-black px-3 py-1.5 rounded-full text-[8px] md:text-[9px] font-black uppercase shadow-xl hover:scale-105 transition-all">Approve</button>
-                                          <button onClick={(e) => { e.stopPropagation(); handleModerate(item.id, 'rejected'); }} className="cursor-pointer bg-red-500 text-white px-3 py-1.5 rounded-full text-[8px] md:text-[9px] font-black uppercase shadow-xl hover:scale-105 transition-all">Reject</button>
+                                          <button onClick={(e) => { e.stopPropagation(); handleModerate(item.id, 'approved'); }} className="cursor-pointer bg-green-500 text-black px-3 py-1.5 rounded-full text-[8px] md:text-[9px] font-black uppercase shadow-xl hover:scale-105 transition-all">Aprobar</button>
+                                          <button onClick={(e) => { e.stopPropagation(); handleModerate(item.id, 'rejected'); }} className="cursor-pointer bg-red-500 text-white px-3 py-1.5 rounded-full text-[8px] md:text-[9px] font-black uppercase shadow-xl hover:scale-105 transition-all">Rechazar</button>
                                         </div>
                                       )}
                                     </div>
@@ -6468,7 +6468,7 @@ transition={{
                   onClick={() => setIsFocusMode(false)} 
                   className="absolute top-10 left-10 z-50 px-8 py-3 rounded-full border border-white/10 bg-white/5 text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-white hover:bg-white/10 transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <ChevronLeft size={14}/> Back to Library
+                  <ChevronLeft size={14}/> Volver a la biblioteca
                 </button>
 
                 <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center gap-12 w-full max-w-4xl text-center px-10">
@@ -6688,7 +6688,7 @@ getCurrentTime={audioObj.getCurrentTime}
           </div>
         </motion.div>
       )}</AnimatePresence>
-      <AnimatePresence>{socketObj.activeInvite && ( <div className="fixed top-20 right-8 z-[500]"><motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }} className="bg-[#121212] border border-brand-primary/30 rounded-2xl p-6 shadow-2xl flex flex-col gap-4 text-white"><p className="text-xs font-bold tabular-nums">{socketObj.activeInvite.from} invited you.</p><button onClick={() => { handleJoinSession(socketObj.activeInvite!.code); socketObj.setActiveInvite(null); }} className="bg-brand-primary text-black font-bold py-2 rounded-lg text-[10px]">Join</button></motion.div></div> )}</AnimatePresence>
+      <AnimatePresence>{socketObj.activeInvite && ( <div className="fixed top-20 right-8 z-[500]"><motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }} className="bg-[#121212] border border-brand-primary/30 rounded-2xl p-6 shadow-2xl flex flex-col gap-4 text-white"><p className="text-xs font-bold tabular-nums">{socketObj.activeInvite.from} te ha invitado.</p><button onClick={() => { handleJoinSession(socketObj.activeInvite!.code); socketObj.setActiveInvite(null); }} className="bg-brand-primary text-black font-bold py-2 rounded-lg text-[10px]">Unirse</button></motion.div></div> )}</AnimatePresence>
       <AnimatePresence>{isAuthModalOpen && ( <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"><motion.div className="bg-[#121212] border border-white/10 rounded-2xl p-8 w-full max-w-sm relative text-white shadow-2xl"><AuthForm onSuccess={handleLoginSuccess} onCancel={() => setIsAuthModalOpen(false)} /></motion.div></div> )}</AnimatePresence>
       <AnimatePresence>
         {discordLinkCode && user && (
@@ -6895,7 +6895,7 @@ getCurrentTime={audioObj.getCurrentTime}
                     <>
                       <img 
                         src={playlistCoverPreview} 
-                        alt="Playlist Cover" 
+                        alt="Portada de la playlist" 
                         className="w-full h-full object-cover" 
                       />
                       <label 
@@ -7263,37 +7263,37 @@ getCurrentTime={audioObj.getCurrentTime}
               <X size={24}/>
             </button>
             <form onSubmit={handleUpdateMetadata} className="space-y-6">
-              <h3 className="text-2xl uppercase font-bold font-serif italic mb-8">Edit Track Metadata</h3>
+              <h3 className="text-2xl uppercase font-bold font-serif italic mb-8">Editar metadatos</h3>
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Title</label>
+                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Título</label>
                   <input value={songToEdit.title} onChange={e => setSongToEdit({...songToEdit, title: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Artist</label>
+                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Artista</label>
                   <input value={songToEdit.artist} onChange={e => setSongToEdit({...songToEdit, artist: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Album</label>
+                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Álbum</label>
                   <input value={songToEdit.album || ""} onChange={e => setSongToEdit({...songToEdit, album: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Track Number</label>
+                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Número de pista</label>
                   <input type="number" value={songToEdit.track_number || ""} onChange={e => setSongToEdit({...songToEdit, track_number: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Tabs URL</label>
-                  <input placeholder="Songsterr / Tabs URL" value={songToEdit.tabs_url || ""} onChange={e => setSongToEdit({...songToEdit, tabs_url: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
+                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Enlace de tabs</label>
+                  <input placeholder="Enlace de Songsterr / tabs" value={songToEdit.tabs_url || ""} onChange={e => setSongToEdit({...songToEdit, tabs_url: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">YouTube Video URL</label>
+                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Enlace de vídeo (YouTube)</label>
                   <input placeholder="https://www.youtube.com/watch?v=..." value={songToEdit.video_url || ""} onChange={e => setSongToEdit({...songToEdit, video_url: e.target.value})} className="bg-white/5 p-4 rounded-2xl w-full text-sm text-white outline-none border border-white/10 focus:border-brand-primary transition-all font-bold" />
                 </div>
               </div>
@@ -7301,7 +7301,7 @@ getCurrentTime={audioObj.getCurrentTime}
               {/* SECCIÓN DE PORTADAS: ESTÁTICA Y ANIMADA */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Cover Art (Estática)</label>
+                  <label className="text-[10px] uppercase font-bold text-white/30 ml-2">Portada (estática)</label>
                   <div className="flex items-center gap-3 relative">
                     <div className="w-16 h-16 rounded-xl overflow-hidden bg-white/5 border border-white/10 shrink-0 relative group">
                       {newEditCover ? (
@@ -7370,8 +7370,8 @@ getCurrentTime={audioObj.getCurrentTime}
               </div>
 
               <div className="pt-4 flex gap-4">
-                <button type="button" onClick={() => setSongToEdit(null)} className="flex-1 bg-white/5 py-4 rounded-2xl uppercase font-bold text-[10px] tracking-widest hover:bg-white/10 transition-all">Cancel</button>
-                <button type="submit" className="flex-1 bg-white text-black py-4 rounded-2xl uppercase font-bold text-[10px] tracking-widest hover:scale-[1.02] transition-all">Save Changes</button>
+                <button type="button" onClick={() => setSongToEdit(null)} className="flex-1 bg-white/5 py-4 rounded-2xl uppercase font-bold text-[10px] tracking-widest hover:bg-white/10 transition-all">Cancelar</button>
+                <button type="submit" className="flex-1 bg-white text-black py-4 rounded-2xl uppercase font-bold text-[10px] tracking-widest hover:scale-[1.02] transition-all">Guardar cambios</button>
               </div>
             </form>
           </motion.div>
@@ -7384,11 +7384,11 @@ getCurrentTime={audioObj.getCurrentTime}
                 <div className="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(239,68,68,0.2)]">
                     <AlertTriangle size={32} />
                 </div>
-                <h3 className="text-xl font-bold uppercase tracking-tighter mb-2 font-serif italic text-white text-glow">Permanent Removal</h3>
-                <p className="text-white/40 text-sm font-medium mb-10 leading-relaxed">This will erase the song from the database AND the hard drive. This cannot be undone.</p>
+                <h3 className="text-xl font-bold uppercase tracking-tighter mb-2 font-serif italic text-white text-glow">Eliminación permanente</h3>
+                <p className="text-white/40 text-sm font-medium mb-10 leading-relaxed">Esto borrará la canción de la base de datos y del disco duro. Esta acción no se puede deshacer.</p>
                 <div className="flex gap-4">
-                    <button onClick={() => setTrackToDelete(null)} className="flex-1 bg-white/5 py-3 rounded-xl font-bold uppercase text-[10px] tracking-widest hover:bg-white/10 transition-all">Cancel</button>
-                    <button onClick={confirmDeleteTrack} className="flex-1 bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-2xl transition-all">Confirm Erase</button>
+                    <button onClick={() => setTrackToDelete(null)} className="flex-1 bg-white/5 py-3 rounded-xl font-bold uppercase text-[10px] tracking-widest hover:bg-white/10 transition-all">Cancelar</button>
+                    <button onClick={confirmDeleteTrack} className="flex-1 bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-2xl transition-all">Confirmar borrado</button>
                 </div>
             </motion.div>
         </div> 

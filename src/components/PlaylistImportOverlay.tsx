@@ -36,7 +36,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
       const data = JSON.parse(text);
 
       if (!data.name || !Array.isArray(data.tracks)) {
-        throw new Error("Invalid playlist format. Expected { name: string, tracks: Array }");
+        throw new Error("Formato de playlist no válido. Se esperaba { name: string, tracks: Array }");
       }
 
       setPlaylistName(data.name);
@@ -57,7 +57,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
       setMissingTracks(simulatedMissing);
       setStep('verify');
     } catch (err: any) {
-      setError(err.message || "Error parsing playlist file");
+      setError(err.message || "Error al leer el archivo de la playlist");
     }
   };
 
@@ -90,10 +90,10 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
         if (res.ok) {
           setUploadedIds(prev => new Set(prev).add(track.id));
         } else {
-          setError(`Failed to upload ${track.title}`);
+          setError(`No se pudo subir ${track.title}`);
         }
       } catch (err) {
-        setError("Network error during upload");
+        setError("Error de red durante la subida");
       } finally {
         setUploadingIds(prev => {
           const next = new Set(prev);
@@ -123,10 +123,10 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
       if (res.ok) {
         onImportComplete(playlistName, importedTracks.map(t => t.id));
       } else {
-        setError("Failed to create playlist on server");
+        setError("No se pudo crear la playlist en el servidor");
       }
     } catch (err) {
-      setError("Network error finalizing import");
+      setError("Error de red al finalizar la importación");
     } finally {
       setIsFinalizing(false);
     }
@@ -144,7 +144,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
         <div className="flex items-center justify-between border-b border-white/5 px-6 py-4 shrink-0">
           <div className="flex items-center gap-3">
             <UploadIcon size={18} className="text-brand-primary" />
-            <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-white">Import Playlist</h2>
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-white">Importar playlist</h2>
           </div>
           <button onClick={onClose} className="text-white/20 hover:text-white transition-colors"><X size={20} /></button>
         </div>
@@ -156,8 +156,8 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
               className="w-full max-w-sm aspect-square rounded-[40px] border-2 border-dashed border-white/10 hover:border-brand-primary/40 bg-white/[0.02] flex flex-col items-center justify-center cursor-pointer transition-all group"
             >
               <FileText size={48} className="text-white/20 group-hover:text-brand-primary transition-colors mb-4" />
-              <p className="text-sm font-bold text-white mb-1">Upload Playlist JSON</p>
-              <p className="text-[10px] text-white/40 uppercase tracking-widest">Select .json file to begin</p>
+              <p className="text-sm font-bold text-white mb-1">Subir JSON de playlist</p>
+              <p className="text-[10px] text-white/40 uppercase tracking-widest">Selecciona un archivo .json para empezar</p>
               <input
                 id="playlist-file"
                 type="file"
@@ -175,12 +175,12 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
                 <div>
                   <h3 className="text-lg font-bold text-white italic">{playlistName}</h3>
                   <p className="text-[10px] text-white/40 uppercase tracking-widest">
-                    {missingTracks.length} tracks missing from library
+                    {missingTracks.length} pistas faltantes en la biblioteca
                   </p>
                 </div>
                 <div className="text-right">
                   <span className="text-2xl font-black text-brand-primary">{uploadedIds.size} / {missingTracks.length}</span>
-                  <p className="text-[8px] text-white/30 uppercase font-bold">Uploaded</p>
+                  <p className="text-[8px] text-white/30 uppercase font-bold">Subidas</p>
                 </div>
               </div>
             </div>
@@ -217,7 +217,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
                     }`}
                   >
                     {uploadingIds.has(track.id) ? <Loader2 size={12} className="animate-spin" /> : (
-                      uploadedIds.has(track.id) ? 'Uploaded' : 'Upload File'
+                      uploadedIds.has(track.id) ? 'Subida' : 'Subir archivo'
                     )}
                   </button>
                 </div>
@@ -226,7 +226,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
 
             <div className="p-6 border-t border-white/5 bg-black/40 flex items-center justify-between gap-4">
               <button onClick={() => setStep('upload')} className="text-[10px] font-bold uppercase text-white/40 hover:text-white transition-colors">
-                Cancel
+                Cancelar
               </button>
               <button
                 onClick={finalizeImport}
@@ -234,7 +234,7 @@ export const PlaylistImportOverlay: React.FC<PlaylistImportOverlayProps> = ({ on
                 className="flex-1 bg-brand-primary text-black py-4 rounded-2xl font-bold uppercase text-[10px] tracking-[0.3em] hover:scale-[1.01] transition-all disabled:opacity-30 disabled:hover:scale-100 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isFinalizing ? <Loader2 className="animate-spin" size={16} /> : (
-                  <>Finalize Import <ArrowRight size={14} /></>
+                  <>Finalizar importación <ArrowRight size={14} /></>
                 )}
               </button>
             </div>

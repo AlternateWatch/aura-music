@@ -41,7 +41,7 @@ export function AuthForm({ onSuccess, onCancel }: { onSuccess: any; onCancel: an
     e.preventDefault();
     if (isSubmitting) return;
     if (!isNativeApp && !turnstileToken) {
-      setError("Captcha required");
+      setError("Completa el captcha");
       return;
     }
 
@@ -80,17 +80,17 @@ export function AuthForm({ onSuccess, onCancel }: { onSuccess: any; onCancel: an
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-white">
-      <h3 className="text-xl font-bold uppercase tracking-tighter">{isLogin ? "Sign In" : "Register"}</h3>
-      {!isLogin && <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Username" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />}
-      <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />
-      <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />
+      <h3 className="text-xl font-bold uppercase tracking-tighter">{isLogin ? "Iniciar sesión" : "Registrarse"}</h3>
+      {!isLogin && <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Usuario" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />}
+      <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Correo electrónico" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />
+      <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Contraseña" required className="bg-white/5 border border-white/10 p-3 rounded-xl outline-none font-bold" />
       {!isNativeApp && (
   <div ref={turnstileRef} className="flex justify-center" />
 )}
       {error && <p className="text-red-500 text-[10px] uppercase font-bold">{error}</p>}
-      <button type="submit" disabled={isSubmitting} className="bg-white text-black py-3 rounded-xl font-bold uppercase hover:scale-105 transition-all disabled:opacity-50">{isSubmitting ? "Connecting..." : (isLogin ? "Continue" : "Register")}</button>
-      <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-[10px] opacity-40 uppercase font-bold hover:text-white transition-all">{isLogin ? "Need an account? Join" : "Back to login"}</button>
-      <button type="button" onClick={onCancel} className="text-[10px] opacity-20 uppercase font-bold mt-2">Cancel</button>
+      <button type="submit" disabled={isSubmitting} className="bg-white text-black py-3 rounded-xl font-bold uppercase hover:scale-105 transition-all disabled:opacity-50">{isSubmitting ? "Conectando..." : (isLogin ? "Continuar" : "Registrarse")}</button>
+      <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-[10px] opacity-40 uppercase font-bold hover:text-white transition-all">{isLogin ? "¿No tienes cuenta? Únete" : "Volver a iniciar sesión"}</button>
+      <button type="button" onClick={onCancel} className="text-[10px] opacity-20 uppercase font-bold mt-2">Cancelar</button>
     </form>
   );
 } 

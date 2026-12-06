@@ -15,7 +15,7 @@ export const THEMES: Theme[] = [
   { id: 'emerald', name: 'Emerald', preview: 'bg-gradient-to-br from-emerald-950 via-teal-950 to-black', color: '#10b981', className: 'bg-[#00140a] text-white' },
   { id: 'amethyst', name: 'Amethyst', preview: 'bg-gradient-to-br from-fuchsia-950 via-pink-950 to-black', color: '#f43f5e', className: 'bg-[#150210] text-white' },
   { id: 'light', name: 'Pure White', preview: 'bg-gray-100', color: '#000000', className: 'bg-white text-black' },
-  { id: 'custom', name: 'Custom Wallpaper', preview: 'bg-zinc-800', color: '#F27D26', className: 'bg-black text-white' },
+  { id: 'custom', name: 'Fondo personalizado', preview: 'bg-zinc-800', color: '#F27D26', className: 'bg-black text-white' },
 ];
 
 export type MobilePlayerStyle = 'floating' | 'classic' | 'minimal' | 'card';

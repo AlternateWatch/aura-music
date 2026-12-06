@@ -284,7 +284,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
           <button 
             onClick={onOpenMinigameLobby}
             className="w-11 h-11 md:w-12 md:h-12 flex items-center justify-center rounded-full hover:bg-brand-primary/10 cursor-pointer group transition-colors shrink-0 outline-none"
-            title="Start Recon Minigame"
+            title="Iniciar minijuego Recon"
           >
               <div className="relative w-2 h-2 md:w-3 md:h-3">
                 <div className="absolute inset-0 bg-brand-primary rounded-full animate-ping opacity-75" />
@@ -455,11 +455,11 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
                     <div className="p-3 bg-white/5 rounded-xl md:rounded-2xl group-hover:bg-brand-primary group-hover:text-black transition-all">
                         <Mic2 size={18} className="md:w-5 md:h-5" />
                     </div>
-                    <span className="hidden sm:inline text-[9px] md:text-[10px] font-bold uppercase tracking-[0.3em]">Lyrics</span>
+                    <span className="hidden sm:inline text-[9px] md:text-[10px] font-bold uppercase tracking-[0.3em]">Letras</span>
                 </button>
 
                   {/* Botón AUDIO (ecualizador + normalizador) */}
-                  <button onClick={onOpenAudioSettings} title="Equalizer & normalizer" aria-label="Equalizer & normalizer" className="flex items-center gap-2 md:gap-3 text-white/40 cursor-pointer hover:text-white transition-all group shrink-0 active:scale-95 outline-none">
+                  <button onClick={onOpenAudioSettings} title="Ecualizador y normalizador" aria-label="Ecualizador y normalizador" className="flex items-center gap-2 md:gap-3 text-white/40 cursor-pointer hover:text-white transition-all group shrink-0 active:scale-95 outline-none">
                       <div className="p-3 bg-white/5 rounded-xl md:rounded-2xl group-hover:bg-brand-primary group-hover:text-black transition-all">
                           <SlidersHorizontal size={18} className="md:w-5 md:h-5" />
                       </div>
@@ -494,7 +494,7 @@ const resolvedCoverUrl = useFileUrl(currentSong?.coverUrl);
 
               {/* Botón UP NEXT con cuadrado gris */}
               <button onClick={onToggleQueue} className="flex items-center gap-2 md:gap-3 text-white/40 hover:text-white cursor-pointer transition-all group shrink-0 active:scale-95 outline-none">
-                  <span className="hidden sm:inline text-[9px] md:text-[10px] font-bold uppercase tracking-[0.3em]">Up Next</span>
+                  <span className="hidden sm:inline text-[9px] md:text-[10px] font-bold uppercase tracking-[0.3em]">A continuación</span>
                   <div className="p-3 bg-white/5 rounded-xl md:rounded-2xl group-hover:bg-white group-hover:text-black transition-all">
                       <ListMusic size={18} className="md:w-5 md:h-5" />
                   </div>

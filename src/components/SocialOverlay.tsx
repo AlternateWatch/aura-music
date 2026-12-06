@@ -272,7 +272,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
             <div>
               <h2 className="text-2xl font-bold uppercase tracking-tighter text-white font-serif italic">Social Hub</h2>
               <p className="text-[10px] font-bold uppercase tracking-widest text-white/20">
-                {acceptedCount} {acceptedCount === 1 ? 'amigo' : 'amigos'} · Connect & Listen Together
+                {acceptedCount} {acceptedCount === 1 ? 'amigo' : 'amigos'} · Conecta y escucha en grupo
               </p>
             </div>
           </div>
@@ -288,7 +288,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
             className={`relative flex-1 py-3 rounded-2xl font-black uppercase text-xs tracking-widest transition-all ${activeTab === 'activity' ? 'bg-brand-primary text-black shadow-lg shadow-brand-primary/20' : 'bg-white/5 text-white/40 hover:bg-white/10'}`}
           >
             <div className="flex items-center justify-center gap-2">
-              <Activity size={14} /> Live Activity
+              <Activity size={14} /> Actividad en vivo
               {activity.length > 0 && (
                 <span className={`w-4 h-4 rounded-full text-[9px] flex items-center justify-center ${activeTab === 'activity' ? 'bg-black/20' : 'bg-brand-primary text-black'}`}>
                   {activity.length}
@@ -301,7 +301,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
             className={`relative flex-1 py-3 rounded-2xl font-black uppercase text-xs tracking-widest transition-all ${activeTab === 'friends' ? 'bg-brand-primary text-black shadow-lg shadow-brand-primary/20' : 'bg-white/5 text-white/40 hover:bg-white/10'}`}
           >
             <div className="flex items-center justify-center gap-2">
-              <Users size={14} /> My Network
+              <Users size={14} /> Mis amigos
               {requests.length > 0 && (
                 <span className={`w-4 h-4 rounded-full text-[9px] flex items-center justify-center animate-pulse ${activeTab === 'friends' ? 'bg-black/20' : 'bg-red-500 text-white'}`}>
                   {requests.length}
@@ -316,7 +316,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
           {loading ? (
             <div className="h-full flex items-center justify-center text-white/20 font-bold uppercase tracking-widest gap-3">
               <span className="w-2 h-2 rounded-full bg-brand-primary animate-ping" />
-              Loading Social Hub...
+              Cargando Social Hub...
             </div>
           ) : activeTab === 'activity' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -338,8 +338,8 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                     <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mb-1 flex items-center gap-1.5">
                       <Radio size={10} className="text-emerald-400" /> {act.username} · Escuchando ahora
                     </p>
-                    <p className="text-white font-bold truncate">{act.title || 'Unknown Track'}</p>
-                    <p className="text-white/60 text-sm truncate">{act.artist || 'Unknown Artist'}</p>
+                    <p className="text-white font-bold truncate">{act.title || 'Canción desconocida'}</p>
+                    <p className="text-white/60 text-sm truncate">{act.artist || 'Artista desconocido'}</p>
                   </div>
                   <button
                     onClick={() => openChat({ id: act.userId, username: act.username, profile_pic_path: act.profile_pic_path })}
@@ -351,7 +351,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
               )) : (
                 <div className="col-span-full h-64 flex flex-col items-center justify-center text-white/20">
                   <Music size={48} className="mb-4 opacity-20" />
-                  <p className="font-bold uppercase tracking-widest">No friends are listening right now</p>
+                  <p className="font-bold uppercase tracking-widest">Ningún amigo está escuchando ahora</p>
                 </div>
               )}
             </div>
@@ -460,7 +460,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                             </div>
                           ) : requestSent ? (
                             <div className="flex items-center gap-2 text-white/20 text-[10px] font-bold uppercase tracking-widest shrink-0">
-                              <Clock size={12} /> Waiting
+                              <Clock size={12} /> Pendiente
                             </div>
                           ) : requestReceived ? (
                             <div className="flex items-center gap-2 shrink-0">
@@ -496,13 +496,13 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                           <p className="text-white font-bold truncate">{f.username}</p>
                           <p className={`text-[9px] font-bold uppercase flex items-center gap-1 ${f.status === 'accepted' ? 'text-emerald-400' : 'text-white/30'}`}>
                             {f.status === 'accepted' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
-                            {f.status === 'accepted' ? 'Amigos' : f.status}
+                            {f.status === 'accepted' ? 'Amigos' : f.status === 'pending' ? 'Pendiente' : f.status}
                           </p>
                         </div>
                       </div>
                       {f.status === 'pending' && (
                         <div className="flex items-center gap-2 text-white/20 text-[10px] font-bold uppercase tracking-widest shrink-0">
-                          <Clock size={12} /> Waiting
+                          <Clock size={12} /> Pendiente
                         </div>
                       )}
                       {f.status === 'accepted' && (
@@ -526,7 +526,7 @@ export const SocialOverlay: React.FC<SocialOverlayProps> = ({ onClose, user, tok
                   )) : (
                     <div className="col-span-full text-center py-12 text-white/20">
                       <Users size={40} className="mx-auto mb-3 opacity-20" />
-                      <p className="font-bold uppercase tracking-widest">No friends found</p>
+                      <p className="font-bold uppercase tracking-widest">No se encontraron amigos</p>
                       <p className="text-xs mt-2">Escribe un nombre arriba para buscar y añadir gente nueva.</p>
                     </div>
                   )}

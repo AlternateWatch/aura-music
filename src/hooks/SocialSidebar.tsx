@@ -69,22 +69,22 @@ export function SocialSidebar({ token, user, socket, unreadSenders, setUnreadSen
             {!activeChat ? (
                 <>
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-bold uppercase tracking-tighter italic font-serif">Circle</h2>
+                        <h2 className="text-xl font-bold uppercase tracking-tighter italic font-serif">Círculo</h2>
                         <button onClick={onClose} className="opacity-40 hover:opacity-100 p-2"><X/></button>
                     </div>
                     <div className="relative">
-                        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Find producers..." className="w-full bg-white/5 border border-white/10 p-3 rounded-xl outline-none focus:border-brand-primary" />
+                        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar usuarios..." className="w-full bg-white/5 border border-white/10 p-3 rounded-xl outline-none focus:border-brand-primary" />
                         <div className="absolute right-3 top-4">{isSearching ? <Activity size={14} className="animate-spin text-brand-primary"/> : <Search size={14} className="opacity-20"/>}</div>
                     </div>
                     
                     {results.length > 0 && (
                         <div className="space-y-4">
-                            <h3 className="text-[10px] uppercase font-bold text-white/30 tracking-widest">{search ? "Search Results" : "Discovery"}</h3>
+                            <h3 className="text-[10px] uppercase font-bold text-white/30 tracking-widest">{search ? "Resultados" : "Descubrir"}</h3>
                             <div className="max-h-40 overflow-y-auto space-y-2 pr-2">
                                 {results.map(r => (
                                     <div key={r.id} className="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/5">
                                         <span className="text-xs font-bold">{r.username}</span>
-                                        <button onClick={async () => { await fetch(`${API_BASE}/api/social/request`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ receiverId: r.id }) }); alert("Sent"); fetchSearch(search); }} className="text-brand-primary hover:scale-110 transition-transform"><UserPlus size={16}/></button>
+                                        <button onClick={async () => { await fetch(`${API_BASE}/api/social/request`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ receiverId: r.id }) }); alert("Solicitud enviada"); fetchSearch(search); }} className="text-brand-primary hover:scale-110 transition-transform"><UserPlus size={16}/></button>
                                     </div>
                                 ))}
                             </div>
@@ -93,7 +93,7 @@ export function SocialSidebar({ token, user, socket, unreadSenders, setUnreadSen
 
                     {pending.length > 0 && (
                         <div className="space-y-4">
-                            <h3 className="text-[10px] uppercase font-bold text-amber-500/50 tracking-widest">Requests</h3>
+                            <h3 className="text-[10px] uppercase font-bold text-amber-500/50 tracking-widest">Solicitudes</h3>
                             {pending.map(p => (
                                 <div key={p.id} className="bg-amber-500/10 p-3 rounded-xl flex justify-between border border-amber-500/20 items-center">
                                     <span className="text-xs font-bold">{p.username}</span>
@@ -104,7 +104,7 @@ export function SocialSidebar({ token, user, socket, unreadSenders, setUnreadSen
                     )}
 
                     <div className="flex-1 overflow-y-auto space-y-4 scrollbar-hide">
-                        <h3 className="text-[10px] uppercase font-bold text-white/30 tracking-widest border-b border-white/5 pb-2">Friends</h3>
+                        <h3 className="text-[10px] uppercase font-bold text-white/30 tracking-widest border-b border-white/5 pb-2">Amigos</h3>
                         {friends.length > 0 ? friends.map(f => (
                             <div key={f.id} className="flex items-center justify-between group bg-white/[0.02] p-3 rounded-xl hover:bg-white/[0.04] transition-all relative">
                                 <div className="flex items-center gap-3 cursor-pointer" onClick={() => openChat(f)}>
@@ -115,13 +115,13 @@ export function SocialSidebar({ token, user, socket, unreadSenders, setUnreadSen
                                     <span className={`text-xs font-bold truncate ${unreadSenders.includes(String(f.id)) ? 'text-red-400 animate-pulse' : 'text-white/80'}`}>{f.username}</span>
                                 </div>
                                 <div className="flex gap-2 shrink-0">
-                                    {currentSession && <button title="Invite" onClick={() => socket?.emit('send-session-invite', { senderName: user.username, receiverId: f.id, code: currentSession })} className="p-1.5 bg-brand-primary/10 rounded-full text-brand-primary"><MailPlus size={14}/></button>}
+                                    {currentSession && <button title="Invitar" onClick={() => socket?.emit('send-session-invite', { senderName: user.username, receiverId: f.id, code: currentSession })} className="p-1.5 bg-brand-primary/10 rounded-full text-brand-primary"><MailPlus size={14}/></button>}
                                     <button onClick={() => openChat(f)} className="p-1.5 bg-white/5 rounded-full relative"><MessageCircle size={14}/>{unreadSenders.includes(String(f.id)) && <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full border border-black" />}</button>
-                                    <button title="Remove" onClick={async () => { if(confirm("Remove?")) { await fetch(`${API_BASE}/api/social/friend/${f.id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } }); loadSocial(); } }} className="opacity-0 group-hover:opacity-100 text-red-500/50 hover:text-red-500 transition-all"><UserMinus size={14}/></button>
+                                    <button title="Eliminar" onClick={async () => { if(confirm("¿Eliminar de amigos?")) { await fetch(`${API_BASE}/api/social/friend/${f.id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } }); loadSocial(); } }} className="opacity-0 group-hover:opacity-100 text-red-500/50 hover:text-red-500 transition-all"><UserMinus size={14}/></button>
                                 </div>
                             </div>
                         )) : (
-                            <p className="text-[10px] text-white/10 text-center py-10 uppercase font-bold tracking-widest">Lonely in here...</p>
+                            <p className="text-[10px] text-white/10 text-center py-10 uppercase font-bold tracking-widest">Esto está muy vacío...</p>
                         )}
                     </div>
                 </>
@@ -141,7 +141,7 @@ export function SocialSidebar({ token, user, socket, unreadSenders, setUnreadSen
                         <div ref={scrollRef} />
                     </div>
                     <div className="relative mt-auto">
-                        <input value={chatInput} onChange={e => setChatInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendMessage()} placeholder="Transmit..." className="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-brand-primary font-bold text-sm" />
+                        <input value={chatInput} onChange={e => setChatInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendMessage()} placeholder="Escribe un mensaje..." className="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-brand-primary font-bold text-sm" />
                         <button onClick={sendMessage} className="absolute right-4 top-4 text-brand-primary hover:scale-110 transition-all"><Send size={20}/></button>
                     </div>
                 </div>

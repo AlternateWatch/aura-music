@@ -180,8 +180,8 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
         <div className="md:w-[340px] md:shrink-0 border-b md:border-b-0 md:border-r border-white/5 p-6 md:p-8 flex flex-col bg-black/20 max-h-[42%] md:max-h-none overflow-y-auto scrollbar-hide">
           <div className="flex items-start justify-between md:block">
             <div>
-              <h2 className="text-2xl font-bold uppercase tracking-tighter text-white font-serif italic">Sessions</h2>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 mt-1 mb-6">Collaborative Listening</p>
+              <h2 className="text-2xl font-bold uppercase tracking-tighter text-white font-serif italic">Sesiones</h2>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 mt-1 mb-6">Escucha colaborativa</p>
             </div>
             <button onClick={onClose} className="md:hidden text-white/30 hover:text-white"><X size={22} /></button>
           </div>
@@ -189,17 +189,17 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
           {!currentSession ? (
             <div className="space-y-8">
               <div>
-                <button onClick={onCreateSession} className="w-full py-4 bg-brand-primary text-black rounded-2xl font-black uppercase text-xs tracking-widest hover:scale-105 transition-all mb-3">Start New Session</button>
-                <p className="text-[9px] text-white/20 text-center uppercase font-bold">You will be the host</p>
+                <button onClick={onCreateSession} className="w-full py-4 bg-brand-primary text-black rounded-2xl font-black uppercase text-xs tracking-widest hover:scale-105 transition-all mb-3">Iniciar nueva sesión</button>
+                <p className="text-[9px] text-white/20 text-center uppercase font-bold">Serás el anfitrión</p>
               </div>
               <div className="pt-8 border-t border-white/5">
-                <input type="text" placeholder="ENTER CODE" maxLength={10} value={joinCode}
+                <input type="text" placeholder="CÓDIGO" maxLength={10} value={joinCode}
                   onChange={e => setJoinCode(e.target.value.toUpperCase())}
                   onKeyDown={e => { if (e.key === 'Enter' && joinCode.trim()) onJoinSession(joinCode); }}
                   className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-center text-lg font-black tracking-[0.5em] text-white outline-none mb-4 focus:border-brand-primary transition-all" />
                 <button onClick={() => onJoinSession(joinCode.trim().toUpperCase())} disabled={!joinCode.trim()}
                   className="w-full py-4 bg-white text-black rounded-2xl font-black uppercase text-xs tracking-widest hover:scale-105 transition-all disabled:opacity-30 disabled:hover:scale-100 flex items-center justify-center gap-2">
-                  <LogIn size={14} /> Join Session
+                  <LogIn size={14} /> Unirse a la sesión
                 </button>
               </div>
             </div>
@@ -210,7 +210,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
                 className="group relative overflow-hidden p-5 bg-brand-primary/10 border border-brand-primary/20 rounded-3xl text-center mb-5 hover:bg-brand-primary/15 transition-all">
                 <div className="relative z-10">
                   <p className="text-[9px] font-bold text-brand-primary uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
-                    Active session code {copied ? <Check size={11} /> : <Copy size={11} className="opacity-60 group-hover:opacity-100" />}
+                    Código de sesión activo {copied ? <Check size={11} /> : <Copy size={11} className="opacity-60 group-hover:opacity-100" />}
                   </p>
                   <h4 className="text-3xl font-black text-white tracking-[0.4em] pl-[0.4em]">{currentSession}</h4>
                   <p className="text-[9px] text-white/30 mt-2 uppercase font-bold">{copied ? 'Copiado' : 'Toca para copiar'}</p>
@@ -259,7 +259,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
 
               <button onClick={onLeaveSession}
                 className="mt-5 w-full py-3.5 border border-red-500/20 text-red-500 rounded-2xl font-bold uppercase text-[10px] tracking-widest hover:bg-red-500 hover:text-white transition-all flex items-center justify-center gap-2">
-                <LogOut size={13} /> Leave Session
+                <LogOut size={13} /> Salir de la sesión
               </button>
             </div>
           )}
@@ -319,7 +319,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
               {!currentSession ? (
                 <div className="h-full flex flex-col items-center justify-center opacity-10">
                   <Users size={64} className="mb-4" />
-                  <p className="font-bold uppercase tracking-[0.3em] text-center">Waiting for Connection</p>
+                  <p className="font-bold uppercase tracking-[0.3em] text-center">Esperando conexión</p>
                 </div>
               ) : messages.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-white/20">
@@ -561,7 +561,7 @@ export const SessionOverlay: React.FC<SessionOverlayProps> = ({
               {activeTab === 'chat' && (
                 <form onSubmit={send} className="p-4 md:px-8 md:pb-6 md:pt-3 flex gap-3">
                   <button type="button" onClick={sayHi} title="Saludar" className="p-4 bg-white/5 border border-white/10 text-white/70 rounded-2xl hover:bg-white/10 transition-all"><Hand size={20} /></button>
-                  <input value={draft} onChange={e => setDraft(e.target.value)} maxLength={500} autoComplete="off" placeholder="Say something to the group..."
+                  <input value={draft} onChange={e => setDraft(e.target.value)} maxLength={500} autoComplete="off" placeholder="Escribe algo al grupo..."
                     className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm text-white outline-none focus:border-brand-primary transition-all" />
                   <button type="submit" disabled={!draft.trim()} className="p-4 bg-brand-primary text-black rounded-2xl hover:scale-105 transition-all disabled:opacity-30 disabled:hover:scale-100"><Send size={20} /></button>
                 </form>
