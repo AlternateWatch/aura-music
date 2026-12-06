@@ -16,30 +16,6 @@
   html,
   body {
     @apply bg-[#050505] text-white antialiased font-sans overflow-hidden;
-    text-rendering: optimizeLegibility;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-
-  ::selection {
-    background-color: color-mix(in srgb, var(--color-brand-primary, #F27D26) 32%, transparent);
-    color: #ffffff;
-  }
-
-  button:focus-visible,
-  a:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--color-brand-primary, #F27D26) 70%, transparent);
-    outline-offset: 2px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
 html,

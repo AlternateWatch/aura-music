@@ -4364,7 +4364,7 @@ useEffect(() => {
                   setSelectedArtistName(null);
                 }
               }}>AURA<span className="text-brand-primary">.</span></span>
-              <div className={`hidden lg:flex items-center gap-7 text-[13px] font-medium`}>
+              <div className={`hidden lg:flex gap-8 text-[10px] font-bold uppercase`}>
                 <button onClick={() => {
                   if (!showModeration && activePlaylistId === "all" && !selectedAlbumName && !selectedArtistName) {
                     mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4374,20 +4374,20 @@ useEffect(() => {
                     setSelectedAlbumName(null);
                     setSelectedArtistName(null);
                   }
-                }} className={`cursor-pointer transition-colors ${!showModeration && activePlaylistId === "all" ? (activeTheme === 'light' ? 'text-black border-b-2 border-brand-primary pb-0.5' : 'text-white border-b-2 border-brand-primary pb-0.5') : (activeTheme === 'light' ? 'text-black/50 hover:text-black' : 'text-white/50 hover:text-white')}`}>Biblioteca</button>
-                {(userRole === "admin" || userRole === "moderator") && <button onClick={() => { setShowModeration(true); setSelectedAlbumName(null); setSelectedArtistName(null); }} className={`cursor-pointer flex items-center gap-1.5 transition-colors ${showModeration ? 'text-brand-primary border-b-2 border-brand-primary pb-0.5' : 'text-white/50 hover:text-white'}`}><ShieldCheck size={14}/> Moderación</button>}
-                <button onClick={() => setIsSessionOpen(true)} className={`cursor-pointer flex items-center gap-1.5 transition-colors ${socketObj.currentSession ? 'text-brand-primary font-semibold' : 'text-white/50 hover:text-white'}`}><Users size={14} /> Sesión</button>
-                {token && <button onClick={() => setIsSocialHubOpen(true)} className="relative flex items-center gap-1.5 text-white/50 hover:text-white transition-colors cursor-pointer"><Users size={14} /> Social{socketObj.unreadSenders.length > 0 && <span className="absolute -top-1 -right-2 w-2.5 h-2.5 bg-red-500 rounded-full" />}</button>}
+                }} className={`transition-colors ${!showModeration && activePlaylistId === "all" ? (activeTheme === 'light' ? 'text-black border-b border-brand-primary' : 'text-white border-b border-brand-primary pb-1') : ""}`}>Library</button>
+                {(userRole === "admin" || userRole === "moderator") && <button onClick={() => { setShowModeration(true); setSelectedAlbumName(null); setSelectedArtistName(null); }} className={`flex items-center gap-2 transition-colors ${showModeration ? 'text-brand-primary border-b border-brand-primary pb-1' : 'text-white/40 hover:text-white'}`}><ShieldCheck size={12}/> Moderation</button>}
+                <button onClick={() => setIsSessionOpen(true)} className={`flex items-center gap-2 transition-colors ${socketObj.currentSession ? 'text-brand-primary animate-pulse font-black' : 'text-white/40'}`}><Users size={12} /> Session</button>
+                {token && <button onClick={() => setIsSocialHubOpen(true)} className="relative flex items-center gap-2 text-white/40 hover:text-white transition-colors cursor-pointer"><Users size={12} /> Social{socketObj.unreadSenders.length > 0 && <span className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-red-500 rounded-full animate-pulse shadow-xl" />}</button>}
               </div>
-              <div className="flex-1 min-w-0 max-w-md ml-2 md:ml-6 relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/35 pointer-events-none" />
+              <div className="flex-1 min-w-0 max-w-md ml-2 md:ml-8 relative -translate-x-[12px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 pointer-events-none" />
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Escape') setSearchQuery('');
                   }}
-                  className="w-full bg-white/[0.05] border border-white/10 rounded-xl py-2 pl-10 pr-8 text-xs outline-none text-white focus:bg-white/[0.08] focus:border-white/25 transition-colors placeholder:text-white/35"
+                  className="w-full bg-white/5 border border-white/10 rounded-full py-1.5 pl-10 pr-8 text-[10px] md:text-[11px] outline-none text-white focus:bg-white/10 focus:border-brand-primary/40 transition-all placeholder:text-white/30"
                   placeholder="Buscar canciones, artistas, álbumes..."
                 />
                 {searchQuery && (
@@ -4409,10 +4409,10 @@ useEffect(() => {
                   {isAiEnabled && (
                   <button
                     onClick={() => setIsAuraDjOpen(true)}
-                    className="relative overflow-hidden aura-dj-btn text-white px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer ring-1 ring-inset ring-white/20"
+                    className="relative overflow-hidden aura-dj-btn text-white px-2.5 sm:px-3.5 py-1.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all cursor-pointer ring-1 ring-inset ring-white/25"
                     title="Aura DJ con Gemini AI"
                   >
-                    <Sparkles size={13} />
+                    <Sparkles size={13} className="fill-white" />
                     <span>Aura DJ</span>
                   </button>
                   )}
@@ -4420,10 +4420,10 @@ useEffect(() => {
                   {/* 1. UPLOAD BUTTON */}
                   <button
                     onClick={() => setShowUpload(true)}
-                    className="bg-brand-primary text-black px-3 md:px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
+                    className="bg-brand-primary text-black px-3 md:px-4 py-1.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase flex items-center gap-2 hover:scale-105 transition-all cursor-pointer"
                   >
                     <Plus size={14}/>
-                    <span className="hidden xs:inline">Subir</span>
+                    <span className="hidden xs:inline">Upload</span>
                   </button>
 
                   {/* 2. DESKTOP OPTIONS MENU */}
@@ -5302,21 +5302,21 @@ transition={{
            }`}>
                 <div className="flex-1 overflow-y-auto flex flex-col gap-10 scrollbar-hide">
                     <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-xs font-medium text-white/40">Playlists</h3>
-                        <div className="flex items-center gap-2.5 text-white/50">
-                          <button type="button" title="Crear playlist" onClick={handleOpenCreatePlaylist}><Plus size={14} className="hover:text-white cursor-pointer transition-colors" /></button>
-                          <button type="button" title="Unirse a playlist colaborativa" onClick={() => setIsJoinPlaylistModalOpen(true)}><UserPlus size={14} className="hover:text-white cursor-pointer transition-colors" /></button>
-                          <UploadIcon size={14} className="hover:text-white cursor-pointer transition-colors" onClick={() => setIsImportOpen(true)} />
+                      <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-[10px] uppercase font-bold text-white/30 tracking-widest">Playlists</h3>
+                        <div className="flex items-center gap-2.5">
+                          <button type="button" title="Crear playlist" onClick={handleOpenCreatePlaylist}><Plus size={14} className="hover:text-brand-primary cursor-pointer transition-all" /></button>
+                          <button type="button" title="Unirse a playlist colaborativa" onClick={() => setIsJoinPlaylistModalOpen(true)}><UserPlus size={14} className="hover:text-indigo-400 cursor-pointer transition-all" /></button>
+                          <UploadIcon size={14} className="hover:text-brand-primary cursor-pointer transition-all" onClick={() => setIsImportOpen(true)} />
                         </div>
                       </div>
-                      <ul className="space-y-3 text-[13px] font-medium">
-                        <li key="stream-all" className={`cursor-pointer transition-colors ${activePlaylistId === "all" ? "text-brand-primary font-semibold" : "text-white/60 hover:text-white"}`} onClick={() => { setActivePlaylistId("all"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>Todas las canciones</li>
-                        <li key="liked-songs" className={`flex items-center gap-2 cursor-pointer transition-colors ${activePlaylistId === "liked" ? "text-red-400 font-semibold" : "text-white/60 hover:text-white"}`} onClick={() => { setActivePlaylistId("liked"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>
-                            <Heart size={14} fill={activePlaylistId === "liked" ? "currentColor" : "none"} /> Favoritas
+                      <ul className="space-y-4 text-[13px] font-medium">
+                        <li key="stream-all" className={`cursor-pointer transition-all ${activePlaylistId === "all" ? "text-brand-primary" : "text-white/50 hover:text-white"}`} onClick={() => { setActivePlaylistId("all"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>Global Stream</li>
+                        <li key="liked-songs" className={`flex items-center gap-2 cursor-pointer transition-all ${activePlaylistId === "liked" ? "text-red-500 font-bold" : "text-white/50 hover:text-white"}`} onClick={() => { setActivePlaylistId("liked"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>
+                            <Heart size={14} fill={activePlaylistId === "liked" ? "currentColor" : "none"} /> Liked Tracks
                         </li>
-                        <li key="offline-songs" className={`flex items-center gap-2 cursor-pointer transition-colors ${activePlaylistId === "offline" ? "text-emerald-400 font-semibold" : "text-white/60 hover:text-white"}`} onClick={() => { setActivePlaylistId("offline"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>
-                            <Download size={14} /> Sin conexión ({offlineIds.size})
+                        <li key="offline-songs" className={`flex items-center gap-2 cursor-pointer transition-all ${activePlaylistId === "offline" ? "text-emerald-400 font-bold" : "text-white/50 hover:text-white"}`} onClick={() => { setActivePlaylistId("offline"); setShowModeration(false); setSelectedAlbumName(null); setSelectedArtistName(null); }}>
+                            <Download size={14} /> Offline Tracks ({offlineIds.size})
                         </li>
                         {playlists.map(p => (
                             <li key={p.id} className="group flex items-center justify-between cursor-pointer">
@@ -5356,20 +5356,20 @@ transition={{
                       </ul>
                     </div>
                     {audioSettings.visualizer.enabled && (
-                      <div className="flex flex-col gap-3">
-                          <h3 className="text-xs font-medium text-white/40">Visualizador</h3>
-                          <div className="h-20 border border-white/10 bg-white/[0.03] rounded-xl overflow-hidden p-3 w-full relative">
+                      <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-top-2 duration-500">
+                          <h3 className="text-[10px] uppercase font-bold text-white/30 tracking-widest">Aura Sync</h3>
+                          <div className="h-24 border border-white/10 bg-white/5 rounded-2xl overflow-hidden p-4 w-full relative">
                               <Visualizer analyser={audioObj.analyser} active={isPlaying} color={dynamicColor} />
                           </div>
                       </div>
                     )}
-                    <div><h3 className="text-xs font-medium text-white/40 mb-4 flex items-center gap-2"><Clock size={12}/> Recientes</h3><div className="space-y-3">{recentlyPlayed.map((song) => (<div key={song.id} className="flex items-center gap-3 group cursor-pointer" onClick={() => { if(isMinigameActive) handleMinigameGuess(song); else handlePlaySong(song); }}><div className="w-9 h-9 rounded-md overflow-hidden shrink-0 ring-1 ring-white/10 bg-white/5"><img src={getCachedOfflineBlobUrl(song.coverUrl) || getThumbnailUrl(song.coverUrl, 150) || DEFAULT_COVER} onError={(e) => { if (!e.currentTarget.src.includes('default_cover.jpg') && !e.currentTarget.src.includes('default-cover.jpg')) { e.currentTarget.src = DEFAULT_COVER; } }} className="w-full h-full object-cover" alt={song.title} /></div><div className="overflow-hidden"><p className="text-xs font-medium truncate text-white/80 group-hover:text-white transition-colors">{song.title}</p></div></div>))}</div></div>
+                    <div><h3 className="text-[10px] uppercase font-bold text-white/30 mb-6 tracking-widest flex items-center gap-2"><Clock size={12}/> History</h3><div className="space-y-4">{recentlyPlayed.map((song) => (<div key={song.id} className="flex items-center gap-4 group cursor-pointer" onClick={() => { if(isMinigameActive) handleMinigameGuess(song); else handlePlaySong(song); }}><div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-white/10 group-hover:scale-105 transition-transform bg-white/5"><img src={getCachedOfflineBlobUrl(song.coverUrl) || getThumbnailUrl(song.coverUrl, 150) || DEFAULT_COVER} onError={(e) => { if (!e.currentTarget.src.includes('default_cover.jpg') && !e.currentTarget.src.includes('default-cover.jpg')) { e.currentTarget.src = DEFAULT_COVER; } }} className="w-full h-full object-cover" alt={song.title} /></div><div className="overflow-hidden"><p className="text-[11px] font-bold tabular-nums truncate text-white">{song.title}</p></div></div>))}</div></div>
                 </div>
-                <div className="mt-auto pt-4 border-t border-white/[0.06]">
-                  <button type="button" onClick={() => setIsPersonalizationOpen(true)} className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] cursor-pointer flex items-center gap-3 hover:bg-white/[0.07] transition-colors text-left">
-                    <Palette size={16} className="text-brand-primary shrink-0" />
-                    <span className="text-xs font-medium text-white/80">Personalizar</span>
-                  </button>
+                <div className="mt-auto pt-6">
+                  <div onClick={() => setIsPersonalizationOpen(true)} className="p-5 rounded-[28px] border border-white/5 bg-white/5 cursor-pointer flex items-center gap-4 hover:bg-white/[0.08] transition-all">
+                    <Palette size={18} className="text-brand-primary" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">Aesthetic</span>
+                  </div>
                 </div>
             </motion.aside>
           )}
@@ -5391,8 +5391,8 @@ transition={{
             {/* VISTA ESPECIAL: PERFIL DE ARTISTA */}
             {selectedArtistName ? (
               <section className="space-y-10 animate-in fade-in duration-500">
-                <div className="relative p-6 md:p-10 rounded-2xl bg-white/[0.025] border border-white/[0.08] overflow-hidden flex flex-col md:flex-row items-center gap-7">
-                  <div className="relative group/avatar w-32 h-32 md:w-44 md:h-44 rounded-full overflow-hidden shrink-0 ring-1 ring-white/15 shadow-2xl bg-white/5">
+                <div className="relative p-8 md:p-12 rounded-[40px] bg-white/[0.03] border border-white/10 overflow-hidden flex flex-col md:flex-row items-center gap-8 shadow-2xl">
+                  <div className="relative group/avatar w-36 h-36 md:w-48 md:h-48 rounded-full overflow-hidden shrink-0 border-2 border-brand-primary/40 shadow-[0_0_50px_rgba(99,102,241,0.2)] bg-white/5">
                     <img 
                       key={selectedArtistName}
                       src={resolvedArtistImageUrl || getCachedOfflineBlobUrl(flattenedSongs[0]?.coverUrl) || flattenedSongs[0]?.coverUrl || DEFAULT_COVER} 
@@ -5423,17 +5423,20 @@ transition={{
                   </div>
 
                   <div className="flex-1 text-center md:text-left space-y-3">
-                    <span className="text-xs font-medium text-white/50 block">Artista</span>
-                    <h1 className="text-3xl md:text-6xl font-bold text-white tracking-tight leading-tight">{selectedArtistName}</h1>
-                    <p className="text-sm text-white/50">
-                      {artistAlbums.length} {artistAlbums.length === 1 ? 'álbum' : 'álbumes'}, {flattenedSongs.length} {flattenedSongs.length === 1 ? 'canción' : 'canciones'}
+                    <div className="flex items-center justify-center md:justify-start gap-2">
+                      <User size={14} className="text-brand-primary" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-primary">Perfil de Artista Oficial</span>
+                    </div>
+                    <h1 className="text-4xl md:text-7xl font-serif italic font-bold text-white tracking-tight">{selectedArtistName}</h1>
+                    <p className="text-xs font-mono text-white/40 uppercase tracking-widest">
+                      {artistAlbums.length} Álbumes · {flattenedSongs.length} Pistas en AURA
                     </p>
                     <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
                       <button 
                         onClick={() => flattenedSongs[0] && handlePlaySong(flattenedSongs[0])} 
-                        className="px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs hover:bg-white/90 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-2"
+                        className="px-6 py-2.5 rounded-full bg-white text-black font-bold text-[10px] uppercase tracking-wider hover:scale-105 transition-all shadow-xl cursor-pointer flex items-center gap-2"
                       >
-                        <Play size={14} fill="black" /> Reproducir todo
+                        <Play size={14} fill="black" /> Reproducir Todo
                       </button>
                       <button 
                         onClick={handleNavigateBack}
@@ -5825,22 +5828,16 @@ transition={{
                     }
 
                     return (
-                      <section className="relative h-48 md:h-68 shrink-0 flex flex-col justify-end p-6 md:p-9 rounded-2xl overflow-hidden group ring-1 ring-white/[0.08]">
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15 z-10" />
-                          <motion.div key={currentSong?.id} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className="absolute inset-0 -z-10 bg-[#0a0a0a]">
-                              {currentSong && !heroImageError ? <img src={resolvedCoverUrl || undefined} className="w-full h-full object-cover brightness-[0.72]" onError={() => setHeroImageError(true)} /> : <div className="w-full h-full flex flex-col items-center justify-center text-white/5"><Music2 size={72} /></div>}
+                      <section className="relative h-48 md:h-72 shrink-0 flex flex-col justify-end p-6 md:p-10 rounded-[30px] md:rounded-[40px] overflow-hidden group shadow-2xl">
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent z-10" />
+                          <motion.div key={currentSong?.id} initial={{ scale: 1.1, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute inset-0 -z-10 bg-[#0a0a0a]">
+                              {currentSong && !heroImageError ? <img src={resolvedCoverUrl || undefined} className="w-full h-full object-cover grayscale-[0.3] brightness-75 transition-transform duration-1000" onError={() => setHeroImageError(true)} /> : <div className="w-full h-full flex flex-col items-center justify-center text-white/5"><Music2 size={80} /></div>}
                           </motion.div>
-                          <div className="z-20 max-w-3xl">
-                              <p className="text-xs font-medium text-brand-primary mb-1.5">{currentSong ? "Sonando ahora" : "Tu biblioteca"}</p>
-                              <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white tracking-tight mb-1 leading-tight truncate">{currentSong?.title || "Aura"}</h1>
-                              {currentSong && <p className="text-white/70 mb-4 md:mb-5 text-sm md:text-base font-normal truncate">{currentSong.artist}</p>}
-                              {currentSong && (
-                                <div className="flex gap-3">
-                                  <button onClick={() => setIsPlaying(!isPlaying)} className="px-5 md:px-6 py-2 rounded-full bg-white text-black font-semibold text-xs hover:bg-white/90 active:scale-[0.98] transition-all cursor-pointer">
-                                    {isPlaying ? "Pausar" : "Reanudar"}
-                                  </button>
-                                </div>
-                              )}
+                          <div className="z-20">
+                              <p className="text-[9px] md:text-[11px] uppercase tracking-[0.4em] text-brand-primary font-bold mb-2 md:mb-3">{currentSong ? "Now Streaming" : "Library Core"}</p>
+                              <h1 className="text-3xl md:text-6xl font-serif italic text-white mb-2 leading-none truncate">{currentSong?.title || "AURA Library"}</h1>
+                              {currentSong && <p className="text-white/60 italic mb-4 md:mb-6 font-serif text-sm md:text-lg">{currentSong.artist}</p>}
+                              <div className="flex gap-4"><button onClick={() => currentSong && setIsPlaying(!isPlaying)} className="px-6 md:px-8 py-2 md:py-2.5 rounded-full bg-white text-black font-bold text-[9px] md:text-[10px] uppercase shadow-xl hover:scale-105 transition-all cursor-pointer">{isPlaying ? "Pause" : "Resume"}</button></div>
                           </div>
                       </section>
                     );
@@ -6064,27 +6061,14 @@ transition={{
                                         </div>
                                       )}
                                       {!showModeration && (
-                                        <div className="flex p-0.5 rounded-lg border border-white/[0.08] bg-white/[0.03]">
-                                          {(['all', 'mp3', 'flac'] as const).map(f => (
-                                            <button key={f} onClick={() => setFormatFilter(f)} className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${formatFilter === f ? 'bg-brand-primary text-black font-semibold' : 'text-white/50 hover:text-white'}`}>
-                                              {f === 'all' ? 'Todo' : f.toUpperCase()}
-                                            </button>
-                                          ))}
+                                        <div className={`flex p-1 rounded-full border border-white/5 bg-white/5`}>
+                                          {(['all', 'mp3', 'flac'] as const).map(f => (<button key={f} onClick={() => setFormatFilter(f)} className={`px-3 md:px-4 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest transition-all cursor-pointer ${formatFilter === f ? 'bg-brand-primary text-black' : 'text-white/30 hover:text-white'}`}>{f}</button>))}
                                         </div>
                                       )}
                                       {!showModeration && (
-                                        <div className="flex items-center gap-0.5 p-0.5 rounded-lg border border-white/[0.08] bg-white/[0.03]">
-                                          <div className="px-2 text-white/30"><ArrowUpDown size={12}/></div>
-                                          {([
-                                            { id: 'first', label: 'Recientes' },
-                                            { id: 'name', label: 'Título' },
-                                            { id: 'album', label: 'Álbum' },
-                                            { id: 'artist', label: 'Artista' },
-                                          ] as const).map(s => (
-                                            <button key={s.id} onClick={() => setSortBy(s.id)} className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${sortBy === s.id ? 'bg-white text-black font-semibold' : 'text-white/50 hover:text-white'}`}>
-                                              {s.label}
-                                            </button>
-                                          ))}
+                                        <div className={`flex items-center gap-2 p-1 rounded-full border border-white/5 bg-white/5`}>
+                                          <div className="px-2 text-white/20"><ArrowUpDown size={12}/></div>
+                                          {(['first', 'name', 'album', 'artist'] as const).map(s => (<button key={s} onClick={() => setSortBy(s)} className={`px-3 md:px-4 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest transition-all cursor-pointer ${sortBy === s ? 'bg-white text-black' : 'text-white/30 hover:text-white'}`}>{s}</button>))}
                                         </div>
                                       )}
                                     </div>
@@ -6139,9 +6123,9 @@ transition={{
                           <div
                             key={alb.title}
                             onClick={() => setSelectedAlbumName(alb.title)}
-                            className="group p-2.5 sm:p-3 rounded-xl cursor-pointer bg-white/[0.025] hover:bg-white/[0.06] ring-1 ring-transparent hover:ring-white/10 transition-colors duration-200 flex flex-col justify-between min-w-0 overflow-hidden w-full"
+                            className="group p-3 sm:p-4 rounded-3xl cursor-pointer border border-white/5 bg-white/5 hover:bg-white/10 hover:border-brand-primary/40 transition-all duration-300 flex flex-col justify-between shadow-lg min-w-0 overflow-hidden w-full"
                           >
-                            <div className="aspect-square rounded-lg overflow-hidden mb-2.5 relative bg-white/5 ring-1 ring-inset ring-white/[0.06]">
+                            <div className="aspect-square rounded-2xl overflow-hidden mb-3 relative bg-white/5 shadow-md">
                               <img
                                 src={getCachedOfflineBlobUrl(alb.coverUrl) || getThumbnailUrl(alb.coverUrl, 300) || DEFAULT_COVER}
                                 srcSet={getResponsiveCoverSrcSet(alb.coverUrl, 600)}
@@ -6210,10 +6194,13 @@ transition={{
                               <p className="text-xs text-white/50 truncate" title={alb.artist}>
                                 {alb.artist}
                               </p>
-                              <div className="flex items-center gap-2 pt-1 text-[11px] text-white/40">
+                              <div className="flex items-center gap-1.5 pt-1 text-[10px] font-mono text-white/40">
                                 <span>{alb.trackCount} {alb.trackCount === 1 ? 'pista' : 'pistas'}</span>
                                 {alb.tracks.some(t => t.format === 'flac') && (
-                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.07] text-white/75">FLAC</span>
+                                  <>
+                                    <span>•</span>
+                                    <span className="text-brand-primary font-bold">FLAC</span>
+                                  </>
                                 )}
                               </div>
                             </div>
@@ -6254,9 +6241,9 @@ transition={{
                           <div
                             key={art.name}
                             onClick={() => setSelectedArtistName(art.name)}
-                            className="group p-3 rounded-xl cursor-pointer bg-white/[0.025] hover:bg-white/[0.06] ring-1 ring-transparent hover:ring-white/10 transition-colors duration-200 flex flex-col items-center text-center min-w-0 overflow-hidden w-full"
+                            className="group p-3 sm:p-4 rounded-3xl cursor-pointer border border-white/5 bg-white/5 hover:bg-white/10 hover:border-brand-primary/40 transition-all duration-300 flex flex-col items-center text-center shadow-lg min-w-0 overflow-hidden w-full"
                           >
-                            <div className="w-20 h-20 sm:w-28 sm:h-28 aspect-square rounded-full overflow-hidden mb-2.5 sm:mb-3 relative bg-white/5 ring-1 ring-white/10 shrink-0 mx-auto">
+                            <div className="w-20 h-20 sm:w-28 sm:h-28 aspect-square rounded-full overflow-hidden mb-2.5 sm:mb-3 relative bg-white/5 shadow-xl border border-white/10 shrink-0 mx-auto">
                               <img
                                 src={getCachedOfflineBlobUrl(art.coverUrl) || getThumbnailUrl(art.coverUrl, 300) || DEFAULT_COVER}
                                 srcSet={getResponsiveCoverSrcSet(art.coverUrl, 600)}
@@ -6277,8 +6264,8 @@ transition={{
                               <h3 className="text-xs sm:text-sm font-bold text-white truncate w-full block px-1" title={art.name}>
                                 {art.name}
                               </h3>
-                              <p className="text-[11px] font-normal text-white/45 truncate w-full block px-1" title={`${art.albumCount} álbumes, ${art.trackCount} pistas`}>
-                                {art.albumCount} {art.albumCount === 1 ? 'álbum' : 'álbumes'}, {art.trackCount} {art.trackCount === 1 ? 'pista' : 'pistas'}
+                              <p className="text-[10px] sm:text-[11px] font-semibold text-brand-primary truncate w-full block px-1 tracking-normal" title={`${art.albumCount} álbumes · ${art.trackCount} pistas`}>
+                                {art.albumCount} {art.albumCount === 1 ? 'álbum' : 'álbumes'} · {art.trackCount} {art.trackCount === 1 ? 'pista' : 'pistas'}
                               </p>
                             </div>
                           </div>
