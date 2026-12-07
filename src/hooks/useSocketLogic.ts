@@ -87,7 +87,8 @@ export function useSocketLogic(
   useEffect(() => {
     if (!sessionRef.current || !isLeaderRef.current || !socketRef.current) return;
     if (!currentSongRef.current?.id) return;
-    socketRef.current.emit("sync-command", {
+    if (audioRef.current?.ended) return;
+    socketRef.current.emit("send-command", {
       code: sessionRef.current,
       command: "sync-time",
       data: {
@@ -225,7 +226,15 @@ export function useSocketLogic(
           if (typeof data.isPlaying === "boolean" && data.isPlaying !== isPlayingRef.current) {
             settersRef.current.setIsPlaying(data.isPlaying);
           }
-          if (Math.abs(audio.currentTime - pos) > DRIFT_TOLERANCE) {
+          // Si la pista ya terminó en este invitado, no retroceder unos segundos al final ni reiniciar la canción vieja
+          // salvo que el anfitrión haya hecho seek claramente hacia atrás (lejos del final).
+          const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+          if (audio.ended) {
+            if (dur > 0 && pos < dur - 4) {
+              audio.currentTime = pos;
+              if (data.isPlaying !== false) void audio.play().catch(() => {});
+            }
+          } else if (Math.abs(audio.currentTime - pos) > DRIFT_TOLERANCE) {
             audio.currentTime = pos;
           }
         }
@@ -264,7 +273,14 @@ export function useSocketLogic(
 
     // HEARTBEAT: El anfitrión envía el estado y tiempo actual cada 3 segundos para mantener a todos sincronizados
     const heartbeatInterval = setInterval(() => {
-      if (isLeaderRef.current && sessionRef.current && audioRef.current && currentSongRef.current) {
+      if (
+        isLeaderRef.current &&
+        sessionRef.current &&
+        audioRef.current &&
+        !audioRef.current.ended &&
+        currentSongRef.current &&
+        String(currentSongRef.current.id) === String(currentSongIdRef.current)
+      ) {
         emitCommand("sync-time", {
           songId: String(currentSongRef.current.id),
           song: stripSongForSocket(currentSongRef.current),
@@ -430,7 +446,7 @@ export function useSocketLogic(
         return;
       }
       const audio = audioRef.current;
-      if (audio && Math.abs(audio.currentTime - st.position) > DRIFT_TOLERANCE) {
+      if (audio && !audio.ended && Math.abs(audio.currentTime - st.position) > DRIFT_TOLERANCE) {
         audio.currentTime = st.position;
       }
     });

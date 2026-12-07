@@ -943,7 +943,7 @@ export function useAudioEngine(
     } else {
       applyPlaybackRate(audio);
       if (isPlaying) {
-        if (audio.paused) {
+        if (audio.paused && !audio.ended) {
           startPlayback();
         }
       } else {
@@ -1005,6 +1005,14 @@ export function useAudioEngine(
       if (loadedSongIdRef.current !== lastObservedSongId) {
         lastObservedSongId = loadedSongIdRef.current;
         lastObservedTime = audio.currentTime;
+        lastProgressAt = Date.now();
+        return;
+      }
+
+      // Si la pista terminó de forma natural (p. ej. invitado en sesión esperando
+      // el 'play-track' del anfitrión), NUNCA llamar a audio.play(): en HTML5
+      // hacer play() con ended === true reinicia la canción anterior desde 0:00.
+      if (audio.ended) {
         lastProgressAt = Date.now();
         return;
       }

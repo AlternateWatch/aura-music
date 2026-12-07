@@ -3868,7 +3868,7 @@ audioObj.seek(0);
       song: nextSong,
       resolveUrl: () => resolveFileUrl(nextUrl),
     };
-  }, [socketObj.isShuffle, socketObj.shuffledQueue, socketObj.isLoop, socketObj.currentSession, activeQueue, flattenedSongs, currentSong, audioSettings.autoplay?.enabled, generateRadioTracks, playbackContext]);
+  }, [socketObj.isShuffle, socketObj.shuffledQueue, socketObj.isLoop, socketObj.currentSession, socketObj.sessionMembers, activeQueue, flattenedSongs, currentSong, audioSettings.autoplay?.enabled, generateRadioTracks, playbackContext]);
 
   const getNextTrackInfo = useCallback(() => nextTrackInfoMemo, [nextTrackInfoMemo]);
 
@@ -3920,7 +3920,9 @@ audioObj.seek(0);
       id: nextSong.id,
       song: nextSong,
       queue: activeQueue,
-      position: 0
+      shuffledQueue: socketObj.isShuffle ? socketObj.shuffledQueue : undefined,
+      position: 0,
+      isPlaying: true
     });
   }, [socketObj, token, activeQueue]);
 
