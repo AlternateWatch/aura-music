@@ -581,6 +581,10 @@ export default function App() {
     const saved = localStorage.getItem('aura_enable_ai');
     return saved !== null ? saved === 'true' : true;
   });
+  const [isLoreEnabled, setIsLoreEnabled] = useState<boolean>(() => {
+    const saved = localStorage.getItem('aura_lore_enabled');
+    return saved !== null ? saved === 'true' : true;
+  });
   const [bgOpacity, setBgOpacity] = useState<number>(() => {
     const saved = localStorage.getItem('aura_bg_opacity');
     return saved ? parseInt(saved, 10) : 50;
@@ -6623,7 +6627,7 @@ transition={{
       <Suspense fallback={null}><LazyMinigameLobbyOverlay isOpen={isMinigameLobbyOpen} onClose={() => setIsMinigameLobbyOpen(false)} onStart={startMinigame} /></Suspense>
       <Suspense fallback={null}><AnimatePresence>{tabsSong && <LazyTabsOverlay song={tabsSong} onClose={() => setTabsSong(null)} />}</AnimatePresence></Suspense>
       <Suspense fallback={null}><AnimatePresence>{isLyricsOpen && <LazyLyricsOverlay isOpen={isLyricsOpen} onClose={() => setIsLyricsOpen(false)} currentSong={currentSong} currentTime={audioObj.getCurrentTime()} getCurrentTime={audioObj.getCurrentTime}
-  subscribeToTime={audioObj.subscribeToTime} onSeek={(t:any) => audioObj.seek(t)} isPlaying={isPlaying} onTogglePlay={() => { if (currentSong) handlePlaySong(currentSong); }} duration={audioObj.duration} userRole={userRole} />}</AnimatePresence></Suspense>
+  subscribeToTime={audioObj.subscribeToTime} onSeek={(t:any) => audioObj.seek(t)} isPlaying={isPlaying} onTogglePlay={() => { if (currentSong) handlePlaySong(currentSong); }} duration={audioObj.duration} userRole={userRole} isLoreEnabled={isLoreEnabled} />}</AnimatePresence></Suspense>
       <AnimatePresence>{isFullPlayerOpen && <FullPlayerOverlay isOpen={isFullPlayerOpen} liveCurrentTime={audioObj.getCurrentTime()} subscribeToTime={audioObj.subscribeToTime}
 getCurrentTime={audioObj.getCurrentTime}
  onClose={() => setIsFullPlayerOpen(false)} currentSong={currentSong} animatedCoverUrl={resolvedAnimatedCoverUrl} isPlaying={isPlaying} onTogglePlay={() => { handlePlaySong(currentSong!); }} onNext={handleNext} onPrevious={handlePrevious} duration={audioObj.duration} onSeek={(t) => audioObj.seek(t)} volume={volume} onVolumeChange={setVolume} isShuffle={socketObj.isShuffle} isLoop={socketObj.isLoop} onToggleShuffle={toggleShuffle} onToggleLoop={toggleLoop} onToggleLyrics={() => { setIsFullPlayerOpen(false); setIsLyricsOpen(true); }} onToggleQueue={() => setIsQueueOpen(true)} onOpenAudioSettings={() => { setIsFullPlayerOpen(false); setIsAudioSettingsOpen(true); }} activeTheme={activeTheme} audioSettings={audioSettings} onOpenMinigameLobby={() => { setIsFullPlayerOpen(false); setIsMinigameLobbyOpen(true); }} />}</AnimatePresence>
@@ -6803,6 +6807,11 @@ getCurrentTime={audioObj.getCurrentTime}
               onToggleHaptics={(val: boolean) => {
                 setHapticsEnabled(val);
                 localStorage.setItem('aura_haptics_enabled', String(val));
+              }}
+              isLoreEnabled={isLoreEnabled}
+              onToggleLore={(val: boolean) => {
+                setIsLoreEnabled(val);
+                localStorage.setItem('aura_lore_enabled', String(val));
               }}
               onClose={() => setIsPersonalizationOpen(false)}
             />

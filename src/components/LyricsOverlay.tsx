@@ -23,6 +23,7 @@ interface LyricsOverlayProps {
   onTogglePlay?: () => void;
   duration?: number;
   userRole?: string;
+  isLoreEnabled?: boolean;
 }
 
 export interface LyricLine {
@@ -113,7 +114,8 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
   isPlaying = false,
   onTogglePlay,
   duration = 0,
-  userRole
+  userRole,
+  isLoreEnabled = true
 }) => {
   const liveCurrentTime = useAudioPlaybackTime(getCurrentTime, subscribeToTime);
 
@@ -163,6 +165,13 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
   // Estado del Lore / Trasfondo y Anotaciones estilo Genius
   const [loreData, setLoreData] = useState<TrackLoreData>({});
   const [isLoreDrawerOpen, setIsLoreDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isLoreEnabled) {
+      setIsLoreDrawerOpen(false);
+      setActiveAnnotationLine(null);
+    }
+  }, [isLoreEnabled]);
   const [isEditingLore, setIsEditingLore] = useState(false);
   const [draftSummary, setDraftSummary] = useState('');
   const [draftArtistReflection, setDraftArtistReflection] = useState('');
@@ -1034,7 +1043,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
 
         {/* Acciones Derecha (Botón Trasfondo/Lore + Volver a letras + Cerrar) */}
         <div className="flex items-center gap-2.5 md:gap-3 shrink-0">
-          {(hasLoreContent || canEditLyrics) && activeTab === 'view' && (
+          {isLoreEnabled && (hasLoreContent || canEditLyrics) && activeTab === 'view' && (
             <button
               onClick={() => handleOpenLoreDrawer(false)}
               className={`flex items-center gap-2 px-3.5 py-2 md:px-4 md:py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
@@ -1110,7 +1119,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                   <RotateCcw size={16} />
                   <span>Reintentar</span>
                 </button>
-                {hasLoreContent && (
+                {isLoreEnabled && hasLoreContent && (
                   <button
                     onClick={() => handleOpenLoreDrawer(false)}
                     className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 font-bold text-sm transition-all cursor-pointer"
@@ -1123,7 +1132,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
             </div>
           ) : (
             <div className="w-full max-w-4xl space-y-10 md:space-y-12 pb-20">
-              {annotationsCount > 0 && (
+              {isLoreEnabled && annotationsCount > 0 && (
                 <div className="flex justify-center mb-4">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/20 text-amber-200/80 text-[11px] font-semibold tracking-wide">
                     <Sparkles size={12} className="text-amber-400" />
@@ -1135,7 +1144,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
               {lyrics.map((line, index) => {
                 const isActive = index === activeKaraokeIndex;
                 const isPast = index < activeKaraokeIndex;
-                const annotation = getLineAnnotation(index, line.text);
+                const annotation = isLoreEnabled ? getLineAnnotation(index, line.text) : null;
                 const isAnnotated = Boolean(annotation);
 
                 return (
@@ -1181,7 +1190,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                       )}
 
                       {/* Botón rápido en hover para Admins/Moderadores en Web/Escritorio para anotar cualquier frase */}
-                      {canEditLyrics && (
+                      {isLoreEnabled && canEditLyrics && (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1206,7 +1215,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
               })}
 
               {/* Ficha resumen de Trasfondo al final de las letras si existe contenido */}
-              {hasLoreContent && (
+              {isLoreEnabled && hasLoreContent && (
                 <div className="pt-16 max-w-2xl mx-auto w-full">
                   <div 
                     onClick={() => handleOpenLoreDrawer(false)}
@@ -1274,7 +1283,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
 
       {/* PANEL LATERAL / DRAWER: ANOTACIÓN POR FRASE (ESTILO GENIUS) */}
       <AnimatePresence>
-        {activeAnnotationLine && (
+        {isLoreEnabled && activeAnnotationLine && (
           <div className="fixed inset-0 z-[180] flex justify-end bg-black/60 backdrop-blur-sm" onClick={() => setActiveAnnotationLine(null)}>
             <motion.div
               initial={{ x: '100%', opacity: 0.5 }}
@@ -1444,7 +1453,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
 
       {/* PANEL LATERAL / DRAWER: FICHA DE "TRASFONDO / LORE" DE LA CANCIÓN Y ARTISTA */}
       <AnimatePresence>
-        {isLoreDrawerOpen && (
+        {isLoreEnabled && isLoreDrawerOpen && (
           <div className="fixed inset-0 z-[180] flex justify-end bg-black/65 backdrop-blur-sm" onClick={() => setIsLoreDrawerOpen(false)}>
             <motion.div
               initial={{ x: '100%', opacity: 0.5 }}

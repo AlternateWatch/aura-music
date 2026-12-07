@@ -4,7 +4,7 @@ import {
   X, Palette, Check, Image as ImageIcon, Loader2, Sparkles, 
   Smartphone, Eye, Sliders, SlidersHorizontal, Activity,
   Heart, Play, SkipBack, SkipForward, Vibrate, Sun, Moon,
-  Trash2, Link as LinkIcon, Shuffle, Repeat
+  Trash2, Link as LinkIcon, Shuffle, Repeat, BookOpen
 } from 'lucide-react';
 import { 
   THEMES, 
@@ -63,6 +63,10 @@ interface PersonalizationOverlayProps {
   // Hápticos
   hapticsEnabled: boolean;
   onToggleHaptics: (enabled: boolean) => void;
+
+  // Trasfondo y anotaciones por frase en letras
+  isLoreEnabled: boolean;
+  onToggleLore: (enabled: boolean) => void;
 }
 
 export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({ 
@@ -91,6 +95,8 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
   onChangeMobileColumns,
   hapticsEnabled,
   onToggleHaptics,
+  isLoreEnabled,
+  onToggleLore,
 }) => {
   const [activeTab, setActiveTab] = useState<'themes' | 'mobile' | 'visuals' | 'system'>('themes');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -681,6 +687,33 @@ export const PersonalizationOverlay: React.FC<PersonalizationOverlayProps> = ({
                 >
                   <div className={`w-5 h-5 rounded-full bg-white absolute top-1 transition-transform ${
                     isAiEnabled ? 'left-6' : 'left-1'
+                  }`} />
+                </button>
+              </div>
+
+              {/* TOGGLE TRASFONDO Y ANOTACIONES EN LETRAS */}
+              <div className="flex items-center justify-between p-4 rounded-xl aura-key">
+                <div className="flex items-center gap-3.5 pr-4">
+                  <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] shrink-0">
+                    <BookOpen size={20} />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white leading-tight">Trasfondo y Frases en Letras</h4>
+                    <p className="text-xs text-white/40 mt-1 leading-relaxed">
+                      Muestra el botón de Trasfondo, entrevistas y frases subrayadas con referencias al abrir las letras. Desactívalo para ver solo la letra limpia.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => { hapticImpact('light'); onToggleLore(!isLoreEnabled); }}
+                  className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer outline-none shrink-0 ${
+                    isLoreEnabled ? 'bg-brand-primary' : 'bg-white/10'
+                  }`}
+                >
+                  <div className={`w-5 h-5 rounded-full bg-white absolute top-1 transition-transform ${
+                    isLoreEnabled ? 'left-6' : 'left-1'
                   }`} />
                 </button>
               </div>
