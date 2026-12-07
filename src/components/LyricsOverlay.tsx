@@ -222,6 +222,10 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
     const exactKey = `${index}::${norm}`;
     if (map[exactKey] && map[exactKey].content?.trim()) return map[exactKey];
     if (map[norm] && map[norm].content?.trim()) return map[norm];
+    const suffix = `::${norm}`;
+    for (const [k, val] of Object.entries(map)) {
+      if (k.endsWith(suffix) && val && val.content?.trim()) return val;
+    }
     return null;
   };
 
@@ -229,7 +233,8 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
     return Boolean(
       (loreData?.summary && loreData.summary.trim().length > 0) ||
       (loreData?.artistReflection && loreData.artistReflection.trim().length > 0) ||
-      (loreData?.interviews && loreData.interviews.length > 0)
+      (loreData?.interviews && loreData.interviews.length > 0) ||
+      (loreData?.annotations && Object.values(loreData.annotations).some(a => a && a.content?.trim()))
     );
   }, [loreData]);
 
@@ -535,6 +540,9 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
     try {
       const token = localStorage.getItem('aura_token');
       const localGeminiKey = localStorage.getItem('aura_gemini_api_key') || undefined;
+      const lyricsLinesPayload = lyrics.length > 0
+        ? lyrics.map((l, idx) => ({ index: idx, text: l.text }))
+        : [];
       const res = await fetch(`${API_BASE}/api/tracks/${currentSong.id}/lore/generate`, {
         method: 'POST',
         headers: {
@@ -543,6 +551,7 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
         },
         body: JSON.stringify({
           autoSave: !openInEditorAfter,
+          ...(lyricsLinesPayload.length > 0 ? { lyricsLines: lyricsLinesPayload } : {}),
           ...(localGeminiKey ? { apiKey: localGeminiKey } : {})
         })
       });
@@ -565,15 +574,30 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
       setDraftArtistReflection(data.lore.artistReflection || '');
       setDraftInterviews(generatedInterviews);
 
+      const mergedAnnotations: Record<string, LineAnnotation> = {
+        ...(loreData?.annotations || {})
+      };
+      if (data.lore.annotations && typeof data.lore.annotations === 'object') {
+        for (const [k, ann] of Object.entries<any>(data.lore.annotations)) {
+          if (ann && typeof ann.content === 'string' && ann.content.trim() && !mergedAnnotations[k]?.content?.trim()) {
+            mergedAnnotations[k] = ann as LineAnnotation;
+          }
+        }
+      }
+
       const updated: TrackLoreData = {
         ...loreData,
         summary: data.lore.summary || loreData?.summary,
         artistReflection: data.lore.artistReflection || loreData?.artistReflection,
         interviews: generatedInterviews.length > 0 ? generatedInterviews : loreData?.interviews,
+        ...(Object.keys(mergedAnnotations).length > 0 ? { annotations: mergedAnnotations } : {}),
         updatedAt: new Date().toISOString()
       };
 
       if (openInEditorAfter && canEditLyrics) {
+        if (Object.keys(mergedAnnotations).length > 0) {
+          setLoreData(prev => ({ ...prev, annotations: mergedAnnotations }));
+        }
         setIsEditingLore(true);
       } else {
         setLoreData(updated);
@@ -1722,6 +1746,70 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                               </div>
                             </div>
                           ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* Sección 4: Frases, referencias y guiños en la letra */}
+                    {loreData.annotations && Object.values(loreData.annotations).some(a => a && a.content?.trim()) && (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-[0.2em]">
+                          <BookOpen size={14} />
+                          <span>Frases y Referencias</span>
+                        </div>
+                        <div className="space-y-3.5">
+                          {Object.values(loreData.annotations)
+                            .filter((ann): ann is LineAnnotation => Boolean(ann && ann.content?.trim()))
+                            .sort((a, b) => (a.lineIndex ?? 9999) - (b.lineIndex ?? 9999))
+                            .map((ann) => {
+                              const annNorm = normalizeVerseKey(ann.lineText);
+                              const matchedIdx = lyrics.findIndex((l, idx) =>
+                                (ann.lineIndex !== undefined && idx === ann.lineIndex && normalizeVerseKey(l.text) === annNorm) ||
+                                normalizeVerseKey(l.text) === annNorm
+                              );
+                              const matchedLine = matchedIdx >= 0 ? lyrics[matchedIdx] : null;
+                              return (
+                                <div
+                                  key={ann.key || ann.lineText}
+                                  className="p-4 md:p-5 rounded-2xl bg-white/[0.025] border border-emerald-400/20 space-y-2.5"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <p className="text-sm md:text-base font-semibold italic text-emerald-100 leading-snug">
+                                      "{ann.lineText}"
+                                    </p>
+                                    {matchedLine && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          if (matchedLine.time >= 0) onSeek(matchedLine.time);
+                                          handleOpenLineAnnotation(matchedIdx, matchedLine, false);
+                                        }}
+                                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                                        title="Ir a este verso"
+                                      >
+                                        <Play size={10} fill="currentColor" />
+                                        <span>{matchedLine.time >= 0 ? formatTimestamp(matchedLine.time) : 'Ver'}</span>
+                                      </button>
+                                    )}
+                                  </div>
+                                  <p className="text-sm text-white/85 leading-relaxed whitespace-pre-line">
+                                    {ann.content}
+                                  </p>
+                                  {ann.quote && (
+                                    <div className="pt-2 border-t border-white/5 text-xs space-y-1">
+                                      <p className="italic text-amber-100/90 font-serif">"{ann.quote}"</p>
+                                      {ann.quoteSource && (
+                                        <p className="text-amber-300/80 font-semibold">— {ann.quoteSource}</p>
+                                      )}
+                                    </div>
+                                  )}
+                                  {!ann.quote && ann.quoteSource && (
+                                    <p className="pt-1.5 border-t border-white/5 text-[11px] font-semibold text-emerald-300/80">
+                                      Referencia: {ann.quoteSource}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            })}
                         </div>
                       </div>
                     )}

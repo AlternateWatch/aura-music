@@ -2700,17 +2700,46 @@ app.post('/api/tracks/:id/lore/generate', authenticateToken, async (req: any, re
             });
         }
 
-        const cleanLyricsSnippet = typeof track.lyrics === 'string' && track.lyrics.trim()
-            ? track.lyrics.replace(/\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/g, '').trim().slice(0, 1200)
+        const normalizeVerseKeyServer = (text: string): string =>
+            (text || '')
+                .toLowerCase()
+                .replace(/[^\p{L}\p{N}\s]/gu, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+        const sourceLines: Array<{ index: number; text: string }> = [];
+        if (Array.isArray(req.body?.lyricsLines) && req.body.lyricsLines.length > 0) {
+            req.body.lyricsLines.slice(0, 180).forEach((item: any, idx: number) => {
+                const raw = typeof item === 'string' ? item : item?.text;
+                const clean = typeof raw === 'string' ? raw.replace(/\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/g, '').trim() : '';
+                if (clean) {
+                    const lineIdx = typeof item?.index === 'number' && Number.isFinite(item.index) ? item.index : idx;
+                    sourceLines.push({ index: lineIdx, text: clean });
+                }
+            });
+        } else if (typeof track.lyrics === 'string' && track.lyrics.trim()) {
+            const rawLines = track.lyrics.split(/\r?\n/);
+            let runningIdx = 0;
+            for (const rawLine of rawLines) {
+                const clean = rawLine.replace(/\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/g, '').trim();
+                if (clean) {
+                    sourceLines.push({ index: runningIdx, text: clean });
+                    runningIdx++;
+                }
+            }
+        }
+
+        const numberedLyricsBlock = sourceLines.length > 0
+            ? sourceLines.slice(0, 140).map(l => `[${l.index}] ${l.text}`).join('\n').slice(0, 4500)
             : '';
 
-        const prompt = `Eres un historiador musical y periodista especializado en rock, pop y música contemporánea para la app AURA Music.
-Tu objetivo es redactar el trasfondo ("Lore") documentado, riguroso y apasionante de la siguiente canción:
+        const prompt = `Eres un historiador musical y periodista especializado en rock, pop, indie y música contemporánea para la app AURA Music.
+Tu objetivo es redactar el trasfondo ("Lore") documentado, riguroso y apasionante de la siguiente canción, incluyendo anotaciones sobre frases concretas de la letra cuando haya referencias reales o comentarios en entrevistas:
 - Canción: "${track.title || 'Desconocida'}"
 - Artista / Banda: "${track.artist || 'Desconocido'}"
 - Álbum: "${track.album || 'Single'}"
 ${track.genre ? `- Género: "${track.genre}"` : ''}
-${cleanLyricsSnippet ? `- Fragmento de la letra como contexto:\n${cleanLyricsSnippet}` : ''}
+${numberedLyricsBlock ? `- Letra numerada por verso (usa estos índices y textos exactos para "annotations"):\n${numberedLyricsBlock}` : ''}
 
 Devuelve ÚNICAMENTE un objeto JSON válido en español con esta estructura exacta:
 {
@@ -2722,9 +2751,22 @@ Devuelve ÚNICAMENTE un objeto JSON válido en español con esta estructura exac
       "source": "Nombre del medio, entrevista, documental o miembro de la banda (ej. Billie Joe Armstrong en Rolling Stone, 2004)",
       "url": ""
     }
+  ],
+  "annotations": [
+    {
+      "lineIndex": 0,
+      "lineText": "Verso exacto copiado de la letra numerada (o verso célebre de la canción si no se aportó letra)",
+      "content": "Explicación concisa y reveladora (1 a 3 frases) sobre qué referencia cultural, literaria (libros, autores), cinematográfica, histórica, geográfica, musical o metáfora esconde este verso concreto, o qué explicó el artista sobre esta frase en entrevistas.",
+      "quote": "Opcional: cita breve del artista o de la obra referenciada si aporta valor (si no aplica, cadena vacía)",
+      "quoteSource": "Opcional: entrevista, libro, película o fuente de la referencia (ej. 'Walden — Henry David Thoreau' o 'Entrevista en MondoSonoro')"
+    }
   ]
 }
-Incluye entre 1 y 3 citas relevantes en "interviews". No incluyas bloques markdown ni texto fuera del JSON.`;
+Reglas importantes:
+- Incluye entre 1 y 3 citas relevantes en "interviews".
+- En "annotations", incluye entre 0 y 6 anotaciones SOLO para versos donde realmente exista una referencia identificable (libro, película, lugar, hecho histórico, guiño a otra canción), una frase comentada en entrevistas/trasfondo o una metáfora especialmente significativa. NUNCA inventes referencias ni libros/citas inexistentes; si no hay referencias claras, devuelve menos anotaciones o [].
+- Si se proporcionó letra numerada, "lineText" debe coincidir literalmente con uno de los versos y "lineIndex" con su número entre corchetes.
+- No incluyas bloques markdown ni texto fuera del JSON.`;
 
         let candidateModels = [
             'gemini-2.5-flash',
@@ -2810,6 +2852,71 @@ Incluye entre 1 y 3 citas relevantes en "interviews". No incluyas bloques markdo
         const cleanedJson = String(rawText).replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
         const parsed = JSON.parse(cleanedJson);
 
+        const existingLore = parseTrackLoreData(track.lore_data) || {};
+        const mergedAnnotations: Record<string, any> = {
+            ...(existingLore.annotations && typeof existingLore.annotations === 'object' ? existingLore.annotations : {})
+        };
+
+        if (Array.isArray(parsed.annotations)) {
+            const nowIso = new Date().toISOString();
+            for (const rawAnn of parsed.annotations.slice(0, 8)) {
+                if (!rawAnn || typeof rawAnn.content !== 'string' || !rawAnn.content.trim()) continue;
+                const rawLineText = typeof rawAnn.lineText === 'string' ? rawAnn.lineText.trim() : '';
+                if (!rawLineText) continue;
+
+                const annNorm = normalizeVerseKeyServer(rawLineText);
+                if (!annNorm) continue;
+
+                let matchedLine: { index: number; text: string } | undefined;
+                if (sourceLines.length > 0) {
+                    // 1. Si lineIndex apunta a una línea cuyo texto coincide o contiene la frase
+                    if (typeof rawAnn.lineIndex === 'number' && Number.isFinite(rawAnn.lineIndex)) {
+                        const byIdx = sourceLines.find(l => l.index === rawAnn.lineIndex);
+                        if (byIdx) {
+                            const byIdxNorm = normalizeVerseKeyServer(byIdx.text);
+                            if (byIdxNorm === annNorm || byIdxNorm.includes(annNorm) || annNorm.includes(byIdxNorm)) {
+                                matchedLine = byIdx;
+                            }
+                        }
+                    }
+                    // 2. Coincidencia exacta normalizada en cualquier verso
+                    if (!matchedLine) {
+                        matchedLine = sourceLines.find(l => normalizeVerseKeyServer(l.text) === annNorm);
+                    }
+                    // 3. Coincidencia parcial (si la IA citó una parte del verso)
+                    if (!matchedLine && annNorm.length >= 8) {
+                        matchedLine = sourceLines.find(l => {
+                            const lNorm = normalizeVerseKeyServer(l.text);
+                            return lNorm.includes(annNorm) || (lNorm.length >= 8 && annNorm.includes(lNorm));
+                        });
+                    }
+                }
+
+                const finalLineText = matchedLine ? matchedLine.text : rawLineText;
+                const finalNorm = normalizeVerseKeyServer(finalLineText);
+                if (!finalNorm) continue;
+                const key = matchedLine ? `${matchedLine.index}::${finalNorm}` : finalNorm;
+
+                // Preservar anotaciones manuales ya existentes para esa misma frase
+                const alreadyExists = Boolean(
+                    mergedAnnotations[key]?.content?.trim() ||
+                    mergedAnnotations[finalNorm]?.content?.trim()
+                );
+                if (alreadyExists) continue;
+
+                mergedAnnotations[key] = {
+                    key,
+                    ...(matchedLine ? { lineIndex: matchedLine.index } : {}),
+                    lineText: finalLineText,
+                    content: rawAnn.content.trim(),
+                    ...(typeof rawAnn.quote === 'string' && rawAnn.quote.trim() ? { quote: rawAnn.quote.trim() } : {}),
+                    ...(typeof rawAnn.quoteSource === 'string' && rawAnn.quoteSource.trim() ? { quoteSource: rawAnn.quoteSource.trim() } : {}),
+                    ...(typeof rawAnn.quoteUrl === 'string' && rawAnn.quoteUrl.trim().startsWith('http') ? { quoteUrl: rawAnn.quoteUrl.trim() } : {}),
+                    updatedAt: nowIso
+                };
+            }
+        }
+
         const lore = {
             summary: typeof parsed.summary === 'string' && parsed.summary.trim() ? parsed.summary.trim() : undefined,
             artistReflection: typeof parsed.artistReflection === 'string' && parsed.artistReflection.trim() ? parsed.artistReflection.trim() : undefined,
@@ -2821,11 +2928,19 @@ Incluye entre 1 y 3 citas relevantes en "interviews". No incluyas bloques markdo
                         source: typeof i.source === 'string' && i.source.trim() ? String(i.source).trim() : (track.artist || 'Entrevista'),
                         ...(typeof i.url === 'string' && i.url.trim().startsWith('http') ? { url: String(i.url).trim() } : {})
                     }))
-                : undefined
+                : undefined,
+            ...(Object.keys(mergedAnnotations).length > 0 ? { annotations: mergedAnnotations } : {}),
+            updatedAt: new Date().toISOString()
         };
 
+        const hasGeneratedContent = Boolean(
+            lore.summary ||
+            lore.artistReflection ||
+            (lore.interviews && lore.interviews.length > 0) ||
+            (lore.annotations && Object.keys(lore.annotations).length > 0)
+        );
         const shouldAutoSave = req.body?.autoSave === true || (!track.lore_data && req.body?.autoSave !== false);
-        if (shouldAutoSave && (lore.summary || lore.artistReflection || (lore.interviews && lore.interviews.length > 0))) {
+        if (shouldAutoSave && hasGeneratedContent) {
             await pool.execute('UPDATE tracks SET lore_data = ? WHERE id = ?', [JSON.stringify(lore), track.id]);
         }
 
