@@ -1133,11 +1133,11 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
           ) : (
             <div className="w-full max-w-4xl space-y-10 md:space-y-12 pb-20">
               {isLoreEnabled && annotationsCount > 0 && (
-                <div className="flex justify-center mb-4">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/20 text-amber-200/80 text-[11px] font-semibold tracking-wide">
-                    <Sparkles size={12} className="text-amber-400" />
-                    <span>Toca los versos subrayados para leer su análisis y referencias</span>
-                  </div>
+                <div className="flex justify-center mb-2">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/40 tracking-wide">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300/70" />
+                    <span>Toca los versos subrayados para ver su referencia</span>
+                  </p>
                 </div>
               )}
 
@@ -1166,28 +1166,25 @@ export const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                     }}
                     className="group relative cursor-pointer text-white hover:!opacity-90 text-center select-none py-1.5 flex flex-col items-center justify-center will-change-transform"
                   >
-                    <div className={`
-                      relative inline-flex items-center gap-3 px-4 py-1.5 rounded-2xl transition-colors duration-300
-                      ${isAnnotated 
-                        ? 'bg-amber-500/[0.12] hover:bg-amber-500/[0.22] border-b-2 border-amber-400/70 shadow-lg shadow-amber-500/5' 
-                        : ''
-                      }
-                    `}>
-                      <p className={`
-                        text-2xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-snug
-                        ${isAnnotated && !isActive ? 'text-amber-100' : ''}
-                      `}>
+                    <div className="relative inline-flex items-center gap-2 px-2 py-0.5">
+                      <p
+                        title={isAnnotated ? "Toca para leer la referencia de este verso" : undefined}
+                        className={`
+                          text-2xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-snug transition-colors duration-300
+                          ${isAnnotated
+                            ? 'underline decoration-amber-300/45 group-hover:decoration-amber-300/90 decoration-[1.5px] underline-offset-[8px]'
+                            : ''
+                          }
+                        `}
+                      >
                         {line.text}
+                        {isAnnotated && (
+                          <span
+                            className="inline-block w-1.5 h-1.5 rounded-full bg-amber-300/75 group-hover:bg-amber-300 align-super ml-1.5 transition-colors"
+                            aria-hidden="true"
+                          />
+                        )}
                       </p>
-
-                      {isAnnotated && (
-                        <span 
-                          className="shrink-0 w-6 h-6 md:w-7 md:h-7 rounded-lg bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-sm"
-                          title="Este verso tiene una anotación / análisis"
-                        >
-                          <BookOpen size={13} />
-                        </span>
-                      )}
 
                       {/* Botón rápido en hover para Admins/Moderadores en Web/Escritorio para anotar cualquier frase */}
                       {isLoreEnabled && canEditLyrics && (
